@@ -23,20 +23,20 @@ bld/
 [Oo]bj/
 
 # Build platform specific results
-/SpacerNET_Union/G1 Debug/
-/SpacerNET_Union/G1 Release/
+/SpaceNet_Union/G1 Debug/
+/SpaceNet_Union/G1 Release/
 
-/SpacerNET_Union/G1A Debug/
-/SpacerNET_Union/G1A Release/
+/SpaceNet_Union/G1A Debug/
+/SpaceNet_Union/G1A Release/
 
-/SpacerNET_Union/G2 Debug/
-/SpacerNET_Union/G2 Release/
+/SpaceNet_Union/G2 Debug/
+/SpaceNet_Union/G2 Release/
 
-/SpacerNET_Union/G2A Debug/
-/SpacerNET_Union/G2A Release/
+/SpaceNet_Union/G2A Debug/
+/SpaceNet_Union/G2A Release/
 
-/SpacerNET_Union/MP Debug/
-/SpacerNET_Union/MP Release/
+/SpaceNet_Union/MP Debug/
+/SpaceNet_Union/MP Release/
 
 # Visual Studio 2015 cache/options directory
 .vs/
@@ -262,3 +262,11 @@ ModelManifest.xml
 
 # agent notes, local only
 AGENTS.md
+
+__pycache__/
+
+# Files of the SpacerNET release, see README.md
+/original/
+
+# Personal settings of the build scripts
+/build_local.cmd

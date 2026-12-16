@@ -1,95 +1,88 @@
-# SpacerNET_Union
+# SpaceNet_Union
 
-## Table of contents
+The engine plugin and the launcher of **SpaceNet**, a world editor (.ZEN) for **Gothic 1** (1.08k_mod),
+**Gothic Sequel** (1.12f) and **Gothic 2: Night of the Raven** (2.6).
 
-- [About](#about)
-- [Download](#download)
-- [Usage requirements](#usage-requirements)
-- [Build requirements](#build-requirements)
-- [Group-selection documentation](#group-selection-documentation)
-- [Group selection and movement](#group-selection-and-movement)
-- [Regression tests](#group-selection-regression-tests)
-- [Contributing](#contributing)
+A fork of Spacer.NET by Liker: [postm1/SpacerNET_Union](https://github.com/postm1/SpacerNET_Union).
 
-## About
+The windows of the editor (C#) are in the repository **SpaceNet_Interface**.
 
-### Spacer.NET
+## What is new in this fork
 
-**Spacer.NET** is a world editor for **Gothic II: Night of the Raven** that allows you to edit .ZEN world files.  
-It's mainly inspired by the original **Spacer** editor, it offers almost the same functionallity from the original editor and some additional features. The main purpose of it is to give a better vobbing experience without many inconveniences of original editor.
+- The editor is a program, `SpaceNet.exe`, and not a mod.
+- Support of Gothic 1 (1.08k_mod) and Gothic Sequel (1.12f) besides Gothic 2: Night of the Raven (2.6).
+- Gizmo: move and rotate vobs, waypoints and groups with the mouse. Keys `1` and `2` switch between moving and rotating.
+- Ukrainian interface language (it replaces the Russian one).
+- Group selection from the forks of [Bezimienny111](https://github.com/Bezimienny111).
 
-### SpacerNET_Union
+## Folders
 
-This project is a back-end plugin written in **cpp** for **Spacer.NET** editor using **Union SDK**.  
-It's responsibility is to integrate editor features into the game and communicate with the interface.
+| Path | Contents |
+| --- | --- |
+| `SpaceNet_Union` | `SpacerUnionNet.dll`, the editor inside the engine; the gizmo is in `gizmo.c`, `gizmo.h`, `Gizmo.cpp` |
+| `launcher` | `SpaceNet.exe`: carries the DLLs and loads them into the game |
+| `tests` | tests of the group selection |
 
-The **Spacer.NET** contains also two additional files that can be only obtained from **SpacerNET.mod**:
-- **zwe_controller.dll**  
-    Contains code responsible for implementing alternative controller for camera movement / picking vobs.
-- **SpacerNET.patch**  
-    Contains memory patches required to run the editor.
+## Build
 
-#### Project details
+You need:
 
-- **NOTE!** Do not add new Union Files via Visual Studio 2015 UI, because it won't work.
-- **NOTE!** This project uses custom `vdfs.h` and `vdfs32g.lib` that contain additional function `vdf_getvolumename`.
-- Most of the hooks are located in **Spacer_Hooks.cpp**.
-- Hooks using `HOOK .... AS` syntax should work for all gothic engines versions.
-- Hooks using `CInvoke` will work only for G2A (they contain a specific address of function)
-- `void SpacerApp::PluginLoop()` is a main loop of SpacerNET
-- **Export.cpp** contains export files for using them in **C#**
-- All of the communication between Union plugin and interface work via **Stack system**, like `Stack_PushInt` function.
-- The project might contain some test/unused code.
-- For printing use `print.PrintRed("Some text")`;
+- Visual Studio 2022 or its Build Tools with the C++ (x86) tools, and Python 3;
+- Union SDK 1.0l with the DirectX 7 SDK. If it is not in `%ALLUSERSPROFILE%\Union\SDK`, create `build_local.cmd`
+  next to the scripts with the line `set "SDK=<folder that contains Union\v1.0l and DirectX7>"`;
+- the repository SpaceNet_Interface in the same folder as this one, built with its `build.cmd`.
+  Another place is set in `build_local.cmd`: `set "INTERFACE=<folder of SpaceNet_Interface>"`;
+- `SpacerNET.mod` and `spacer_net.ini` of the
+  SpacerNET release for Gothic 1,
+  put into the folder `original`. Models, textures, engine patches and `ZWE_CONTROLLER.DLL` are taken from there:
+  they have no sources and are not stored in this repository.
 
-## Download
-
-You can download the latest release of Spacer.NET from [worldofplayers.de](https://forum.worldofplayers.de/forum/threads/1557793-WORLD-EDITOR-Spacer-NET) forum.  
-Or you can use Google drive: [Link](https://drive.google.com/drive/folders/1shwV7oFBP2vQfxZkBCw9KjScDlx-Wueq)
-
-## Manual (SpacerNET lessons)
-It is in Russian, but all the screenshots are English, so just use any browser translator
-
-https://worldofplayers.ru/forums/1179/?order=title&direction=asc
-
-## Usage requirements
-
-In order to use this project you need'll to install:
-- [Visual C++ Redistributable Package](https://aka.ms/vs/17/release/vc_redist.x86.exe)  
-
-- **Union 1.0l or newer**  
-    Install it via [Union Resource Manager](https://worldofplayers.ru/threads/41415/).
-
-## Build requirements
-
-- **Visual Studio 2015-2019**, with **Desktop development with C++**, the **v140_xp toolset**, and **Windows XP support (Windows SDK 7.1A)**.
-- **Union SDK 1.0l**, installed via Union Resource Manager. The default location is `%ALLUSERSPROFILE%\Union\SDK\Union\v1.0l`.
-- **DirectX 7 SDK**, normally installed alongside Union SDK at `%ALLUSERSPROFILE%\Union\SDK\DirectX7`.
-
-Build from a Visual Studio Developer Command Prompt in the repository root:
+First take the files of the release, for all games at once:
 
 ```bat
-msbuild SpacerNET_Union.sln /t:Build /p:Configuration="G2A Release" /p:Platform=x86
+python package_resources.py
 ```
 
-The Gothic II: Night of the Raven plugin is written to `Bin\SpacerUnionNet.dll`.
-The build uses the repository's custom `vdfs\Vdfs32g.lib`; keep it ahead of the SDK library directory.
-For SDKs installed elsewhere, override the `UnionSdkRoot` and `DirectX7SdkRoot` MSBuild properties.
-The Union pre-build generator runs automatically. This configuration keeps the original 32-bit Windows XP target.
-Group selection and transforms do not require v143 or Union SDK 1.0m.
-The SDK path overrides are optional and do not change these defaults.
+Then build the game you need. The results are written outside, into folders next to this repository:
 
-The C# interface is maintained separately in [SpacerNET_Interface](https://github.com/postm1/SpacerNET_Interface).
-A successful DLL build still needs a Gothic installation with Union and the remaining Spacer.NET runtime files to run.
+| Game | Commands | Result |
+| --- | --- | --- |
+| Gothic 1 | `build_g1_union.cmd`, `build_g1_exe.cmd` | `..\Bin_G1` |
+| Gothic Sequel | `build_g1a_union.cmd`, `build_g1a_exe.cmd` | `..\Bin_G1A` |
+| Gothic 2 | `build_g2a_union.cmd`, `build_g2a_exe.cmd` | `..\Bin_G2A` |
 
-## Group-selection documentation
+## Install
 
-The paired development forks are [Bezimienny111/SpacerNET_Union](https://github.com/Bezimienny111/SpacerNET_Union)
-and [Bezimienny111/SpacerNET_Interface](https://github.com/Bezimienny111/SpacerNET_Interface).
-Build and distribute both feature DLLs together.
+The game needs Union 1.0l or newer.
 
-- [Complete user guide](https://github.com/Bezimienny111/SpacerNET_Interface/blob/feature/group-selection/docs/GROUP_SELECTION.md)
-- [Instrukcja po polsku](https://github.com/Bezimienny111/SpacerNET_Interface/blob/feature/group-selection/docs/GROUP_SELECTION.pl.md)
+| File | Folder of the game |
+| --- | --- |
+| `SpaceNet.exe`, `SPACENET.PATCH` | `system` |
+| `SpaceNet.vdf` | `Data` |
+| `spacer_net.ini` (Gothic 1 and 2) | `system` |
+
+Start `SpaceNet.exe`.
+
+The editor takes files from `_work` first and only the missing ones from `*.vdf`, so a saved world is opened even if
+`worlds.vdf` has a world of the same name. Fonts (`FONT_*`) are the exception. A damaged model,
+animation or texture is replaced by its copy from the archives; if there is no copy, it is not loaded and the info window says so.
+The game itself is not affected.
+
+**Gothic 1 and 2:** remove the mod version of the editor, `Data\ModVDF\SpacerNET.mod`. To keep your old `spacer_net.ini`,
+delete the line `VDF=` in it (GothicStarter lists every ini that has this line). Do not rename the ini: the GD3D11 renderer recognises the editor by it.
+
+**Gothic Sequel:** if the game crashes in `ZGAMEPAD.DLL`, add to the section `[PLUGINS]` of `system\SystemPack.ini`:
+
+```ini
+IgnoreList = ZGAMEPAD.DLL
+```
+
+## Notes for developers
+
+- `vdfs\Vdfs.h` and `vdfs\Vdfs32g.lib` are not the ones of the SDK: they have the additional function `vdf_getvolumename`.
+- Most of the hooks are in `Spacer_Hooks.cpp`. `HOOK ... AS` works for all engines, `CInvoke` with an address only for one.
+- `SpacerApp::PluginLoop()` is the main loop, `Export.cpp` has the functions for C#.
+- The plugin and the interface pass arguments through a stack: `Stack_PushInt`, `Stack_PushString` and so on.
 
 ## Group selection and movement
 
@@ -178,7 +171,6 @@ Focus-return cases cover activation clicks, delayed input, held buttons, camera 
 cancelled drags, zero-area clicks and normal rectangle selection after returning.
 These tests do not replace an in-game check with the actual engine and renderer.
 
-## Contributing
+## License
 
-Any contribution to this repository is welcome.  
-In order to add your own changes to the project, just open a pull request.
+MIT, see [LICENSE.md](LICENSE.md).

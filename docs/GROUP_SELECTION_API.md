@@ -15,10 +15,10 @@ The API does not add concurrent access protection.
 
 Source locations:
 
-- [Native exports](../SpacerNET_Union/Export.cpp)
-- [Selector declarations and method contracts](../SpacerNET_Union/MultiSelect.h)
-- [Selection, focus state, transforms and undo](../SpacerNET_Union/MultiSelect.cpp)
-- [Engine-independent filtering and rotation rules](../SpacerNET_Union/MultiSelectionRules.hpp)
+- [Native exports](../SpaceNet_Union/Export.cpp)
+- [Selector declarations and method contracts](../SpaceNet_Union/MultiSelect.h)
+- [Selection, focus state, transforms and undo](../SpaceNet_Union/MultiSelect.cpp)
+- [Engine-independent filtering and rotation rules](../SpaceNet_Union/MultiSelectionRules.hpp)
 - [Managed declarations](https://github.com/Bezimienny111/SpacerNET_Interface/blob/feature/group-selection/SpacerNET_Interface/Common/Imports.cs)
 
 ## Native exports

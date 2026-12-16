@@ -34,10 +34,10 @@ The separate VOB List control remains the original single-selection control.
 Build using the requirements and commands in each repository's README, then run from an x86 developer prompt:
 
 ```bat
-rem In SpacerNET_Union:
+rem In SpaceNet_Union:
 tests\run-multiselection-tests.cmd
 
-rem In SpacerNET_Interface, after its Release x86 build:
+rem In SpaceNet_Interface, after its Release x86 build:
 tests\run-interface-selection-tests.cmd
 ```
 

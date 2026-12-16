@@ -10,7 +10,7 @@
 #include <string>
 #include <unordered_set>
 #include <vector>
-#include "../SpacerNET_Union/MultiSelectionRules.hpp"
+#include "../SpaceNet_Union/MultiSelectionRules.hpp"
 #define GOTHIC_ENGINE TestEngine
 namespace TestEngine {
 using std::min;
@@ -218,8 +218,8 @@ struct App {
     void RemoveVob(zCVob* vob);
 }theApp;
 }
-#include "../SpacerNET_Union/MultiSelect.h"
-#include "../SpacerNET_Union/MultiSelect.cpp"
+#include "../SpaceNet_Union/MultiSelect.h"
+#include "../SpaceNet_Union/MultiSelect.cpp"
 namespace TestEngine {
 bool MultiSelect::InputBlocked(){return groupInputBlocked;}
 void App::RemoveVob(zCVob* vob){Selector.ForgetVob(vob);game.world->live^=vob;vob->world=nullptr;}
