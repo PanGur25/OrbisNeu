@@ -1,96 +1,216 @@
-# SpaceNet
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/orbisneu-logo-dark.svg">
+    <img src="docs/images/orbisneu-logo-light.svg" alt="OrbisNeu" width="720">
+  </picture>
+</p>
 
-**SpaceNet** is a world editor for **Gothic 1**, **Gothic Sequel** and **Gothic 2: Night of the Raven**.
+<p align="center"><b>A modernized world editor for Gothic.</b></p>
 
-The code is in two repositories:
+<p align="center"><b>English</b> · <a href="README.uk.md">Українська</a></p>
 
-- **SpaceNet_Union**, this one: the editor itself (C++) and `SpaceNet.exe`, which starts the game with it;
-- **[SpaceNet_Interface](https://github.com/PanGur25/SpaceNet_Interface)**: the windows of the editor (C#).
+## About
+
+**OrbisNeu** is an independent project dedicated to the modernization and further development of a world editor for the Gothic game series.
+
+The project is based on the original **Spacer.NET** codebase and its underlying architecture. Spacer.NET was originally developed as an alternative to the classic Spacer editor, providing tools for working with `.ZEN` world files and a more convenient environment for level design and object placement (vobbing).
+
+Spacer.NET serves as the technical foundation of OrbisNeu. At the same time, the project follows its own development direction, focusing on modernizing the editor, improving its architecture, and expanding its capabilities.
+
+The goal is not simply to preserve existing functionality, but to take the editor into a new stage of development.
+
+## Project Goals
+
+The development of OrbisNeu focuses on several key areas:
+
+- **Interface modernization** — creating a more flexible and contemporary workspace, improving window management and overall usability.
+- **Improved level design tools** — providing more convenient object selection, positioning, manipulation, and transformation.
+- **Gizmo-based editing** — introducing visual tools for precise object manipulation directly within the editor viewport.
+- **Extended game compatibility** — expanding support for different versions of the Gothic engine, including Gothic Sequel.
+- **Technical modernization** — improving the rendering pipeline, internal architecture, and communication between editor components.
 
 ## Features
 
-- Runs as a program, `SpaceNet.exe`. No mod and no mod starter is needed.
-- Gizmo: move and rotate objects and waypoints with the mouse. Keys `1` and `2` switch between moving and rotating.
+- Editing of worlds of **Gothic 1**, **Gothic Sequel** and **Gothic 2: Night of the Raven**.
+- Gizmo: moving and rotating objects and waypoints with the mouse, see [Moving objects](#moving-objects).
+- Moving with the key `G` and turning with `R`, as in Blender: along or around an axis, in a plane, with snapping to the surface.
+- Playing in the world that is being edited, with people, dialogues, quests and the bag, see [Playing in the editor](#playing-in-the-editor).
+- Worlds of mods with their own scripts, dialogues and plugins, see [Mods](#mods).
 - Group selection: frame several objects, then move or rotate them together.
+- Search with conversion of objects to another class, and a report on errors in the world.
+- Works with the DirectX 11 renderer [GD3D11](https://github.com/kirides/GD3D11) without any changes in it.
 - Interface in Ukrainian, English, German, Polish and Czech.
 
-## Install
+## Installation
 
-The game needs Union 1.0l or newer.
+The game needs Union 1.0l or newer. Copy the files into the folder of the game:
 
-| File | Folder of the game |
-| --- | --- |
-| `SpaceNet.exe`, `SpaceNet_Union.dll`, `SpaceNet_Interface.dll`, `SPACENET.PATCH` | `system` |
-| `SpaceNet.vdf` | `Data` |
-| `spacer_net.ini` (Gothic 1 and 2) | `system` |
-
-Start `SpaceNet.exe`.
-
-Do not put the DLLs into `system\Autorun`, or the editor will also start in the normal game.
-
-The editor takes files from `_work` first and only the missing ones from `*.vdf`, so a saved world is opened even if
-`worlds.vdf` has a world of the same name. Fonts (`FONT_*`) are the exception. A damaged model,
-animation or texture is replaced by its copy from the archives; if there is no copy, it is not loaded and the info window says so.
-The game itself is not affected.
-
-**Gothic 1 and 2:** remove the mod version of the editor, `Data\ModVDF\SpacerNET.mod`. To keep your old `spacer_net.ini`,
-delete the line `VDF=` in it (GothicStarter lists every ini that has this line). Do not rename the ini: the GD3D11 renderer recognises the editor by it.
-
-**Gothic Sequel:** if the game crashes in `ZGAMEPAD.DLL`, add to the section `[PLUGINS]` of `system\SystemPack.ini`:
-
-```ini
-IgnoreList = ZGAMEPAD.DLL
-```
-
-## Build
-
-You need:
-
-- Visual Studio 2022 or its Build Tools with the C++ (x86) tools, and Python 3;
-- Union SDK 1.0l with the DirectX 7 SDK. If it is not in `%ALLUSERSPROFILE%\Union\SDK`, create `build_local.cmd`
-  next to the scripts with the line `set "SDK=<folder that contains Union\v1.0l and DirectX7>"`;
-- the repository [SpaceNet_Interface](https://github.com/PanGur25/SpaceNet_Interface) in the same folder as this one, built with its `build.cmd`.
-  Another place is set in `build_local.cmd`: `set "INTERFACE=<folder of SpaceNet_Interface>"`;
-- `SpacerNET.mod` and `spacer_net.ini` of the
-  SpacerNET release for Gothic 1,
-  put into the folder `original`. Models, textures and engine patches are taken from there:
-  they are not stored in this repository.
-
-First take the files of the release, for all games at once:
-
-```bat
-python package_resources.py
-```
-
-Then build the game you need. The results are written outside, into folders next to this repository:
-
-| Game | Commands | Result |
+| Game | Files | Folder |
 | --- | --- | --- |
-| Gothic 1 | `build_g1_union.cmd`, `build_g1_exe.cmd` | `..\Bin_G1` |
-| Gothic Sequel | `build_g1a_union.cmd`, `build_g1a_exe.cmd` | `..\Bin_G1A` |
-| Gothic 2 | `build_g2a_union.cmd`, `build_g2a_exe.cmd` | `..\Bin_G2A` |
+| Gothic 1, Gothic 2 | `OrbisNeu.mod` | `Data\ModVDF` |
+| | `orbisneu.ini`, `OrbisNeu.ico` | `System` |
+| Gothic Sequel | `OrbisNeu.exe`, `OrbisNeu_Union.dll`, `OrbisNeu_Interface.dll`, `ORBISNEU.PATCH`, `OrbisNeu_Splash.bmp`, `orbisneu.ini` | `system` |
+| | `OrbisNeu.vdf` | `Data` |
 
-## Folders
+- **Gothic 1 and 2:** start `GothicStarter.exe` and choose OrbisNeu. There is no separate program for them.
+- **Gothic Sequel:** start `OrbisNeu.exe`. Do not put the DLLs into `system\Autorun`, or the editor will also start in the normal game.
+- **What `OrbisNeu.exe` is for:** Gothic Sequel has no mod starter, so this small program does its work: it starts the game
+  with the editor inside. It is not the editor itself and does nothing without the game and the DLLs beside it. The old
+  `SpaceNet.exe` was the same kind of program and is not needed any more.
+- The gamepad plugin `ZGAMEPAD.DLL` crashes the editor, so it is switched off while the editor works. The game itself keeps it.
+  The list of such plugins is the line `PLUGINS.IgnoreList` in `orbisneu.ini`.
 
-| Path | Contents |
+<details>
+<summary>Updating from SpaceNet 1.62</summary>
+
+Remove its files: `Data\SpaceNet.vdf` and in `system` `SpaceNet.exe`, `SpaceNet_Union.dll`, `SpaceNet_Interface.dll`,
+`SPACENET.PATCH`. The settings of Gothic 1 and 2 were in `spacer_net.ini`, now they are in `orbisneu.ini`: to keep the
+old ones, copy the lines below `[OVERRIDES_SP]`.
+
+</details>
+
+The editor takes files from `_work` first and only the missing ones from the `*.vdf` archives.
+
+## Moving objects
+
+| Key | Action |
 | --- | --- |
-| `SpaceNet_Union` | the editor, built as `SpaceNet_Union.dll`; the gizmo is in `gizmo.c`, `gizmo.h`, `Gizmo.cpp` |
-| `launcher` | `SpaceNet.exe`: starts the game and loads the editor DLLs into it |
-| `tests` | tests of the group selection |
+| `T` | show or hide the gizmo; the same as its button on the toolbar |
+| `1`, `2` | the gizmo moves or rotates |
+| `Shift` with the gizmo, `G` or `R` | slower, for exact work: moving ten times, turning five times |
+| `G` | the selected object follows the mouse |
+| `G`, then `X`, `Y` or `Z` | only along this axis. The same key again: the axis of the object itself, once more: no axis |
+| `G`, then `Shift` + `X`, `Y` or `Z` | along the two other axes |
+| `R` | the selected object turns with the mouse around the view |
+| `R`, then `X`, `Y` or `Z` | only around this axis, the same key again works as with `G` |
+| `R`, then `Shift` + `X`, `Y` or `Z` | around the two other axes |
+| `G`, then `Shift` + `S` | snapping: the object stands with its bottom on the surface and turns with it, also on walls. It resets the chosen axis; choosing an axis switches snapping off |
+| left button or `Enter` | keep the new place |
+| right button or `Esc` | put the object back |
 
-## Notes for developers
+`G` and `R` show the axes in use as lines, and the cursor goes through the edge of the scene to the other side. The keys for moving (`W`, `A`, `S`, `D`, `Space`, `X`) work together with the gizmo.
+All these letters can be changed in the settings of the keys.
 
-- `vdfs\Vdfs.h` and `vdfs\Vdfs32g.lib` are not the ones of the SDK: they have the additional function `vdf_getvolumename`.
-- Most of the hooks are in `Spacer_Hooks.cpp`. `HOOK ... AS` works for all engines, `CInvoke` with an address only for one.
-- `SpacerApp::PluginLoop()` is the main loop, `Export.cpp` has the functions for C#.
-- The plugin and the interface pass arguments through a stack: `Stack_PushInt`, `Stack_PushString` and so on.
-- The functions of the group selection are described in [docs/GROUP_SELECTION_API.md](docs/GROUP_SELECTION_API.md).
+## Playing in the editor
 
-## Origins
+This mode is for trying the world out. The world stays as it was edited: after the game all objects are back in their places.
 
-Based on [SpacerNET_Union](https://github.com/postm1/SpacerNET_Union) by Liker.
-The group selection comes from the [fork](https://github.com/Bezimienny111/SpacerNET_Union) by Bezimienny111.
+| Key | Action |
+| --- | --- |
+| `F5` | play from the start point of the world |
+| `Shift` + `F5` | play from the camera |
+| `Esc` | skip a line of a dialogue; close the bag, a book, the log; if nothing is open, back to the editor |
+| `F5` | back to the editor at once |
+
+- Both commands are also in the menu `World`.
+- People, monsters, dialogues, quests, statistics and the bag work as in the game. Saving, loading and going to another world do not.
+- The waynet and the helper objects are hidden during the game and come back after it.
+- People appear only if the scripts have a startup for the world. Without the file of the lines (`OU.BIN` or `OU.CSL` in
+  `_work\data\scripts\content\CUTSCENE`) there are no subtitles and dialogue; the editor tells about it when a world is loaded.
+
+## Mods
+
+A world of a mod needs the scripts of this mod: without them there are no people and no dialogues in it.
+
+1. Open the settings, section `Mod Profiles`, and press `Add...`. An archive from another folder is copied into `Data\ModVDF`.
+2. Leave the check mark on the mods which have to work. A mod often has several archives: the world, the scripts, the plugins.
+3. Restart the editor.
+
+- If a file is in several archives, the newer archive wins, as in the game.
+- Loaded mods may conflict with each other. Use them at your own risk.
+- If the scripts do not fit the loaded world, the editor tells about it: connect the archive of the mod.
+- Worlds are opened from the disk, so a `.zen` which lies only in the archive has to be unpacked into `_work\DATA\Worlds`.
+- A plugin of a mod works in the editor as in the game, and what it changes in the world can be saved into the `.zen`.
+  `zCheckpoints` of Shirtakkiha, for example, changes the group, the transparency and the animation of some materials. To
+  keep the original materials, take the check mark off such a plugin before you edit and save a world.
+- The settings from the `.ini` file of the mod are not used. From compressed archives the editor does not take plugins and
+  files which are also in the archives of the game.
+
+## Technical Foundation
+
+The original Spacer.NET architecture consists of two main components:
+
+- **SpacerNET_Interface** — a C# front-end responsible for the editor interface and interaction with the game.
+- **SpacerNET_Union** — a C++ back-end plugin built using the Union SDK. It integrates editor functionality into the game and provides communication between the game and the interface.
+
+OrbisNeu builds upon these components while developing its own implementation and extending the capabilities of the original editor:
+
+- **OrbisNeu_Union**, this repository — the editor itself (C++), its models and textures, and the launcher for Gothic Sequel.
+- **[OrbisNeu_Interface](https://github.com/PanGur25/SpaceNet_Interface)** — the windows of the editor (C#).
+
+How to build the editor and what lies in which folder: [docs/BUILD.md](docs/BUILD.md). The list of changes: [CHANGELOG.md](CHANGELOG.md).
+
+Original repositories:
+- [SpacerNET_Interface](https://github.com/postm1/SpacerNET_Interface)
+- [SpacerNET_Union](https://github.com/postm1/SpacerNET_Union)
+
+## Acknowledgements
+
+OrbisNeu builds upon the work of many people who contributed to the creation and development of the original Spacer.NET.
+
+Special thanks to the original author and development team:
+
+- **LikerGothic** — original project author.
+- **Patrix**
+- **Haart**
+- **Saturas**
+- **Gratt**
+- **Jr13San**
+
+I would also like to thank everyone who contributed to testing and development, including **Adept**.
+
+I would also like to acknowledge the contributors to the open-source Spacer.NET repositories:
+
+- [proxin (@postm1)](https://github.com/postm1)
+- [Robert Kowalski (@Bezimienny111)](https://github.com/Bezimienny111)
+- [Patrix (@Patrix9999)](https://github.com/Patrix9999)
+- [bogu (@bogu9821)](https://github.com/bogu9821)
+- [Till Rathmann (@tillrathmann)](https://github.com/tillrathmann)
+- [Arkhan (@DamianQualshy)](https://github.com/DamianQualshy)
+- [cpt_alex (@cptalex97)](https://github.com/cptalex97)
+
+Their work, contributions, and experience helped establish the foundation upon which OrbisNeu is being developed today.
+
+Original project resources:
+- [Spacer.NET — GitHub: Union backend](https://github.com/postm1/SpacerNET_Union)
+- [Spacer.NET — GitHub: Interface](https://github.com/postm1/SpacerNET_Interface)
+
+## Project Origins and Authorship
+
+I would also like to clarify one aspect concerning the origins of OrbisNeu and how authorship is represented within the project.
+
+OrbisNeu is being developed as a new, independent project with its own name, structure, identity, and development direction. Its development involves creating a new build from a clean slate, without retaining Spacer.NET's previous presentation as a finished product.
+
+For this reason, references to previous developers, legacy names, and other original editor identifiers may be absent from the compiled application. This is not an attempt to erase Spacer.NET's history or deny the contributions of those who worked on it.
+
+I have absolutely no intention of claiming someone else's work as my own or presenting the achievements of previous developers as my own. Their contributions are acknowledged, and the origins of the project's technical foundation are openly documented above.
+
+At the same time, I want to clearly distinguish the work that came before from my own contributions. My authorship applies to the changes, decisions, tools, new features, and modernization efforts that I develop as part of OrbisNeu.
+
+**I do not claim authorship of what was created before me. I simply want to be able to call my own the work that I have done myself.**
+
+OrbisNeu represents a new stage of development, one that I take responsibility for and intend to continue developing independently.
 
 ## License
 
-MIT, see [LICENSE.md](LICENSE.md).
+OrbisNeu is distributed under the **MIT License**, like the original Spacer.NET codebase it incorporates. The original copyright notice is retained:
+
+```text
+Copyright (c) 2023 Liker
+Copyright (c) 2026 PanGur
+```
+
+See [LICENSE.md](LICENSE.md) for the full license text.
+
+### Third-party components
+
+These parts are not covered by the MIT License of OrbisNeu and keep their own terms:
+
+| Component | Used for | License |
+| --- | --- | --- |
+| [Winzigizmo](libs/winzigizmo) by PanGur, based on [tinygizmo](https://github.com/ddiakopoulos/tinygizmo) by Dimitri Diakopoulos | gizmo | [Unlicense or Boost Software License 1.0](libs/winzigizmo/LICENSE), at your choice |
+| Gothic API and Union SDK by Gratt and the Union Team | `code/ZenGin`, `libs/vdfs` | terms of the Union Team |
+| [DllExport](https://github.com/3F/DllExport) by Robert Giesecke and Denis Kuzmin | build of OrbisNeu_Interface | MIT |
+
+GD3D11 is a separate project under its own license and is not included here. Gothic is a trademark of its respective owner;
+OrbisNeu is an unofficial fan project, and the game itself is needed to use it.

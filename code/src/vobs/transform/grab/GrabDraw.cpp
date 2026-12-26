@@ -1,0 +1,127 @@
+// Lines of the axes which the vob moves along or turns around, and the distance or the angle
+
+namespace GOTHIC_ENGINE {
+
+	// Leaves the part of the line inside the screen. A line far behind the edges would lose precision
+	static bool ClipToScreen(winzigizmo_vec2* p, float w, float h)
+	{
+		const float dx = p[1].x - p[0].x;
+		const float dy = p[1].y - p[0].y;
+		const float dir[4] = { -dx, dx, -dy, dy };
+		const float dist[4] = { p[0].x, w - p[0].x, p[0].y, h - p[0].y };
+		float enter = 0.0f, leave = 1.0f;
+
+		for (int i = 0; i < 4; i++)
+		{
+			if (dir[i] == 0.0f)
+			{
+				if (dist[i] < 0.0f) return false;
+				continue;
+			}
+
+			const float t = dist[i] / dir[i];
+
+			if (dir[i] < 0.0f) enter = max(enter, t);
+			else leave = min(leave, t);
+		}
+
+		if (enter >= leave) return false;
+
+		const winzigizmo_vec2 first = p[0];
+
+		p[0].x = first.x + dx * enter;
+		p[0].y = first.y + dy * enter;
+		p[1].x = first.x + dx * leave;
+		p[1].y = first.y + dy * leave;
+
+		return true;
+	}
+
+	void GrabMode::DrawAxis(int index) const
+	{
+		const float LENGTH = 100000.0f;
+		zCCamera* cam = ogame->GetCamera();
+		const zVEC3 center = startTrafo.GetTranslation();
+		const zVEC3 dir = Axis(index);
+
+		zVEC3 a = cam->camMatrix * (center - dir * LENGTH);
+		zVEC3 b = cam->camMatrix * (center + dir * LENGTH);
+		const float nearZ = max(cam->nearClipZ, 1.0f);
+
+		if (a[VZ] < nearZ && b[VZ] < nearZ) return;
+
+		if (a[VZ] < nearZ) a = a + (b - a) * ((nearZ - a[VZ]) / (b[VZ] - a[VZ]));
+		else if (b[VZ] < nearZ) b = b + (a - b) * ((nearZ - b[VZ]) / (a[VZ] - b[VZ]));
+
+		winzigizmo_vec2 line[2];
+		cam->Project(&a, line[0].x, line[0].y);
+		cam->Project(&b, line[1].x, line[1].y);
+
+		if (!ClipToScreen(line, (float)zrenderer->vid_xdim, (float)zrenderer->vid_ydim)) return;
+
+		GizmoDrawLine(line, 2, false, s_gizmo.style.axis[index], 1.5f);
+	}
+
+	void GrabMode::DrawOffset() const
+	{
+		const zVEC3 moved = lastTrafo.GetTranslation() - startTrafo.GetTranslation();
+		char text[48] = "";
+
+		for (int i = 0; i < 3; i++)
+		{
+			if (limit == GRAB_AXIS && i != axis || limit == GRAB_PLANE && i == axis) continue;
+
+			const size_t used = strlen(text);
+			_snprintf_s(text + used, sizeof text - used, _TRUNCATE, "%c %.1f  ", 'X' + i, moved.Dot(Axis(i)));
+		}
+
+		DrawLabel(text);
+	}
+
+	void GrabMode::DrawAngle() const
+	{
+		char text[48];
+
+		if (limit == GRAB_PLANE)
+		{
+			int sideAxis, tiltAxis;
+			float side, tilt;
+
+			RollAngles(sideAxis, tiltAxis, side, tilt);
+			_snprintf_s(text, sizeof text, _TRUNCATE, "%c %.1f\xB0  %c %.1f\xB0",
+				'X' + sideAxis, side * DEGREE, 'X' + tiltAxis, tilt * DEGREE);
+		}
+		else if (limit == GRAB_AXIS) _snprintf_s(text, sizeof text, _TRUNCATE, "%c %.1f\xB0", 'X' + axis, angle * DEGREE);
+		else _snprintf_s(text, sizeof text, _TRUNCATE, "%.1f\xB0", angle * DEGREE);
+
+		DrawLabel(text);
+	}
+
+	void GrabMode::DrawLabel(char* text) const
+	{
+		winzigizmo_vec2 place;
+
+		if (!WorldToPixel(lastTrafo.GetTranslation(), place.x, place.y)) return;
+
+		place.x += 16.0f;
+		place.y += 16.0f;
+
+		GizmoDrawText(place, text, limit == GRAB_AXIS ? s_gizmo.style.axis[axis] : s_gizmo.style.neutral);
+	}
+
+	void GrabMode::Render()
+	{
+		if (!vob || !screen || !LoadGizmoTexture()) return;
+
+		const OverlayState state;
+
+		ogame->GetCamera()->Activate();
+
+		for (int i = 0; i < 3; i++)
+		{
+			if (limit == GRAB_AXIS && i == axis || limit == GRAB_PLANE && i != axis) DrawAxis(i);
+		}
+
+		action == GRAB_MOVE ? DrawOffset() : DrawAngle();
+	}
+}

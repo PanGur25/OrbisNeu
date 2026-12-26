@@ -1,0 +1,93 @@
+// Moving and turning the selected vob with the mouse after a key, as in Blender:
+//   G               the vob follows the mouse
+//   R               the vob turns after the mouse
+//   X, Y, Z         along or around one axis; the same key again: the axis of the vob, once more: no axis
+//   Shift + X, Y, Z only the other two axes
+//   Shift + S       after G: the vob sticks with its bottom to the surface under the mouse and turns with it.
+//                   The axes and the surface switch each other off
+//   Shift           slowly
+//   left button, Enter    keep the new place
+//   right button, Esc     return the vob
+// The keys can be changed in the settings, these are the defaults.
+
+namespace GOTHIC_ENGINE {
+
+	enum GrabAction
+	{
+		GRAB_MOVE,
+		GRAB_TURN
+	};
+
+	enum GrabLimit
+	{
+		GRAB_FREE,  // parallel to the screen
+		GRAB_AXIS,  // along or around the axis
+		GRAB_PLANE  // everything but the axis
+	};
+
+	struct GrabRay
+	{
+		zVEC3 origin;
+		zVEC3 dir; // length 1
+	};
+
+	class GrabMode
+	{
+	public:
+		GrabMode();
+
+		// Runs in every frame. True while the mode is on: other keys and the mouse buttons must not work
+		bool Loop();
+		void Render();
+		bool IsActive() const { return vob != NULL; }
+
+	private:
+		zCVob* vob;           // NULL: the mode is off
+		zMAT4 startTrafo;
+		zMAT4 lastTrafo;
+		GrabAction action;
+		float startBottom;    // from the lowest point of the vob to its position at the start
+		zVEC2 startMouse;
+		DragMouse mouse;
+		GrabLimit limit;
+		int axis;             // 0, 1, 2: X, Y, Z
+		bool localAxes;
+		bool snap;
+		bool waitRelease;     // the button which has ended the mode is still held
+		float angle;          // turning: radians since the start
+		float lastDirection;  // turning: from the vob to the mouse in the last frame
+		bool directionKnown;
+
+		void TryStart();
+		void Begin(GrabAction newAction);
+		void Finish(bool keep);
+		void ReadKeys();
+		void SetLimit(GrabLimit newLimit, int newAxis);
+		void Move();
+		void Apply(const zMAT4& trafo);
+
+		// GrabMath.cpp
+		zVEC3 Axis(int index) const;
+		bool PointUnderMouse(const GrabRay& ray, zVEC3& point) const;
+		bool Offset(const GrabRay& now, zVEC3& offset) const;
+
+		// GrabTurn.cpp
+		void Turn();
+		void FollowAngle();
+		void RollAngles(int& sideAxis, int& tiltAxis, float& side, float& tilt) const;
+
+		// GrabSnap.cpp
+		bool TraceSurface(const GrabRay& ray, zVEC3& point, zVEC3& normal) const;
+		bool CanTurn() const;
+		zMAT4 PlaceOnSurface(const zVEC3& point, const zVEC3& normal) const;
+		bool Snap(const GrabRay& now, zMAT4& trafo) const;
+
+		// GrabDraw.cpp
+		void DrawAxis(int index) const;
+		void DrawOffset() const;
+		void DrawAngle() const;
+		void DrawLabel(char* text) const;
+	};
+
+	GrabMode Grab;
+}

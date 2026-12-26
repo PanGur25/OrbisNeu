@@ -1,5 +1,7 @@
 ﻿# Конвертация вобов (VOB_SEARCH_TYPE1) — аналитика и план
 
+> Файлы и строки названы как в SpacerNET. С версии 2.0 код разложен по папкам: `Export.cpp` — это `code/src/interop/exports`, `Search.cpp` — `code/src/vobs/search`, `ObjTree.cs` и `ObjectsWin.cs` разделены на несколько файлов в `Vobs`.
+
 Дата: 2026-12-15. Статус: реализация выполнена, **конвертация подтверждена в игре**
 (54/54 вобов + оверрайд `focusName` из «Новый» для полей, отсутствующих в старой вобе).
 Исправлены замечания UI (см. «Замечания после тестирования в игре»). Всё закоммичено
@@ -69,28 +71,43 @@
    хронология выбора класса/режима/радио/цели) оставлены в коде под флагом
    `bool debug = false` в каждой функции.
 
+  6. **Ошибка «адрес-ключ уже есть в globalEntries» при конвертации TGA→TGA (декали).**
+    (2026-12-17) Причина: цикл конвертации идёт внутри `toggleUIElement(UI_ALL_VOBS_TREE_LIST,
+    FALSE)` → `BeginVobRemovalBatch()`. В batch-режиме `OnVobRemove` только копит адреса в
+    `pendingVobRemoves`, а запись остаётся в `globalEntries`; старый воб при этом освобождается
+    (`zRELEASE` → `delete`). На следующей итерации `SearchDoConvert` → `CreateNewInstance`
+    (тот же класс zCVob → тот же размер аллокации) получает из кучи ровно этот адрес →
+    `OnVobInsert` видит `globalEntries.ContainsKey(vob) == true` → ошибка + `return` (новый воб
+    не попадает в дерево, хотя в мире есть). Поэтому TGA→TGA (один класс/размер) ломается, а
+    TGA→3DS (другой размер) — нет. Это не zCDecal: визуал тут ни при чём, дело в переиспользовании
+    адреса кучей. **Исправлено (UI, `ObjTree.cs` → `OnVobInsert`):** если ключ есть, но адрес
+    числится в `pendingVobRemoves` — это мёртвый воб, чей адрес переиспользован; чистим старую
+    запись (`RemoveChildNodesRecursive(stale)` + `globalEntries.Remove(vob)`) и вставляем новый
+    воб на его место, вместо ложной коллизии. Настоящая коллизия (адрес не в batch) по-прежнему
+    даёт ошибку. Движок не менялся.
+
 ## Сборка и запуск
 
-1. **C++ (движок, `SpacerNetUnion_h\SpacerNET_Union`)** — Visual Studio 2015 (v140, Windows XP
-   toolset v140_xp), конфигурация **G2A Release**. Собирать через **sln** `SpacerNET_Union.sln`
+1. **C++ (движок, `OrbisNeuUnion_h\OrbisNeu_Union`)** — Visual Studio 2015 (v140, Windows XP
+   toolset v140_xp), конфигурация **G2A Release**. Собирать через **sln** `OrbisNeu_Union.sln`
    (корень репозитория), платформа решения — **x86** (маппится в Win32 проекта):
    ```
-   "C:\Program Files (x86)\MSBuild\14.0\Bin\msbuild.exe" SpacerNET_Union.sln /p:Configuration="G2A Release" /p:Platform=x86
+   "C:\Program Files (x86)\MSBuild\14.0\Bin\msbuild.exe" OrbisNeu_Union.sln /p:Configuration="G2A Release" /p:Platform=x86
    ```
-   Выход: `SpacerNetUnion_h\Bin\SpacerUnionNet.dll` — именно этот файл копирует
-   `_MAKE_SPACER.cmd`. Если собирать `SpacerNET_Union.vcxproj` напрямую, DLL попадёт в
-   `SpacerNET_Union\Bin\` и cmd скопирует в игру СТАРУЮ версию из корневого `Bin\`.
+   Выход: `OrbisNeuUnion_h\Bin\OrbisNeu_Union.dll` — именно этот файл копирует
+   `_MAKE_SPACER.cmd`. Если собирать `OrbisNeu_Union.vcxproj` напрямую, DLL попадёт в
+   `OrbisNeu_Union\Bin\` и cmd скопирует в игру СТАРУЮ версию из корневого `Bin\`.
    Особенность проекта: все `*.cpp` (включая `Search.cpp`) включаются в `Interface.cpp`
    через `Headers.h`/`Sources.h` — отдельного `Search.obj` нет, всё компилируется в
    `Interface.obj`. Файл `Search.cpp` конвертирован CP1251 → UTF-8 с BOM (2 комментария).
-2. **C# (интерфейс, `SpacerNET_Interface`)** — Visual Studio 2019, конфигурация Release.
-   Выход: `SpacerNET_Interface\bin\x86\Release\SpacerUnionInterface.dll`.
+2. **C# (интерфейс, `OrbisNeu_Interface`)** — Visual Studio 2019, конфигурация Release.
+   Выход: `OrbisNeu_Interface\bin\x86\Release\OrbisNeu_Interface.dll`.
    ```
-   "C:\Program Files (x86)\Microsoft Visual Studio\2019\Professional\MSBuild\Current\Bin\msbuild.exe" SpacerNET_Interface.sln /p:Configuration=Release
+   "C:\Program Files (x86)\Microsoft Visual Studio\2019\Professional\MSBuild\Current\Bin\msbuild.exe" OrbisNeu_Interface.sln /p:Configuration=Release
    ```
 3. **После сборки обеих DLL** запустить `K:\Games\Gothic 2 Spacer\System\_MAKE_SPACER.cmd`:
-   копирует `SpacerUnionInterface.dll` и `SpacerUnionNet.dll` в
-   `G:\Backup\gothic_work\AB_Project\SpacerNet\SYSTEM\AUTORUN\`, обновляет `SpacerNET.mod`
+   копирует `OrbisNeu_Interface.dll` и `OrbisNeu_Union.dll` в
+   `G:\Backup\gothic_work\AB_Project\OrbisNeu\SYSTEM\AUTORUN\`, обновляет `OrbisNeu.mod`
    и пересобирает VDF-скрипт через `GothicVDFS.exe`.
 4. Далее проект запускается **вручную** (пользователем).
 
@@ -100,12 +117,12 @@
 (`ObjectsWin.cs`), не сломав остальные режимы. Эталон реализации — исходники
 Gothic 2: `F:\Proj\Gothic_2_Src\G2_NR_SOURCE\g2addon\release`.
 
-- Интерфейс: `K:\Documents\Visual Studio 2015\Projects\SpacerNET_Interface`
-- Движок (наш): `K:\Documents\Visual Studio 2015\Projects\SpacerNetUnion_h\SpacerNET_Union`
+- Интерфейс: `K:\Documents\Visual Studio 2015\Projects\OrbisNeu_Interface`
+- Движок (наш): `K:\Documents\Visual Studio 2015\Projects\OrbisNeuUnion_h\OrbisNeu_Union`
 
 ## Что уже есть (заготовки)
 
-### UI (`SpacerNET_Interface\Windows\ObjectsWin.cs`)
+### UI (`OrbisNeu_Interface\Windows\ObjectsWin.cs`)
 
 - `comboBoxSearchType` (инициализация ~строка 187):
   - 0 — Искать (`VOB_SEARCH_TYPE0`)
@@ -150,7 +167,7 @@ Gothic 2: `F:\Proj\Gothic_2_Src\G2_NR_SOURCE\g2addon\release`.
 - `Imports.cs`: `Extern_AddConvertVob`, `Extern_GetConvertSubClasses`,
   `Extern_GetClassFields` уже объявлены.
 
-### Движок (`SpacerNET_Union\Search.cpp`)
+### Движок (`OrbisNeu_Union\Search.cpp`)
 
 - `zCVob* currentConvertVob` (строка 192) — текущая вобы для конвертации.
 - `SearchFillVobClass(CString vobClass, bool isNewType)` (47):
@@ -282,7 +299,7 @@ else
   → trafo и visual восстанавливаются из дампа по именам
   (`UnarchiveVerbose`, 883: `SetVisual(visName)`, trafo из `trafoOSToWSRot/Pos`).
 
-## Инфраструктура SpacerNET (важное для реализации)
+## Инфраструктура OrbisNeu (важное для реализации)
 
 - **Стек** (`Interchange.cpp`): `Stack_PushString` кладёт; `Stack_PeekString()`
   **читает и удаляет (pop)** значение. UI-колбэки используют Peek (забор значения).
@@ -320,7 +337,7 @@ else
 
 ## План реализации (ВЫПОЛНЕН 2026-12-15; см. «Сборка и запуск» выше)
 
-### Движок (`SpacerNET_Union`)
+### Движок (`OrbisNeu_Union`)
 
 1. `Search.cpp`:
    - глобальная `zCVob* currentConvertNewVob = NULL;`
@@ -374,7 +391,7 @@ else
    (определён в VobManipulator.cpp 876).
 4. `Export.cpp` без изменений (`Extern_AddConvertVob` уже вызывает `SearchDoConvert`).
 
-### UI (`SpacerNET_Interface`)
+### UI (`OrbisNeu_Interface`)
 
 1. `comboBoxSearchType_SelectedIndexChanged`, case 1: убрать
    `MessageBox("Not working yet!") + return`; показать
@@ -419,8 +436,8 @@ else
 
 ## Проверка (после реализации)
 
-1. Собрать `SpacerNET_Union` (все конфигурации ENGINE, если возможно).
-2. Собрать `SpacerNET_Interface`.
+1. Собрать `OrbisNeu_Union` (все конфигурации ENGINE, если возможно).
+2. Собрать `OrbisNeu_Interface`.
 3. В игре: загрузить мир, Search → «Конвертировать»: выбрать исходный класс,
    выбрать целевой класс, отметить поля фильтра, кнопка «Конвертировать» →
    вобы заменены, дерево/позиции/дети сохранены, счётчик в логе.

@@ -8,9 +8,10 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <typeinfo>
 #include <unordered_set>
 #include <vector>
-#include "../SpaceNet_Union/MultiSelectionRules.hpp"
+#include "../code/src/vobs/selection/group/MultiSelectionRules.hpp"
 #define GOTHIC_ENGINE TestEngine
 namespace TestEngine {
 using std::min;
@@ -89,6 +90,7 @@ template<class T> struct zCTree {
 struct zCWorld;
 struct zCVob {
     static int classDef;
+    int _GetClassDef(){return typeid(*this)==typeid(zCVob)?classDef:classDef+1;}
     zCTree<zCVob> node;
     zCTree<zCVob>* globalVobTreeNode=&node;
     zCWorld* world=nullptr;
@@ -199,8 +201,14 @@ struct Options {
     int GetIntVal(const char* key){return values[key];}
     void SetIntVal(const char* key,int value){values[key]=value;}
 };
+typedef int(*intFuncPointer)();
+intFuncPointer GetProcAddress(int,const char*){return nullptr;} // no interface: the removal needs no answer
+void Stack_PushInt(int){}
 struct App {
     Options options;
+    int module=0;
+    bool groupVobRemoval=false;
+    int groupVobRemovalCount=0;
     zCArray<zCVob*> SelectedVobs;
     bool isExit=false,g_bIsPlayingGame=false,focused=true,isVobParentChange=false,dirty=false,dx11=true;
     int mode=SWM_MULTISELECT;
@@ -218,8 +226,9 @@ struct App {
     void RemoveVob(zCVob* vob);
 }theApp;
 }
-#include "../SpaceNet_Union/MultiSelect.h"
-#include "../SpaceNet_Union/MultiSelect.cpp"
+#include "../code/src/vobs/selection/group/MultiSelect.h"
+#include "../code/src/vobs/selection/group/MultiSelect_Transform.cpp"
+#include "../code/src/vobs/selection/group/MultiSelect.cpp"
 namespace TestEngine {
 bool MultiSelect::InputBlocked(){return groupInputBlocked;}
 void App::RemoveVob(zCVob* vob){Selector.ForgetVob(vob);game.world->live^=vob;vob->world=nullptr;}
@@ -557,9 +566,10 @@ int main(){
                 {SpacerSelection::WithoutDecals,plain,decal},{SpacerSelection::WithoutDecalsAndPfx,plain,particle},
                 {SpacerSelection::Decals,decal,particle},{SpacerSelection::Particles,particle,decal},
                 {SpacerSelection::Triggers,trigger,interactive},{SpacerSelection::Zones,zone,plain},
-                {SpacerSelection::MusicZones,music,zone}
+                {SpacerSelection::MusicZones,music,zone},
+                {SpacerSelection::OnlyZCVob,plain,mob},{SpacerSelection::ZCVobAndMobs,interactive,light}
             };
-            require(SpacerSelection::FilterCount==22,"All legacy selection and VOB-type filters covered");
+            require(SpacerSelection::FilterCount==24,"All legacy selection and VOB-type filters covered");
             for(const auto& test:cases) {
                 Selector.SetFilter(test.filter);
                 require(Selector.MatchesFilter(test.accepted)&&!Selector.MatchesFilter(test.rejected),"Extended filter semantics");

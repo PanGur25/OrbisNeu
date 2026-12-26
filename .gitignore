@@ -265,8 +265,6 @@ AGENTS.md
 
 __pycache__/
 
-# Files of the SpacerNET release, see README.md
-/original/
 
 # Personal settings of the build scripts
-/build_local.cmd
+/scripts/local.cmd

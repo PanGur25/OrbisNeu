@@ -4,8 +4,8 @@
 
 ## Binary contract
 
-The feature spans two x86 DLLs: `SpaceNet_Union.dll` exports native operations and
-`SpaceNet_Interface.dll` supplies the group window, Objects tree integration and a viewport-input callback.
+The feature spans two x86 DLLs: `OrbisNeu_Union.dll` exports native operations and
+`OrbisNeu_Interface.dll` supplies the group window, Objects tree integration and a viewport-input callback.
 Use a matching pair. This feature does not introduce ABI negotiation with older interface DLLs.
 
 The functions below use `cdecl`, 32-bit `int` values, 32-bit `float` values and 32-bit unsigned VOB addresses.
@@ -15,11 +15,11 @@ The API does not add concurrent access protection.
 
 Source locations:
 
-- [Native exports](../SpaceNet_Union/Export.cpp)
-- [Selector declarations and method contracts](../SpaceNet_Union/MultiSelect.h)
-- [Selection, focus state, transforms and undo](../SpaceNet_Union/MultiSelect.cpp)
-- [Engine-independent filtering and rotation rules](../SpaceNet_Union/MultiSelectionRules.hpp)
-- [Managed declarations](https://github.com/PanGur25/SpaceNet_Interface/blob/main/SpaceNet_Interface/Common/Imports.cs)
+- [Native exports](../code/src/interop/exports/Selection.cpp)
+- [Selector declarations and method contracts](../code/src/vobs/selection/group/MultiSelect.h)
+- [Selection and focus state](../code/src/vobs/selection/group/MultiSelect.cpp), [transforms and undo](../code/src/vobs/selection/group/MultiSelect_Transform.cpp)
+- [Engine-independent filtering and rotation rules](../code/src/vobs/selection/group/MultiSelectionRules.hpp)
+- [Managed declarations](https://github.com/PanGur25/SpaceNet_Interface/blob/main/OrbisNeu_Interface/Interop/Imports.cs)
 
 ## Native exports
 

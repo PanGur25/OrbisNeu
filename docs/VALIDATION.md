@@ -1,20 +1,18 @@
 # Group-selection validation
 
-Last automated validation: **2026-11-27**.
+Last automated validation: **2026-12-25**.
 
 ## Confirmed automatically
 
 | Check | Result | Evidence / scope |
 | --- | --- | --- |
-| Native release build | Passed | G2A Release x86; MSVC 19.00.24247.2, v140_xp, Windows SDK 7.1A, Union SDK 1.0l |
+| Native release builds | Passed | Gothic 1, Gothic Sequel and Gothic 2, Release x86; MSVC v143, Union SDK 1.0l |
 | Managed release build | Passed | Release x86 against .NET Framework 4.0 reference assemblies; existing source language checked with C# 7.3 |
-| Native target metadata | Passed | x86 PE; OS and subsystem versions 5.01 |
 | Managed target metadata | Passed | `.NETFramework,Version=v4.0` |
-| Native regression suite | 119 scenarios passed | Actual `MultiSelect.cpp`, compiled with v140, against a deterministic engine double |
-| Managed/interface suite | 70 checks passed | Real forms, native test DLL compiled with v140, and a test executable compiled against .NET 4.0 references |
+| Native regression suite | 121 scenarios passed | Actual `MultiSelect.cpp`, compiled with v143, against a deterministic engine double |
+| Managed/interface suite | 72 checks passed | Real forms, native test DLL compiled with v143, and a test executable compiled against .NET 4.0 references |
 
-The workstation has a newer installed runtime. A .NET 4.0 compilation target and XP-compatible PE headers do not constitute execution on original CLR 4.0 or Windows XP.
-The native build used the workstation's installed Universal CRT headers/libraries alongside the original Windows SDK 7.1A and the v140 compiler.
+The workstation has a newer installed runtime, so nothing was run on the original CLR 4.0 or on Windows XP.
 
 Native coverage includes all 24 filters, occlusion, identical DX7/DX11 candidate enumeration,
 selected/unselected hierarchies, positions and orientations, mover keyframes, collision restoration,
@@ -34,10 +32,10 @@ The separate VOB List control remains the original single-selection control.
 Build using the requirements and commands in each repository's README, then run from an x86 developer prompt:
 
 ```bat
-rem In SpaceNet_Union:
+rem In OrbisNeu_Union:
 tests\run-multiselection-tests.cmd
 
-rem In SpaceNet_Interface, after its Release x86 build:
+rem In OrbisNeu_Interface, after its Release x86 build:
 tests\run-interface-selection-tests.cmd
 ```
 
