@@ -3,6 +3,14 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the numbers follow
 [Semantic Versioning](https://semver.org/). The list covers both repositories, OrbisNeu_Union and OrbisNeu_Interface.
 
+## [Unreleased]
+
+### Fixed
+
+- The progress window came late, or not at all, when a world was opened while another one was loaded: it now opens before
+  the old list of objects is emptied. The same for meshes, merging, compiling and macros which load a world.
+- After several meshes were loaded at once, the time of the last one was shown as the time of all.
+
 ## [2.0.0] - 2026-12-26 - Bring Back My Soul
 
 SpaceNet is now OrbisNeu.
