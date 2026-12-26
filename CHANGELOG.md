@@ -3,10 +3,23 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the numbers follow
 [Semantic Versioning](https://semver.org/). The list covers both repositories, OrbisNeu_Union and OrbisNeu_Interface.
 
-## [Unreleased]
+## [2.1.0] - 2026-12-26
+
+### Added
+
+- An option in the settings of the vobs: the keys do not move or rotate the vob while the gizmo is on. It is off at first;
+  the gizmo itself and the modes `G` and `R` work as before.
+- `Mod Profiles`: the button `Refresh the world` reads the mods, the scripts and the open world again from the files. The
+  camera stays where it was; if there are unsaved changes, the editor asks first.
+
+### Changed
+
+- Mods are switched on and off without a restart of the editor: a changed list works when another world is opened or the
+  current one is refreshed. Compressed archives and mods with plugins still need a restart, the editor tells about it.
 
 ### Fixed
 
+- `Mod Profiles` in the list of the settings led to the section above it.
 - The progress window came late, or not at all, when a world was opened while another one was loaded: it now opens before
   the old list of objects is emptied. The same for meshes, merging, compiling and macros which load a world.
 - After several meshes were loaded at once, the time of the last one was shown as the time of all.

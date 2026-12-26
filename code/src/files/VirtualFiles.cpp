@@ -18,6 +18,10 @@ namespace GOTHIC_ENGINE {
 			
 		}
 
+		const std::vector<std::string> modFiles = mods.GetFiles();
+
+		for (size_t i = 0; i < modFiles.size(); i++) theApp.modelsStrVDF.InsertEnd(zSTRING(modFiles[i].c_str()));
+
 		//cmd << "FileList: " << numInList << endl;
 
 		if (fileList)

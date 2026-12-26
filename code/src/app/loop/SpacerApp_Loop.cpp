@@ -71,7 +71,7 @@ namespace GOTHIC_ENGINE {
 					BoxMoving();
 	
 					
-					if (!IsGizmoCaptured()) VobMoving();
+					if (!AreMoveKeysBlocked()) VobMoving();
 					
 				}
 

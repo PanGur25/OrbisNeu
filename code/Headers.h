@@ -38,6 +38,8 @@
 #include "src/play/PlayMode.h"
 #include "src/mods/ModArchive.h"
 #include "src/mods/Mods.h"
+#include "src/mods/ModStream.h"
+#include "src/mods/ModSwitch.h"
 #include "src/app/Plugin.h"
 #pragma endregion
 

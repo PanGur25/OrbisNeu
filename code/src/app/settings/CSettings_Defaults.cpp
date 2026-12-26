@@ -413,6 +413,9 @@ namespace GOTHIC_ENGINE {
 		set = new CSetting(TYPE_INT, "CONTROLS", "vobInsertHierarchy", "1");
 		list.Insert("vobInsertHierarchy", set);
 
+		set = new CSetting(TYPE_INT, "CONTROLS", "blockKeysWithGizmo", "0");
+		list.Insert("blockKeysWithGizmo", set);
+
 
 
 		set = new CSetting(TYPE_INT, "CONTROLS", "wpTurnOn", "0");

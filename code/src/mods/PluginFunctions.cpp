@@ -111,7 +111,11 @@ namespace GOTHIC_ENGINE {
 		const int result = THISCALL(Ivk_zCParser_Parse)(file);
 
 		// without defined functions these are not the scripts of the game
-		if (!defined.empty()) ReplacePluginFunctions(defined);
+		if (!defined.empty())
+		{
+			s_missingFunctions.clear(); // of the scripts before
+			ReplacePluginFunctions(defined);
+		}
 
 		return result;
 	}

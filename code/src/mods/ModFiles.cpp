@@ -1,147 +1,203 @@
-// Files which are both in a mod and in an archive of the game. The library of the archives (vdfs32g.dll) would give the
-// one of the game, so the editor opens them itself. The engine calls the library through the import table of its exe:
-// there the functions are replaced. All other files still go to the library.
+// The files of the mods for everybody who asks the library of the archives (vdfs32g.dll): the engine, Union, the plugins
+// and the editor itself. They call the library through the import table of their module, there the functions are replaced.
+// Files which are not in a mod still go to the library.
 
 namespace GOTHIC_ENGINE {
 
-	struct ModStream
+	// The functions of the library itself: the calls of the editor are replaced too
+	static struct
 	{
-		HANDLE file; // of its own, so that threads do not move the position of each other
-		DWORD begin, size, position;
-	};
+		long(__cdecl* fopen)(const char*, long);
+		long(__cdecl* fclose)(long);
+		long(__cdecl* fread)(long, void*, long);
+		long(__cdecl* fseek)(long, long);
+		long(__cdecl* ftell)(long);
+		long(__cdecl* ffilesize)(long);
+		long(__cdecl* fexists)(const char*, long);
+		long(__cdecl* searchfile)(const char*, char*);
+		long(__cdecl* getvolumename)(char*, char*&);
+	} library;
 
 	static CRITICAL_SECTION streamsLock; // textures and sounds are loaded by other threads
-	static std::map<long, ModStream> streams;
+	static std::map<long, ModStream*> streams;
 	static long lastStream = 0x6D000000; // far away from the numbers of the library
 
-	static bool GetStream(long handle, ModStream& stream)
+	static ModStream* GetStream(long handle)
 	{
-		EnterCriticalSection(&streamsLock);
+		ModLock guard(streamsLock);
 		const auto it = streams.find(handle);
-		const bool found = it != streams.end();
-		if (found) stream = it->second;
-		LeaveCriticalSection(&streamsLock);
-		return found;
+		return it != streams.end() ? it->second : NULL;
 	}
 
-	static void SetPosition(long handle, DWORD position)
+	// Would the library take this file from an archive, if the mod was there
+	static bool IsTakenFromMod(const char* path, long flags, ModPlace& place)
 	{
-		EnterCriticalSection(&streamsLock);
-		streams[handle].position = position;
-		LeaveCriticalSection(&streamsLock);
+		if (!(flags & (VDF_VIRTUAL | VDF_PHYSICAL))) flags |= VDF_VIRTUAL | VDF_PHYSICAL;
+
+		if (!(flags & VDF_VIRTUAL) || !mods.Find(path, place)) return false;
+
+		return !(flags & VDF_PHYSICALFIRST) || !(library.fexists(path, VDF_PHYSICAL) & VDF_PHYSICAL);
 	}
 
-	static long __cdecl Open_Mod(char* path, long flags)
+	static long __cdecl Open_Mod(const char* path, long flags)
 	{
-		ModFile place;
-		const ModArchive* archive = (flags & VDF_VIRTUAL) ? mods.FindHidden(path, place) : NULL;
+		ModPlace place;
 
-		if (!archive) return vdf_fopen(path, flags);
+		if (!IsTakenFromMod(path, flags, place)) return library.fopen(path, flags);
 
-		if ((flags & VDF_PHYSICALFIRST) && vdf_fexists(path, VDF_PHYSICAL)) return vdf_fopen(path, flags);
+		ModStream* stream = new ModStream(place);
 
-		ModStream stream = { INVALID_HANDLE_VALUE, place.offset, place.size, 0 };
-		stream.file = CreateFileA((mods.gameFolder + archive->path).c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+		if (!stream->IsOpen())
+		{
+			delete stream;
+			return library.fopen(path, flags);
+		}
 
-		if (stream.file == INVALID_HANDLE_VALUE) return vdf_fopen(path, flags);
-
-		EnterCriticalSection(&streamsLock);
-		const long handle = ++lastStream;
-		streams[handle] = stream;
-		LeaveCriticalSection(&streamsLock);
-		return handle;
+		ModLock guard(streamsLock);
+		streams[++lastStream] = stream;
+		return lastStream;
 	}
 
 	static long __cdecl Close_Mod(long handle)
 	{
-		ModStream stream;
+		ModStream* stream = GetStream(handle);
 
-		if (!GetStream(handle, stream)) return vdf_fclose(handle);
+		if (!stream) return library.fclose(handle);
 
-		EnterCriticalSection(&streamsLock);
+		ModLock guard(streamsLock);
 		streams.erase(handle);
-		LeaveCriticalSection(&streamsLock);
-		CloseHandle(stream.file);
+		delete stream;
 		return 0;
 	}
 
-	static long __cdecl Read_Mod(long handle, HBuffer buffer, long size)
+	static long __cdecl Read_Mod(long handle, void* buffer, long size)
 	{
-		ModStream stream;
-
-		if (!GetStream(handle, stream)) return vdf_fread(handle, buffer, size);
-
-		const DWORD left = stream.position < stream.size ? stream.size - stream.position : 0;
-		const DWORD wanted = size < 0 ? 0 : min((DWORD)size, left);
-		DWORD done = 0;
-
-		SetFilePointer(stream.file, stream.begin + stream.position, NULL, FILE_BEGIN);
-		ReadFile(stream.file, buffer, wanted, &done, NULL);
-		SetPosition(handle, stream.position + done);
-		return done;
+		ModStream* stream = GetStream(handle);
+		return stream ? stream->Read((char*)buffer, size) : library.fread(handle, buffer, size);
 	}
 
 	static long __cdecl Seek_Mod(long handle, long position)
 	{
-		ModStream stream;
-
-		if (!GetStream(handle, stream)) return vdf_fseek(handle, position);
-		if (position < 0) return -1;
-
-		SetPosition(handle, position);
-		return (DWORD)position < stream.size ? position : -1; // the answers of the library
+		ModStream* stream = GetStream(handle);
+		return stream ? stream->Seek(position) : library.fseek(handle, position);
 	}
 
 	static long __cdecl Tell_Mod(long handle)
 	{
-		ModStream stream;
-		return GetStream(handle, stream) ? (long)stream.position : vdf_ftell(handle);
+		ModStream* stream = GetStream(handle);
+		return stream ? stream->Tell() : library.ftell(handle);
 	}
 
 	static long __cdecl Size_Mod(long handle)
 	{
-		ModStream stream;
-		return GetStream(handle, stream) ? (long)stream.size : vdf_ffilesize(handle);
+		ModStream* stream = GetStream(handle);
+		return stream ? stream->Size() : library.ffilesize(handle);
 	}
 
-	// Replaces a function of the library in the import table of the exe
-	static bool ReplaceImport(const char* function, void* replacement)
+	static long __cdecl Exists_Mod(const char* path, long flags)
 	{
-		const HMODULE library = GetModuleHandleA("vdfs32g.dll");
-		const DWORD original = (DWORD)GetProcAddress(library, function);
+		ModPlace place;
+		return IsTakenFromMod(path, flags, place) ? VDF_VIRTUAL : library.fexists(path, flags);
+	}
 
-		BYTE* exe = (BYTE*)GetModuleHandleA(NULL);
-		const IMAGE_NT_HEADERS* head = (IMAGE_NT_HEADERS*)(exe + ((IMAGE_DOS_HEADER*)exe)->e_lfanew);
+	// The answer is "path|path". The engine has 1024 bytes for it
+	static long __cdecl Search_Mod(const char* name, char* answer)
+	{
+		static const size_t MAX_ANSWER = 1000;
+
+		const std::vector<std::string> paths = mods.FindByName(name);
+
+		if (paths.empty()) return library.searchfile(name, answer);
+
+		std::vector<char> rest(0x10000);
+		std::string line = paths[0];
+
+		if (library.searchfile(name, &rest[0]) <= 0) rest[0] = 0;
+
+		std::istringstream stream(&rest[0]);
+		std::vector<std::string> all(paths.begin() + 1, paths.end());
+
+		for (std::string path; std::getline(stream, path, '|');)
+			if (!path.empty() && std::find(paths.begin(), paths.end(), ToKey(path.c_str()).substr(1)) == paths.end()) all.push_back(path);
+
+		for (size_t i = 0; i < all.size() && line.length() + all[i].length() < MAX_ANSWER; i++) line += "|" + all[i];
+
+		strcpy(answer, line.c_str());
+		return 1;
+	}
+
+	static long __cdecl VolumeName_Mod(char* path, char*& name)
+	{
+		ModPlace place;
+
+		if (!mods.Find(path, place)) return library.getvolumename(path, name);
+
+		name = new char[place.name.length() + 1]; // the caller deletes it
+		strcpy(name, place.name.c_str());
+		return place.name.length();
+	}
+
+	static void ReplaceImport(HMODULE module, DWORD original, DWORD replacement)
+	{
+		BYTE* const image = (BYTE*)module;
+		const IMAGE_NT_HEADERS* head = (IMAGE_NT_HEADERS*)(image + ((IMAGE_DOS_HEADER*)image)->e_lfanew);
 		const DWORD imports = head->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress;
 
-		if (!original || !imports) return false;
+		if (!imports) return;
 
-		for (IMAGE_IMPORT_DESCRIPTOR* from = (IMAGE_IMPORT_DESCRIPTOR*)(exe + imports); from->Name; from++)
+		for (IMAGE_IMPORT_DESCRIPTOR* from = (IMAGE_IMPORT_DESCRIPTOR*)(image + imports); from->Name; from++)
 		{
-			if (_stricmp((char*)exe + from->Name, "vdfs32g.dll")) continue;
+			if (_stricmp((char*)image + from->Name, "vdfs32g.dll")) continue;
 
-			for (DWORD* slot = (DWORD*)(exe + from->FirstThunk); *slot; slot++)
+			for (DWORD* slot = (DWORD*)(image + from->FirstThunk); *slot; slot++)
 			{
 				DWORD protect;
 
 				if (*slot != original || !VirtualProtect(slot, sizeof(DWORD), PAGE_READWRITE, &protect)) continue;
 
-				*slot = (DWORD)replacement;
+				*slot = replacement;
 				VirtualProtect(slot, sizeof(DWORD), protect, &protect);
-				return true;
 			}
 		}
-
-		return false;
 	}
 
-	static bool ReadHiddenFiles()
+	// Can be called again when new modules are loaded: what is replaced already stays so
+	static void ReplaceLibraryCalls()
 	{
-		InitializeCriticalSection(&streamsLock);
+		const HMODULE vdfs = GetModuleHandleA("vdfs32g.dll");
 
 		// opening is the last one: without the others nobody could read what it gives
-		return ReplaceImport("vdf_fclose", &Close_Mod) && ReplaceImport("vdf_fread", &Read_Mod)
-			&& ReplaceImport("vdf_fseek", &Seek_Mod) && ReplaceImport("vdf_ftell", &Tell_Mod)
-			&& ReplaceImport("vdf_ffilesize", &Size_Mod) && ReplaceImport("vdf_fopen", &Open_Mod);
+		const struct { const char* name; void** original; void* replacement; } functions[] =
+		{
+			{ "vdf_fclose",        (void**)&library.fclose,        &Close_Mod },
+			{ "vdf_fread",         (void**)&library.fread,         &Read_Mod },
+			{ "vdf_fseek",         (void**)&library.fseek,         &Seek_Mod },
+			{ "vdf_ftell",         (void**)&library.ftell,         &Tell_Mod },
+			{ "vdf_ffilesize",     (void**)&library.ffilesize,     &Size_Mod },
+			{ "vdf_fexists",       (void**)&library.fexists,       &Exists_Mod },
+			{ "vdf_searchfile",    (void**)&library.searchfile,    &Search_Mod },
+			{ "vdf_getvolumename", (void**)&library.getvolumename, &VolumeName_Mod },
+			{ "vdf_fopen",         (void**)&library.fopen,         &Open_Mod }
+		};
+		const int count = sizeof(functions) / sizeof(functions[0]);
+
+		if (!library.fopen) InitializeCriticalSection(&streamsLock);
+
+		for (int i = 0; i < count; i++)
+		{
+			*functions[i].original = (void*)GetProcAddress(vdfs, functions[i].name);
+			if (!*functions[i].original) return;
+		}
+
+		HMODULE modules[1024];
+		DWORD size = 0;
+
+		if (!EnumProcessModules(GetCurrentProcess(), modules, sizeof(modules), &size)) return;
+
+		const DWORD number = min(size, (DWORD)sizeof(modules)) / sizeof(HMODULE);
+
+		for (int i = 0; i < count; i++)
+			for (DWORD k = 0; k < number; k++)
+				if (modules[k] != vdfs) ReplaceImport(modules[k], (DWORD)*functions[i].original, (DWORD)functions[i].replacement);
 	}
 }

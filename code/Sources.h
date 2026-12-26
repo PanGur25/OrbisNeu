@@ -169,10 +169,12 @@
 #include "src/app/TestLoop.cpp"
 #include "src/vobs/lights/zCObjPresetLib.cpp"
 #include "src/mods/ModArchive.cpp"
-#include "src/mods/ModFiles.cpp"
 #include "src/mods/ModPlugins.cpp"
 #include "src/mods/PluginFunctions.cpp"
 #include "src/mods/Mods.cpp"
+#include "src/mods/ModStream.cpp"
+#include "src/mods/ModFiles.cpp"
+#include "src/mods/ModSwitch.cpp"
 #include "src/files/DiskFirst.cpp"
 #include "src/app/Plugin.cpp"
 #pragma endregion

@@ -238,6 +238,8 @@ namespace GOTHIC_ENGINE {
 
 		//std::cout << "S2: " << zSTRING(ogame->GetWorld()->globalVobTree.CountNodes() - 1) << std::endl;
 		SaveFile(worldName, type);
+		openedWorld = worldName.ToChar();
+		openedType = type == SAVE_ZEN_UC ? 2 : 1; // see LoadGame_Patch
 		//std::cout << "S3: " << zSTRING(ogame->GetWorld()->globalVobTree.CountNodes() - 1) << std::endl;
 
 		HandleWorldAfterSave();

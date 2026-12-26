@@ -348,7 +348,7 @@ namespace GOTHIC_ENGINE {
 
 	bool IsItemExistsInScript(zSTRING itemInstName)
 	{
-		static int oCItemIndex = parser->GetIndex(oCItem::classDef->scriptClassName);
+		const int oCItemIndex = parser->GetIndex(oCItem::classDef->scriptClassName);
 
 		int itemIndex = parser->GetIndex(itemInstName);
 

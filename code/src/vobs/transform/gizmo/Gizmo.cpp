@@ -47,6 +47,12 @@ namespace GOTHIC_ENGINE {
 		return s_gizmoCaptured;
 	}
 
+	// The keys which move and rotate the vob: never during a drag, and by the setting not at all while the gizmo is on
+	bool SpacerApp::AreMoveKeysBlocked()
+	{
+		return s_gizmoCaptured || (options.GetIntVal("showGizmo") && options.GetIntVal("blockKeysWithGizmo"));
+	}
+
 	void SpacerApp::ToggleGizmo()
 	{
 		const int show = !options.GetIntVal("showGizmo");

@@ -13,6 +13,20 @@ namespace GOTHIC_ENGINE {
 
 		}
 
+		// Reads the mods, the scripts and the world from the disk again
+		__declspec(dllexport) int Extern_ReloadWorld() {
+			return theApp.ReloadWorld();
+		}
+
+		__declspec(dllexport) int Extern_HasUnsavedChanges() {
+			return theApp.GetChangesWereMade();
+		}
+
+		// The file which has been opened or saved last. Empty: the world has no file
+		__declspec(dllexport) void Extern_GetOpenedWorld() {
+			Stack_PushString(theApp.openedWorld);
+		}
+
 		__declspec(dllexport) void Extern_LoadMesh() {
 			CString path = Stack_PeekString().Upper();
 			theApp.LoadMesh(path);

@@ -27,7 +27,8 @@ namespace GOTHIC_ENGINE {
 		mm.CleanSelection();
 
 		Reset();
-		
+		ModSwitch::Apply();
+		openedWorld = "";
 
 		isMesh = true;
 		bDebugSpacerLoadMesh = true;
@@ -200,6 +201,10 @@ namespace GOTHIC_ENGINE {
 		isMesh = false;
 		isMerged = false;
 		WorldPreLoad();
+		ModSwitch::Apply();
+
+		openedWorld = worldName.ToChar();
+		openedType = type;
 
 		zoptions->ChangeDir(DIR_WORLD);
 
@@ -250,6 +255,20 @@ namespace GOTHIC_ENGINE {
 		ReportForeignScripts();
 
 		globalTimeDebug.Stop();
+	}
+
+	bool SpacerApp::ReloadWorld()
+	{
+		if (!IsAWorldLoaded() || openedWorld.IsEmpty()) return false;
+
+		if (g_bIsPlayingGame) Play.Stop();
+
+		const zMAT4 camera = ogame->GetCameraVob()->trafoObjToWorld;
+
+		ModSwitch::Force();
+		LoadWorld(zSTRING(openedWorld.ToChar()), openedType);
+		ogame->GetCameraVob()->SetTrafoObjToWorld(camera);
+		return true;
 	}
 
 	void SpacerApp::WorldPreLoad()
@@ -340,7 +359,7 @@ namespace GOTHIC_ENGINE {
 
 		
 
-		// creates a list of items, pfx, 1 time for the entire duration of the program
+		// creates a list of items, pfx: at the first world and after every change of the mods, see ModSwitch.cpp
 		if (!dataFilled)
 		{
 			dataFilled = true;
@@ -348,8 +367,12 @@ namespace GOTHIC_ENGINE {
 
 			cmd << "Union: Creating PFX/Items/Sounds/Visuals lists..." << endl;
 
-			BuildClassHierarchy();
+			static bool classesFilled = false; // the engine always has the same classes
 
+			if (!classesFilled) BuildClassHierarchy();
+			classesFilled = true;
+
+			(callVoidFunc)GetProcAddress(theApp.module, "ClearResourceLists")(); // they are filled anew after a change of the mods
 			CreatePFXList();
 			CreateItemsList();
 			CreateSoundList();

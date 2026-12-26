@@ -14,6 +14,14 @@ namespace GOTHIC_ENGINE {
 			&& path.length() > 4 && path.compare(path.length() - 4, 4, ".DLL") == 0;
 	}
 
+	static bool HasPlugins(const ModArchive& archive)
+	{
+		for (auto it = archive.files.begin(); it != archive.files.end(); ++it)
+			if (IsPlugin(it->first)) return true;
+
+		return false;
+	}
+
 	static std::string MakeUnpackFolder(const ModArchive& archive)
 	{
 		char temp[MAX_PATH] = { 0 };

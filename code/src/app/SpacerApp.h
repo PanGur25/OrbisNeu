@@ -171,6 +171,8 @@ namespace GOTHIC_ENGINE {
 
 			bool useSortPolys;
 			bool dataFilled;
+			CString openedWorld; // the file which has been opened or saved last, with the type for LoadWorld
+			int openedType;
 			bool hideWindows;
 			bool hideWindowsForce;
 			bool isExit;
@@ -316,6 +318,7 @@ namespace GOTHIC_ENGINE {
 		void UpdateGizmo();
 		void RenderGizmo();
 		bool IsGizmoCaptured();
+		bool AreMoveKeysBlocked();
 		void ToggleGizmo();
 		void RemoveMobInterHelpVobs();
 		void HideMobInterHelpVobs();
@@ -477,6 +480,7 @@ namespace GOTHIC_ENGINE {
 		void MergeZen(zSTRING worldName, bool isMacro=false);
 
 		void LoadWorld(zSTRING worldName, int type, bool useMacros=false);
+		bool ReloadWorld(); // from its file, with the mods which are on now
 
 
 		void InitCamera(zVEC3 pos);

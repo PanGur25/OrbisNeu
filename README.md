@@ -88,7 +88,7 @@ The editor takes files from `_work` first and only the missing ones from the `*.
 | left button or `Enter` | keep the new place |
 | right button or `Esc` | put the object back |
 
-`G` and `R` show the axes in use as lines, and the cursor goes through the edge of the scene to the other side. The keys for moving (`W`, `A`, `S`, `D`, `Space`, `X`) work together with the gizmo.
+`G` and `R` show the axes in use as lines, and the cursor goes through the edge of the scene to the other side. The keys for moving (`W`, `A`, `S`, `D`, `Space`, `X`) work together with the gizmo; an option in the settings of the vobs switches them off while the gizmo is on.
 All these letters can be changed in the settings of the keys.
 
 ## Playing in the editor
@@ -114,7 +114,8 @@ A world of a mod needs the scripts of this mod: without them there are no people
 
 1. Open the settings, section `Mod Profiles`, and press `Add...`. An archive from another folder is copied into `Data\ModVDF`.
 2. Leave the check mark on the mods which have to work. A mod often has several archives: the world, the scripts, the plugins.
-3. Restart the editor.
+3. Press `Refresh the world`, or open another world: the changed list works from then on, a restart is not needed.
+   The world is read from its file again, so save your changes before. The camera stays where it was.
 
 - If a file is in several archives, the newer archive wins, as in the game.
 - Loaded mods may conflict with each other. Use them at your own risk.
@@ -123,6 +124,7 @@ A world of a mod needs the scripts of this mod: without them there are no people
 - A plugin of a mod works in the editor as in the game, and what it changes in the world can be saved into the `.zen`.
   `zCheckpoints` of Shirtakkiha, for example, changes the group, the transparency and the animation of some materials. To
   keep the original materials, take the check mark off such a plugin before you edit and save a world.
+- Compressed archives and mods with plugins are switched on or off completely only after a restart of the editor.
 - The settings from the `.ini` file of the mod are not used. From compressed archives the editor does not take plugins and
   files which are also in the archives of the game.
 
