@@ -136,7 +136,7 @@ The original Spacer.NET architecture consists of two main components:
 OrbisNeu builds upon these components while developing its own implementation and extending the capabilities of the original editor:
 
 - **OrbisNeu_Union**, this repository — the editor itself (C++), its models and textures, and the launcher for Gothic Sequel.
-- **[OrbisNeu_Interface](https://github.com/PanGur25/SpaceNet_Interface)** — the windows of the editor (C#).
+- **[OrbisNeu_Interface](https://github.com/PanGur25/OrbisNeu_Interface)** — the windows of the editor (C#). It is temporary: OrbisNeu will move to a new interface of its own.
 
 How to build the editor and what lies in which folder: [docs/BUILD.md](docs/BUILD.md). The list of changes: [CHANGELOG.md](CHANGELOG.md).
 

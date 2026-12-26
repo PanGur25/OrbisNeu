@@ -1,6 +1,6 @@
 # Group-selection API and implementation
 
-[User guide](https://github.com/PanGur25/SpaceNet_Interface/blob/main/docs/GROUP_SELECTION.md) · [Polski](https://github.com/PanGur25/SpaceNet_Interface/blob/main/docs/GROUP_SELECTION.pl.md) · [Validation](VALIDATION.md)
+[User guide](https://github.com/PanGur25/OrbisNeu_Interface/blob/main/docs/GROUP_SELECTION.md) · [Polski](https://github.com/PanGur25/OrbisNeu_Interface/blob/main/docs/GROUP_SELECTION.pl.md) · [Validation](VALIDATION.md)
 
 ## Binary contract
 
@@ -19,7 +19,7 @@ Source locations:
 - [Selector declarations and method contracts](../code/src/vobs/selection/group/MultiSelect.h)
 - [Selection and focus state](../code/src/vobs/selection/group/MultiSelect.cpp), [transforms and undo](../code/src/vobs/selection/group/MultiSelect_Transform.cpp)
 - [Engine-independent filtering and rotation rules](../code/src/vobs/selection/group/MultiSelectionRules.hpp)
-- [Managed declarations](https://github.com/PanGur25/SpaceNet_Interface/blob/main/OrbisNeu_Interface/Interop/Imports.cs)
+- [Managed declarations](https://github.com/PanGur25/OrbisNeu_Interface/blob/main/OrbisNeu_Interface/Interop/Imports.cs)
 
 ## Native exports
 

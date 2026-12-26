@@ -136,7 +136,7 @@ Spacer.NET становить технічний фундамент OrbisNeu. В
 OrbisNeu розвивається на основі цих компонентів, водночас формуючи власну реалізацію та розширюючи можливості початкового редактора:
 
 - **OrbisNeu_Union**, цей репозиторій — сам редактор (C++), його моделі й текстури та програма запуску для Gothic Sequel.
-- **[OrbisNeu_Interface](https://github.com/PanGur25/SpaceNet_Interface)** — вікна редактора (C#).
+- **[OrbisNeu_Interface](https://github.com/PanGur25/OrbisNeu_Interface)** — вікна редактора (C#). Він тимчасовий: згодом OrbisNeu перейде на власний новий інтерфейс.
 
 Як зібрати редактор і що лежить у якій папці: [docs/BUILD.md](docs/BUILD.md) (англійською). Список змін: [CHANGELOG.md](CHANGELOG.md).
 
