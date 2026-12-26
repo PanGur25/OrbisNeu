@@ -97,10 +97,10 @@ This mode is for trying the world out. The world stays as it was edited: after t
 
 | Key | Action |
 | --- | --- |
-| `F5` | play from the start point of the world |
-| `Shift` + `F5` | play from the camera |
+| `F5` | play from the camera |
+| `F6` | play from the start point of the world |
 | `Esc` | skip a line of a dialogue; close the bag, a book, the log; if nothing is open, back to the editor |
-| `F5` | back to the editor at once |
+| `F5` or `F6` | back to the editor at once |
 
 - Both commands are also in the menu `World`.
 - People, monsters, dialogues, quests, statistics and the bag work as in the game. Saving, loading and going to another world do not.

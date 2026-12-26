@@ -172,8 +172,8 @@ namespace GOTHIC_ENGINE {
 		defaultValues.Insert("VOBLIST_COLLECT", "0_59");
 		defaultValues.Insert("WP_CREATEFAST", "0_60");
 		defaultValues.Insert("WIN_HIDEALL", "0_61");
-		defaultValues.Insert("GAME_MODE", "0_63");//F5
-		defaultValues.Insert("GAME_MODE_CAMERA", "8_63");//SHIFT+F5
+		defaultValues.Insert("GAME_MODE", "0_64");//F6
+		defaultValues.Insert("GAME_MODE_CAMERA", "0_63");//F5
 		defaultValues.Insert("OPEN_CONTAINER", "8_20");
 		defaultValues.Insert("TOGGLE_VOBS", "8_2");
 		defaultValues.Insert("TOGGLE_WAYNET", "8_3");

@@ -20,7 +20,7 @@ SpaceNet is now OrbisNeu.
 - The build takes the compiled models and textures from `res` and packs them for each game; it stops if a model has
   the format of another game.
 - Gothic Sequel gets its own `orbisneu.ini` with the settings.
-- Playing in the editor: `F5` from the start point, `Shift+F5` from the camera, both also in the menu `World`. The
+- Playing in the editor: `F5` from the camera, `F6` from the start point, both also in the menu `World`. The
   scripts of the world run, with people, dialogues, quests, statistics and the bag. `Esc` skips a line
   of a dialogue or closes an open window first; when there is nothing to close, it leads back to the editor, as `F5` does
   at any moment. The world is as it was edited. Saving, loading and going to another world are switched off in this mode.
