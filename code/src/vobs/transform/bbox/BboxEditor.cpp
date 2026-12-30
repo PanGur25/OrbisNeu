@@ -282,21 +282,21 @@ namespace GOTHIC_ENGINE {
 
 				}
 
-				if (keys.KeyPressed("VOB_TRANS_FORWARD", false, true))
+				if (keys.VobKeyHeld("VOB_TRANS_FORWARD"))
 				{
 					pos += unit * speedTranslation * ztimer->frameTimeFloat;
 					//pos.n[1] = y;
 					HandleVobTranslation(bboxCurrentVob, pos);
 				}
 
-				if (keys.KeyPressed("VOB_TRANS_BACKWARD", false, true))
+				if (keys.VobKeyHeld("VOB_TRANS_BACKWARD"))
 				{
 					pos -= unit * speedTranslation * ztimer->frameTimeFloat;
 					//pos.n[1] = y;
 					HandleVobTranslation(bboxCurrentVob, pos);
 				}
 
-				if (keys.KeyPressed("VOB_TRANS_LEFT", false, true))
+				if (keys.VobKeyHeld("VOB_TRANS_LEFT"))
 				{
 					zVEC3 left = camUnit.Cross(zVEC3(0, 1, 0));
 					pos += left * speedTranslation * ztimer->frameTimeFloat;
@@ -304,7 +304,7 @@ namespace GOTHIC_ENGINE {
 					HandleVobTranslation(bboxCurrentVob, pos);
 				}
 
-				if (keys.KeyPressed("VOB_TRANS_RIGHT", false, true))
+				if (keys.VobKeyHeld("VOB_TRANS_RIGHT"))
 				{
 					zVEC3 right = camUnit.Cross(zVEC3(0, -1, 0));
 					pos += right * speedTranslation * ztimer->frameTimeFloat;

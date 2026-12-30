@@ -1,7 +1,7 @@
 // Moving, turning and scaling the selected vob with the mouse after a key, as in Blender:
 //   G               the vob follows the mouse
-//   R               the vob turns after the mouse
-//   F               the size, only of the vobs which have one, see scale\VobSize.h
+//   R               the vob turns after the mouse; a zone or a trigger only by right angles
+//   S               the size, only of the vobs which have one, see scale\VobSize.h
 //   X, Y, Z         along or around one axis; the same key again: the axis of the vob, once more: no axis
 //   Shift + X, Y, Z only the other two axes
 //   Shift + S       after G: the vob sticks with its bottom to the surface under the mouse and turns with it.
@@ -44,6 +44,9 @@ namespace GOTHIC_ENGINE {
 		void Render();
 		bool IsActive() const { return vob != NULL; }
 
+		// As if the key had been pressed, for the selected vob
+		void Start(GrabAction newAction);
+
 	private:
 		zCVob* vob;           // NULL: the mode is off
 		zMAT4 startTrafo;
@@ -63,6 +66,8 @@ namespace GOTHIC_ENGINE {
 		GrabNumber number;    // typed instead of the mouse
 		VobSize size;         // scaling: at the start
 		zVEC3 factor;         // scaling: now
+		bool byQuarters;      // turning: only the sides of a box change their places, see VobSize.h
+		int quarters;
 
 		void TryStart();
 		bool ReadAction(GrabAction& newAction) const;
@@ -83,6 +88,7 @@ namespace GOTHIC_ENGINE {
 
 		// GrabTurn.cpp
 		void Turn();
+		void TurnBox();
 		void FollowAngle();
 		float TurnAngle() const;
 		void RollAngles(int& sideAxis, int& tiltAxis, float& side, float& tilt) const;

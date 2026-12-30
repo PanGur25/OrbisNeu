@@ -16,7 +16,7 @@ The workstation has a newer installed runtime, so nothing was run on the origina
 
 Native coverage includes all 24 filters, occlusion, identical DX7/DX11 candidate enumeration,
 selected/unselected hierarchies, positions and orientations, mover keyframes, collision restoration,
-waypoint/camera/PFX updates, continuous keyboard gestures, bounded undo, deletion, stale worlds and rejected input.
+waypoint/camera/PFX updates, continuous keyboard gestures, undo, deletion, stale worlds and rejected input.
 Twenty deterministic generated hierarchies exercise 1,200 additional objects.
 Focus tests cover Objects-list callbacks between render frames, first-click activation, held buttons,
 cancelled drags, RMB activation, zero-area clicks and normal rectangle selection afterward.

@@ -72,7 +72,7 @@ namespace GOTHIC_ENGINE {
 
 		}
 
-		if (keys.KeyPressed("VOB_DELETE", true))
+		if (!zinput->GetMouseButtonPressedRight() && keys.KeyPressed("VOB_DELETE", true))
 		{
 			RemoveSelected();
 			return;
@@ -417,7 +417,7 @@ namespace GOTHIC_ENGINE {
 	}
 
     void MultiSelect::Reset() {
-        InvalidateUndo();
+        EndTranslation();
         ClearSelection();
         AwaitingViewportInput = false;
         IgnoreActivationClick = false;
@@ -438,10 +438,6 @@ namespace GOTHIC_ENGINE {
             SetTransformMode(1);
             return;
         }
-        if (keys.KeyPressed("MULTI_UNDO", true)) {
-            UndoTranslation();
-            return;
-        }
         if (keys.KeyPressed("MULTI_PARENT_CUT", true) && vobHierarchy.globalParent) {
             EndTranslation();
             vobHierarchy.vobToCopy = vobHierarchy.globalParent;
@@ -449,7 +445,7 @@ namespace GOTHIC_ENGINE {
             return;
         }
         if (keys.KeyPressed("VOB_INSERT", true) && vobHierarchy.globalParent && vobHierarchy.isVobParentChange) {
-            InvalidateUndo();
+            EndTranslation();
             ReparentSelected(vobHierarchy.globalParent);
             vobHierarchy.isVobParentChange = false;
             return;
@@ -461,12 +457,12 @@ namespace GOTHIC_ENGINE {
         }
         if (theApp.options.GetIntVal("multiSelectionTransformMode") == 1) {
             zVEC3 angles(0,0,0);
-            if (keys.KeyPressed("VOB_ROT_FORWARD", false, true)) angles[VX] -= 1;
-            if (keys.KeyPressed("VOB_ROT_BACK", false, true)) angles[VX] += 1;
-            if (keys.KeyPressed("VOB_ROT_LEFT", false, true)) angles[VZ] += 1;
-            if (keys.KeyPressed("VOB_ROT_RIGHT", false, true)) angles[VZ] -= 1;
-            if (keys.KeyPressed("VOB_ROT_VERT_LEFT", false, true)) angles[VY] -= 1;
-            if (keys.KeyPressed("VOB_ROT_VERT_RIGHT", false, true)) angles[VY] += 1;
+            if (keys.VobKeyHeld("VOB_ROT_FORWARD")) angles[VX] -= 1;
+            if (keys.VobKeyHeld("VOB_ROT_BACK")) angles[VX] += 1;
+            if (keys.VobKeyHeld("VOB_ROT_LEFT")) angles[VZ] += 1;
+            if (keys.VobKeyHeld("VOB_ROT_RIGHT")) angles[VZ] -= 1;
+            if (keys.VobKeyHeld("VOB_ROT_VERT_LEFT")) angles[VY] -= 1;
+            if (keys.VobKeyHeld("VOB_ROT_VERT_RIGHT")) angles[VY] += 1;
             if (angles.Length_Sqr() > 0) {
                 float speed = (float)theApp.options.GetIntVal("vobRotSpeed") / 1000.0f;
                 if (keys.KeyPressed("VOB_SPEED_X10", false, true)) speed *= 3;
@@ -490,10 +486,10 @@ namespace GOTHIC_ENGINE {
             }
             if (forward.Length_Sqr() > 0.000001f) forward.Normalize();
             zVEC3 left = forward.Cross(zVEC3(0, 1, 0));
-            if (keys.KeyPressed("VOB_TRANS_FORWARD", false, true)) delta += forward;
-            if (keys.KeyPressed("VOB_TRANS_BACKWARD", false, true)) delta -= forward;
-            if (keys.KeyPressed("VOB_TRANS_LEFT", false, true)) delta += left;
-            if (keys.KeyPressed("VOB_TRANS_RIGHT", false, true)) delta -= left;
+            if (keys.VobKeyHeld("VOB_TRANS_FORWARD")) delta += forward;
+            if (keys.VobKeyHeld("VOB_TRANS_BACKWARD")) delta -= forward;
+            if (keys.VobKeyHeld("VOB_TRANS_LEFT")) delta += left;
+            if (keys.VobKeyHeld("VOB_TRANS_RIGHT")) delta -= left;
             if (keys.KeyPressed("VOB_TRANS_UP", false, true)) delta[VY] += 1;
             if (keys.KeyPressed("VOB_TRANS_DOWN", false, true)) delta[VY] -= 1;
         }

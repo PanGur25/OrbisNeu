@@ -80,7 +80,7 @@ namespace GOTHIC_ENGINE {
 		static auto checkInterfaceBlock = (intFuncPointer)GetProcAddress(theApp.module, "IsClickBlocked");
 
 
-		if (checkInterfaceBlock())
+		if (checkInterfaceBlock() || rendererMenu.BlocksInput())
 		{
 			pickTryEntry.allowed = false;
 		}

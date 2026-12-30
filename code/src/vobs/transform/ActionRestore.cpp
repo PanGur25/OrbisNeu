@@ -38,7 +38,7 @@ namespace GOTHIC_ENGINE {
 
 			if (entry && entry->pVob == pVob)
 			{
-				
+				history.BeforeEdit(pVob);
 				HandleVobTranslation(pVob, entry->pos);
 				
 

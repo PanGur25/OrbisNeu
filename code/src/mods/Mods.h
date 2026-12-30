@@ -60,7 +60,10 @@ namespace GOTHIC_ENGINE {
 		bool SetWorld(const std::string& world);
 		const std::string& GetGameFolder() const { return gameFolder; }
 		const std::string& GetLocalFolder() const { return localFolder; }
-		void ReadLocalAgain();
+		std::string GetLocalPlace() const { return LocalFolder::PlaceFor(world, gameFolder); }
+
+		// Looks what lies next to the world now. Returns the paths of the files which are new or gone
+		std::vector<std::string> ReadLocalAgain();
 
 		// Between the path on the disk and the one in the game, \_WORK\DATA\...
 		bool IsLocal(const std::string& disk) const;
@@ -92,6 +95,7 @@ namespace GOTHIC_ENGINE {
 
 	private:
 		std::string gameFolder;  // with the slash at the end
+		std::string world;       // which was opened last
 		std::string localFolder; // without it. Empty: the world has no resources of its own
 		ModIndex now;
 
@@ -105,6 +109,7 @@ namespace GOTHIC_ENGINE {
 		void Build(const std::string& setting, ModIndex& index) const;
 		void ImportPacked();
 		bool NeedsRestart() const;
+		std::set<std::string> GetLocalFiles() const;
 	};
 
 	extern ModList mods;

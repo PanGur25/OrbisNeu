@@ -28,6 +28,9 @@ namespace GOTHIC_ENGINE {
 
 		bool KeyPressed(CString keyType, bool clearKey = false, bool ignoreModifiers = false);
 
+		// Moving and turning of the vob: the key or the second one, with any modifiers
+		bool VobKeyHeld(CString key);
+
 		void InitValues();
 
 		void UpdateKey(CString keyType, int code, int mod);

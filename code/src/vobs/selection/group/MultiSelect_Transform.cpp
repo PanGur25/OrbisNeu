@@ -22,7 +22,6 @@ namespace GOTHIC_ENGINE {
         bool HasChanges() const { return delta.Length_Sqr() > 0 || !rotation.IsIdentity(); }
     };
     static GroupMoveOperation activeGroupMove;
-    static std::vector<GroupMoveOperation> groupMoveUndo;
     static bool groupKeyboardMoving = false;
 
     static int CountGroupChildren(zCVob* vob) {
@@ -161,6 +160,28 @@ namespace GOTHIC_ENGINE {
         worldChanges.Set(true);
     }
 
+    // The whole move or turn of a group is one step of the history
+    class GroupMoveAction : public HistoryAction {
+    public:
+        explicit GroupMoveAction(const GroupMoveOperation& value) : operation(value) {
+            for (const auto& entry : operation.entries) kept.push_back(KeptVob(entry.vob));
+        }
+        bool Undo() override { return Set(zVEC3(0, 0, 0), SpacerSelection::Rotation()); }
+        bool Redo() override { return Set(operation.delta, operation.rotation); }
+        const char* GetName() const override { return "HISTORY_GROUP"; }
+        zCVob* GetVob() const override { return nullptr; }
+
+    private:
+        GroupMoveOperation operation;
+        std::vector<KeptVob> kept;
+
+        bool Set(const zVEC3& delta, const SpacerSelection::Rotation& rotation) {
+            if (!ValidateGroupMove(operation)) return false;
+            ApplyGroupMove(operation, delta, rotation);
+            return true;
+        }
+    };
+
     int MultiSelect::Translate(float x, float y, float z, bool continuous) {
         return Transform(x, y, z, false, continuous);
     }
@@ -188,7 +209,6 @@ namespace GOTHIC_ENGINE {
         }
         if (!ValidateGroupMove(activeGroupMove)) {
             activeGroupMove = GroupMoveOperation();
-            groupMoveUndo.clear();
             return -1;
         }
         zVEC3 next = activeGroupMove.delta;
@@ -213,8 +233,7 @@ namespace GOTHIC_ENGINE {
     void MultiSelect::EndTranslation() {
         if (!activeGroupMove.entries.empty()) {
             if (activeGroupMove.HasChanges() && ValidateGroupMove(activeGroupMove)) {
-                if (groupMoveUndo.size() == 32) groupMoveUndo.erase(groupMoveUndo.begin());
-                groupMoveUndo.push_back(std::move(activeGroupMove));
+                history.Push(new GroupMoveAction(activeGroupMove));
             }
             activeGroupMove = GroupMoveOperation();
         }
@@ -222,32 +241,20 @@ namespace GOTHIC_ENGINE {
     }
 
     bool MultiSelect::CanUndoTranslation() {
-        return !groupMoveUndo.empty() || activeGroupMove.HasChanges();
+        return history.CanUndo() || activeGroupMove.HasChanges();
     }
 
     int MultiSelect::UndoTranslation() {
         if (!ogame || !ogame->GetWorld() || theApp.isExit || theApp.g_bIsPlayingGame
             || theApp.camMan.cameraRun || picking.GetPickMode() != SWM_MULTISELECT) return -1;
         EndTranslation();
-        if (groupMoveUndo.empty()) return 0;
-        if (!ValidateGroupMove(groupMoveUndo.back())) {
-            groupMoveUndo.clear();
-            return -1;
-        }
-        ApplyGroupMove(groupMoveUndo.back(), zVEC3(0, 0, 0));
-        groupMoveUndo.pop_back();
-        return 1;
-    }
-
-    void MultiSelect::InvalidateUndo() {
-        EndTranslation();
-        groupMoveUndo.clear();
+        if (!history.CanUndo()) return 0;
+        return history.Undo() ? 1 : -1;
     }
 
     void MultiSelect::ForgetVob(zCVob* vob) {
         // Invalidate before the object can be destroyed or its address reused.
         activeGroupMove = GroupMoveOperation();
-        groupMoveUndo.clear();
         groupKeyboardMoving = false;
         theApp.SelectedVobs ^= vob;
     }

@@ -36,6 +36,8 @@ namespace GOTHIC_ENGINE {
 
 	bool SpacerApp::GameFocused()
 	{
+		if (rendererMenu.BlocksInput()) return false;
+
 		if (GetForegroundWindow() == hWndApp || GetForegroundWindow() == theApp.mainWin)
 		{
 			return true;
@@ -142,6 +144,7 @@ namespace GOTHIC_ENGINE {
 		camMan.Reset();
 		itemsLocator.Reset();
 		restorator.Reset();
+		history.Clear();
 		nograss.Clear();
 
 		mf.Reset();

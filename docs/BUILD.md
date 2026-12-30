@@ -44,9 +44,10 @@ Inside `code\src`:
 | `camera` | camera; `spline` camera flights |
 | `vobs\create` | creating and removing |
 | `vobs\selection` | `picking` selection with the mouse, `group` group selection |
-| `vobs\transform` | moving and rotating: `input` keys, `gizmo`, `grab` the modes of the keys G, R and Alt+S, `scale` the size |
+| `vobs\transform` | moving and rotating: `input` keys, `gizmo`, `grab` the modes of the keys G, R and S, `scale` the size |
 | `vobs\search` | search; `actions` what is done with the found vobs |
 | `vobs\hierarchy`, `vobs\items`, `vobs\lights`, `vobs\catalog` | what the names say |
+| `history` | undo and redo: `History` the list of the steps, `EditWatch` finds the changes of a vob, `actions` what a step can do |
 | `play` | the game inside the editor: start and end, and the state of the world that is put back after it |
 | `world` | `io` loading and saving, `compile`, `grass`, `import3ds` |
 | `report` | error report; `vobs` checks of the vobs, one file per topic |

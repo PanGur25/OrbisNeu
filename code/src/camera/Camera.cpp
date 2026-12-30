@@ -247,7 +247,7 @@ namespace GOTHIC_ENGINE {
 		// very fast movement on the map in the direction of view
 		const int wheel = TakeWheel();
 
-		if (wheel) newVec = unit * (float)(2000 * wheel);
+		if (wheel) newVec = unit * (float)(1000 * wheel);
 		
 
 		movvob->SetPositionWorld(pos + newVec);

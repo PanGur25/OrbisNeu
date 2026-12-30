@@ -407,6 +407,7 @@ namespace GOTHIC_ENGINE {
 						<< " class=" << childVob->_GetClassDef()->GetClassName_().ToChar() << endl;
 
 				wld->MoveVobSubtreeTo(childVob, newVob->globalVobTreeNode);
+				history.OnParentChange(childVob, vob);
 
 				if (updateParentRemoveNode)
 				{

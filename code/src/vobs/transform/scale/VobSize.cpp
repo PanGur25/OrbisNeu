@@ -2,10 +2,10 @@
 
 namespace GOTHIC_ENGINE {
 
+	static const int ELLIPSOID = 1; // a form of a sound: its box is the size, not the radius
+
 	VobSize::Kind VobSize::GetKind(zCVob* vob)
 	{
-		const int ELLIPSOID = 1; // its box is the size, not the radius
-
 		if (vob->CastTo<zCVobLight>()) return SIZE_LIGHT;
 		if (zCVobSound* sound = vob->CastTo<zCVobSound>()) return sound->soundVolType == ELLIPSOID ? SIZE_BOX : SIZE_SOUND;
 		if (vob->GetVisual()) return vob->GetVisual()->CastTo<zCDecal>() ? SIZE_DECAL : SIZE_NONE;
@@ -24,7 +24,13 @@ namespace GOTHIC_ENGINE {
 		empty = false;
 
 		if (kind == SIZE_LIGHT) radius = vob->CastTo<zCVobLight>()->lightData.range;
-		if (kind == SIZE_SOUND) radius = vob->CastTo<zCVobSound>()->soundRadius;
+
+		if (kind == SIZE_SOUND)
+		{
+			radius = vob->CastTo<zCVobSound>()->soundRadius;
+			sides = zVEC3(radius * 2.0f, radius * 2.0f, radius * 2.0f);
+			center = vob->GetPositionWorld();
+		}
 
 		if (kind == SIZE_DECAL)
 		{
@@ -48,7 +54,7 @@ namespace GOTHIC_ENGINE {
 
 	zVEC3 VobSize::Get(const zVEC3& factor) const
 	{
-		if (kind == SIZE_LIGHT || kind == SIZE_SOUND) return zVEC3(radius * factor[0], 0.0f, 0.0f);
+		if (kind == SIZE_LIGHT || kind == SIZE_SOUND && IsSame(factor)) return zVEC3(radius * factor[0], 0.0f, 0.0f);
 
 		return zVEC3(sides[0] * factor[0], sides[1] * factor[1], sides[2] * factor[2]);
 	}
@@ -60,21 +66,49 @@ namespace GOTHIC_ENGINE {
 		Apply(vob, zVEC3(all, all, all));
 	}
 
+	void VobSize::SetBox(zCVob* vob, const zVEC3& center, const zVEC3& sides)
+	{
+		zTBBox3D box;
+
+		box.mins = center - sides * 0.5f;
+		box.maxs = center + sides * 0.5f;
+		vob->SetBBox3DWorld(box);
+	}
+
+	// A ball has one radius. With different sides the engine needs the other form, it takes the radius from the box itself
+	void VobSize::SetSound(zCVobSound* sound, const zVEC3& center, const zVEC3& sides, bool ball)
+	{
+		sound->soundVolType = ball ? 0 : ELLIPSOID;
+
+		if (ball) sound->SetSoundRadius(sides[0]);
+		else SetBox(sound, center, sides);
+	}
+
+	bool VobSize::TurnsByQuarters(zCVob* vob) const
+	{
+		return kind == SIZE_BOX && (vob->CastTo<zCZone>() || vob->CastTo<zCTriggerBase>() || vob->CastTo<zCTouchDamage>());
+	}
+
+	void VobSize::Turn(zCVob* vob, int axis, int quarters) const
+	{
+		zVEC3 now = empty ? zVEC3(0.0f, 0.0f, 0.0f) : sides;
+
+		if (quarters % 2) std::swap(now[(axis + 1) % 3], now[(axis + 2) % 3]);
+
+		SetBox(vob, center, now);
+		vob->SetTrafoObjToWorld(zMAT4(vob->trafoObjToWorld)); // see Apply
+		worldChanges.Set(true);
+	}
+
 	void VobSize::Apply(zCVob* vob, const zVEC3& factor) const
 	{
 		const zVEC3 now = Get(factor);
 
 		if (kind == SIZE_LIGHT) vob->CastTo<zCVobLight>()->SetRange(now[0], TRUE);
-		if (kind == SIZE_SOUND) vob->CastTo<zCVobSound>()->SetSoundRadius(now[0]);
+		if (kind == SIZE_SOUND) SetSound(vob->CastTo<zCVobSound>(), center, now, IsSame(factor));
 		if (kind == SIZE_DECAL) vob->GetVisual()->CastTo<zCDecal>()->SetDecalDim(now[0], now[1]);
 
-		if (kind == SIZE_BOX)
-		{
-			zTBBox3D box;
-			box.mins = center - now * 0.5f;
-			box.maxs = center + now * 0.5f;
-			vob->SetBBox3DWorld(box);
-		}
+		if (kind == SIZE_BOX) SetBox(vob, center, now);
 
 		// the world finds the vob by its box
 		vob->SetTrafoObjToWorld(zMAT4(vob->trafoObjToWorld));

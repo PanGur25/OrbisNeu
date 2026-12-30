@@ -33,7 +33,7 @@ namespace GOTHIC_ENGINE {
                 Selector.ManageKeys();
                 return;
             }
-            Selector.InvalidateUndo(); // Other editing modes must not undo stale group snapshots.
+            Selector.EndTranslation(); // the other modes don't go on with a move of the group
 			if (GameFocused())
 			{
 				{

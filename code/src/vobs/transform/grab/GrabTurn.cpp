@@ -88,8 +88,27 @@ namespace GOTHIC_ENGINE {
 		return fromBehind ? -angle : angle;
 	}
 
+	void GrabMode::TurnBox()
+	{
+		mouse.Update(1.0f);
+		FollowAngle();
+
+		const int now = (int)floorf(TurnAngle() / (PI * 0.5f) + 0.5f);
+
+		if (now == quarters) return;
+
+		quarters = now;
+		size.Turn(vob, axis, abs(quarters));
+	}
+
 	void GrabMode::Turn()
 	{
+		if (byQuarters)
+		{
+			TurnBox();
+			return;
+		}
+
 		zMAT4 trafo = startTrafo;
 
 		if (limit == GRAB_PLANE && number.IsActive())

@@ -8,6 +8,27 @@ namespace GOTHIC_ENGINE {
 	Common::Map<CString, KeyEntry*> keysMap;
 	Common::Map<CString, CString> defaultValues;
 
+	// The engine names the keys by their place on an English keyboard. On a German or Czech one Y and Z have changed their
+	// places, and the key has to be the one with the letter on it
+	static int PlaceOfKey(int code)
+	{
+		static int swapped = -1;
+
+		if (swapped < 0)
+		{
+			HKL layout = NULL;
+
+			// the layout of the start belongs to the keyboard, the others are often only for typing
+			SystemParametersInfoA(SPI_GETDEFAULTINPUTLANG, 0, &layout, 0);
+			swapped = MapVirtualKeyExA(KEY_Y, MAPVK_VSC_TO_VK, layout) == 'Z';
+		}
+
+		if (swapped && code == KEY_Y) return KEY_Z;
+		if (swapped && code == KEY_Z) return KEY_Y;
+
+		return code;
+	}
+
 	bool KeysManager::KeyPressed(CString key, bool clearKey, bool ignoreMod)
 	{
 		if ((GetForegroundWindow() != hWndApp && GetForegroundWindow() != theApp.mainWin && GetForegroundWindow() != theApp.vobsWin))
@@ -15,6 +36,8 @@ namespace GOTHIC_ENGINE {
 			//print.PrintRed("blocked");
 			return false;
 		}
+
+		if (rendererMenu.BlocksInput()) return false;
 
 		CString value;
 		CString temp_str;
@@ -83,6 +106,10 @@ namespace GOTHIC_ENGINE {
 
 
 		bool modCondition = true;
+		if (!code) return false; // no key
+
+		code = PlaceOfKey(code);
+
 		bool keyKodeMatch = zinput->KeyPressed(code);
 
 		// fix for single keys like shift/ctrl/alt, if only one is pressed
@@ -126,18 +153,58 @@ namespace GOTHIC_ENGINE {
 
 	}
 
-	// A default which has become another one: who had the old one gets the new one, once
-	static void TakeNewDefaults()
+	// The keys which have got another default: who had the old one gets the new one, once
+	static void MoveDefaults(const char* flag, const char* (*moves)[3], int count)
 	{
 		CString done, value;
 
-		theApp.spcOpt.Read(done, "KEYS", "VOB_SCALE_MOVED", "0");
+		theApp.spcOpt.Read(done, "KEYS", flag, "0");
 		if (done == "1") return;
 
-		theApp.spcOpt.Read(value, "KEYS", "VOB_SCALE", "0_33"); // a missing key is written with this value
-		if (value == "4_31") theApp.spcOpt.Write(CString("0_33"), "KEYS", "VOB_SCALE"); // Alt gave the focus to the menu
+		for (int i = 0; i < count; i++)
+		{
+			theApp.spcOpt.Read(value, "KEYS", moves[i][0], moves[i][2]); // a missing key is written with this value
+			if (value == moves[i][1]) theApp.spcOpt.Write(CString(moves[i][2]), "KEYS", moves[i][0]);
+		}
 
-		theApp.spcOpt.Write(CString("1"), "KEYS", "VOB_SCALE_MOVED");
+		theApp.spcOpt.Write(CString("1"), "KEYS", flag);
+	}
+
+	static void TakeNewDefaults()
+	{
+		static const char* scale[][3] = { { "VOB_SCALE", "4_31", "0_33" } }; // Alt gave the focus to the menu
+
+		// as in Blender: S, X and Shift+D belong to the size, the removal and the copy, the vob moves with the number pad
+		static const char* blender[][3] =
+		{
+			{ "VOB_CUT", "2_44", "2_37" },
+			{ "MULTI_PARENT_CUT", "2_45", "2_37" },
+			{ "CAMERA_TRANS_UP", "0_57", "0_18" },
+			{ "CAMERA_TRANS_DOWN", "0_45", "0_16" },
+			{ "VOB_SCALE", "0_33", "0_31" },
+			{ "VOB_DELETE", "0_211", "0_45" },
+			{ "VOB_TRANS_FORWARD", "0_17", "0_72" },
+			{ "VOB_TRANS_BACKWARD", "0_31", "0_80" },
+			{ "VOB_TRANS_LEFT", "0_30", "0_75" },
+			{ "VOB_TRANS_RIGHT", "0_32", "0_77" },
+			{ "VOB_TRANS_UP", "0_57", "0_18" },
+			{ "VOB_TRANS_DOWN", "0_45", "0_16" },
+			{ "VOB_ROT_VERT_LEFT", "0_16", "0_71" },
+			{ "VOB_ROT_VERT_RIGHT", "0_18", "0_73" },
+			{ "VOB_ROT_FORWARD", "0_17", "0_75" },
+			{ "VOB_ROT_BACK", "0_31", "0_77" },
+			{ "VOB_ROT_LEFT", "0_30", "0_72" },
+			{ "VOB_ROT_RIGHT", "0_32", "0_80" }
+		};
+
+		MoveDefaults("VOB_SCALE_MOVED", scale, _countof(scale));
+		MoveDefaults("BLENDER_KEYS_MOVED", blender, _countof(blender));
+	}
+
+	// The moves and turns of a vob, but not up and down, have two sets of keys: not every keyboard has a number pad
+	bool KeysManager::VobKeyHeld(CString key)
+	{
+		return KeyPressed(key, false, true) || KeyPressed(key + "_2", false, true);
 	}
 
 	void KeysManager::InitValues()
@@ -148,11 +215,27 @@ namespace GOTHIC_ENGINE {
 		defaultValues.Insert("CAMERA_TRANS_BACKWARD", "0_31");
 		defaultValues.Insert("CAMERA_TRANS_RIGHT", "0_32");
 		defaultValues.Insert("CAMERA_TRANS_LEFT", "0_30");
-		defaultValues.Insert("CAMERA_TRANS_UP", "0_57");
-		defaultValues.Insert("CAMERA_TRANS_DOWN", "0_45");
+		defaultValues.Insert("CAMERA_TRANS_UP", "0_18");
+		defaultValues.Insert("CAMERA_TRANS_DOWN", "0_16");
 		defaultValues.Insert("VOB_COPY", "2_46");
 		defaultValues.Insert("VOB_INSERT", "2_47");
-		defaultValues.Insert("VOB_CUT", "2_44");
+		defaultValues.Insert("VOB_CUT", "2_37");//CTRL+K
+		defaultValues.Insert("UNDO", "2_44");//CTRL+Z
+		defaultValues.Insert("REDO", "2_21");//CTRL+Y
+		defaultValues.Insert("VOB_DUPLICATE", "8_32");//SHIFT+D
+
+		// the second set, the keys over the arrows: Home, End, Delete, Page Down; Insert and Page Up turn
+		defaultValues.Insert("VOB_TRANS_FORWARD_2", "0_199");
+		defaultValues.Insert("VOB_TRANS_BACKWARD_2", "0_207");
+		defaultValues.Insert("VOB_TRANS_LEFT_2", "0_211");
+		defaultValues.Insert("VOB_TRANS_RIGHT_2", "0_209");
+		defaultValues.Insert("VOB_ROT_VERT_LEFT_2", "0_210");
+		defaultValues.Insert("VOB_ROT_VERT_RIGHT_2", "0_201");
+		defaultValues.Insert("VOB_ROT_FORWARD_2", "0_211");
+		defaultValues.Insert("VOB_ROT_BACK_2", "0_209");
+		defaultValues.Insert("VOB_ROT_LEFT_2", "0_199");
+		defaultValues.Insert("VOB_ROT_RIGHT_2", "0_207");
+
 		defaultValues.Insert("VOB_SET_ZERO_PARENT", "8_44");
 		defaultValues.Insert("VOB_NEAR_CAM", "0_6");
 		defaultValues.Insert("VOB_TRANSLATE", "0_2");
@@ -164,25 +247,24 @@ namespace GOTHIC_ENGINE {
 		defaultValues.Insert("VOB_FLOOR_IGNORE_BBOX", "2_33");
 		defaultValues.Insert("VOB_ALIGN_TO_GROUND", "4_33");
 		defaultValues.Insert("VOB_RESET_AXIS", "8_19");
-        defaultValues.Insert("MULTI_UNDO", "2_44");
-        defaultValues.Insert("MULTI_PARENT_CUT", "2_45");
-		defaultValues.Insert("VOB_TRANS_FORWARD", "0_17");
-		defaultValues.Insert("VOB_TRANS_BACKWARD", "0_31");
-		defaultValues.Insert("VOB_TRANS_LEFT", "0_30");
-		defaultValues.Insert("VOB_TRANS_RIGHT", "0_32");
-		defaultValues.Insert("VOB_TRANS_UP", "0_57");
-		defaultValues.Insert("VOB_TRANS_DOWN", "0_45");
+        defaultValues.Insert("MULTI_PARENT_CUT", "2_37");
+		defaultValues.Insert("VOB_TRANS_FORWARD", "0_72");
+		defaultValues.Insert("VOB_TRANS_BACKWARD", "0_80");
+		defaultValues.Insert("VOB_TRANS_LEFT", "0_75");
+		defaultValues.Insert("VOB_TRANS_RIGHT", "0_77");
+		defaultValues.Insert("VOB_TRANS_UP", "0_18");
+		defaultValues.Insert("VOB_TRANS_DOWN", "0_16");
 		defaultValues.Insert("CAM_SPEED_X10", "8_1");
 		defaultValues.Insert("CAM_SPEED_MINUS_10", "2_1");
 		defaultValues.Insert("VOB_SPEED_X10", "8_1");
 		defaultValues.Insert("VOB_SPEED_MINUS_10", "2_1");
-		defaultValues.Insert("VOB_DELETE", "0_211");
-		defaultValues.Insert("VOB_ROT_VERT_RIGHT", "0_18");
-		defaultValues.Insert("VOB_ROT_VERT_LEFT", "0_16");
-		defaultValues.Insert("VOB_ROT_FORWARD", "0_17");
-		defaultValues.Insert("VOB_ROT_BACK", "0_31");
-		defaultValues.Insert("VOB_ROT_RIGHT", "0_32");
-		defaultValues.Insert("VOB_ROT_LEFT", "0_30");
+		defaultValues.Insert("VOB_DELETE", "0_45");
+		defaultValues.Insert("VOB_ROT_VERT_RIGHT", "0_73");
+		defaultValues.Insert("VOB_ROT_VERT_LEFT", "0_71");
+		defaultValues.Insert("VOB_ROT_FORWARD", "0_75");
+		defaultValues.Insert("VOB_ROT_BACK", "0_77");
+		defaultValues.Insert("VOB_ROT_RIGHT", "0_80");
+		defaultValues.Insert("VOB_ROT_LEFT", "0_72");
 		defaultValues.Insert("VOBLIST_COLLECT", "0_59");
 		defaultValues.Insert("WP_CREATEFAST", "0_60");
 		defaultValues.Insert("WIN_HIDEALL", "0_61");
@@ -221,7 +303,7 @@ namespace GOTHIC_ENGINE {
 		defaultValues.Insert("TOGGLE_GIZMO", "0_20");//T
 		defaultValues.Insert("VOB_GRAB", "0_34");//G
 		defaultValues.Insert("VOB_TURN", "0_19");//R
-		defaultValues.Insert("VOB_SCALE", "0_33");//F
+		defaultValues.Insert("VOB_SCALE", "0_31");//S
 		defaultValues.Insert("VOB_GRAB_X", "0_45");//X
 		defaultValues.Insert("VOB_GRAB_Y", "0_21");//Y
 		defaultValues.Insert("VOB_GRAB_Z", "0_44");//Z

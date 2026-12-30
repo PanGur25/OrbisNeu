@@ -185,6 +185,7 @@ bool zKeyPressed(int key){return rawKeys.count(key)!=0;}
 bool zMouseKeyPressed(int){return mouseLeft;}
 struct KeyManager {
     std::unordered_set<std::string> pressed;
+    bool VobKeyHeld(const char* key){return KeyPressed(key);}
     bool KeyPressed(const char* key,bool clear=false,bool=false){
         bool result=pressed.count(key)!=0;if(result&&clear)pressed.erase(key);return result;
     }
@@ -222,6 +223,23 @@ struct Dx11View{bool IsActive(){return theApp.dx11;}void RenderBbox(zCVob*){}}dx
 struct Changes{ void Set(bool value){theApp.dirty=value;} }worldChanges;
 }
 #include "../code/src/vobs/selection/group/MultiSelect.h"
+namespace TestEngine {
+// The history of the editor without the steps which don't come from groups
+struct KeptVob { explicit KeptVob(zCVob*){} };
+struct HistoryAction {
+    virtual ~HistoryAction(){}
+    virtual bool Undo()=0;virtual bool Redo()=0;
+    virtual const char* GetName()const=0;virtual zCVob* GetVob()const=0;
+};
+struct History {
+    std::vector<std::shared_ptr<HistoryAction>> done,undone;
+    void Push(HistoryAction* action){undone.clear();done.emplace_back(action);}
+    bool CanUndo()const{return !done.empty();}
+    bool Undo(){auto a=done.back();done.pop_back();if(!a->Undo())return false;undone.push_back(a);return true;}
+    bool Redo(){auto a=undone.back();undone.pop_back();if(!a->Redo())return false;done.push_back(a);return true;}
+    void Clear(){done.clear();undone.clear();}
+} history;
+}
 #include "../code/src/vobs/selection/group/MultiSelect_Transform.cpp"
 #include "../code/src/vobs/selection/group/MultiSelect.cpp"
 namespace TestEngine {
@@ -239,9 +257,9 @@ struct Scene {
         theApp=App();vobRemover=Remover();vobHierarchy=Hierarchy();keys.pressed.clear();rawKeys.clear();mouseLeft=false;input.right=false;groupInputBlocked=false;
         game.world=&world;game.camera=&camera;camera.world=&world;
         theApp.options.values["vobTransSpeed"]=100000;
-        Selector.Reset();
+        Selector.Reset();history.Clear();
     }
-    ~Scene(){Selector.Reset();game.world=nullptr;}
+    ~Scene(){Selector.Reset();history.Clear();game.world=nullptr;}
     template<class T=zCVob>T* add(zVEC3 pos={},zCVob* parent=nullptr){
         auto ptr=new T();storage.emplace_back(ptr);ptr->world=&world;ptr->trafoObjToWorld.pos=pos;
         ptr->node.parent=parent?&parent->node:nullptr;
@@ -329,7 +347,7 @@ int main(){
             require(Selector.ChangeSelection(b,1)==-1,"Camera playback blocks list edits");
             theApp.camMan.cameraRun=false;
             Selector.Translate(1,0,0,true);Selector.ChangeSelection(b,1);
-            require(!activeGroupMove.HasChanges()&&groupMoveUndo.size()==1,"List click finishes a keyboard gesture");
+            require(!activeGroupMove.HasChanges()&&history.done.size()==1,"List click finishes a keyboard gesture");
             Selector.UndoTranslation();
             require(equal(a->GetPositionWorld(),{10,0,0})&&equal(b->GetPositionWorld(),{20,0,0}),"Selection changes preserve previous undo targets");
             s.world.live^=b;
@@ -381,7 +399,7 @@ int main(){
             mover->keyframeList.InsertEnd({{40,50,60}});s.select(mover);
             Selector.Translate(1,2,3,true);Selector.Translate(4,5,6,true);Selector.EndTranslation();
             require(equal(mover->GetPositionWorld(),{6,9,12})&&equal(mover->keyframeList[1].pos,{45,57,69}),"Continuous movement uses cumulative snapshot delta");
-            require(groupMoveUndo.size()==1,"One gesture creates one undo entry");
+            require(history.done.size()==1,"One gesture creates one undo entry");
             Selector.UndoTranslation();
             require(equal(mover->GetPositionWorld(),{1,2,3})&&equal(mover->keyframeList[1].pos,{40,50,60}),"Mover route undo");
             checks+=3;
@@ -392,9 +410,11 @@ int main(){
                 &&Selector.Translate(std::numeric_limits<float>::infinity(),0,0)==-3
                 &&Selector.Translate(1000001,0,0)==-3&&!Selector.CanUndoTranslation(),"Nonfinite and out-of-range input rejected");
             for(int i=0;i<35;++i)Selector.Translate(1,0,0);
-            require(groupMoveUndo.size()==32,"History bounded");
-            for(int i=0;i<32;++i)require(Selector.UndoTranslation()==1,"Undo available");
-            require(equal(p->GetPositionWorld(),{3,0,0})&&Selector.UndoTranslation()==0,"History boundary");
+            require(history.done.size()==35,"Every move is a step");
+            for(int i=0;i<35;++i)require(Selector.UndoTranslation()==1,"Undo available");
+            require(equal(p->GetPositionWorld(),{})&&Selector.UndoTranslation()==0,"History boundary");
+            for(int i=0;i<35;++i)require(history.Redo(),"Redo available");
+            require(equal(p->GetPositionWorld(),{35,0,0}),"Redo returns every move");
             checks+=3;
         }
         {
@@ -406,7 +426,7 @@ int main(){
             s.add({},parent);
             require(Selector.UndoTranslation()==-1&&equal(parent->GetPositionWorld(),{10,0,0}),"Undo rejects changed hierarchy without partial writes");
             s.select(child);Selector.Translate(1,0,0);vobRemover.RemoveVob(child);
-            require(!Selector.CanUndoTranslation()&&!theApp.SelectedVobs.HasEqual(child),"Deletion clears references and undo");
+            require(!theApp.SelectedVobs.HasEqual(child)&&Selector.UndoTranslation()==-1,"Deletion clears references, a removed object is not moved");
             checks+=3;
         }
         {
@@ -430,8 +450,8 @@ int main(){
             keys.pressed.insert("VOB_TRANS_FORWARD");
             Selector.ManageKeys();Selector.ManageKeys();keys.pressed.clear();Selector.ManageKeys();
             require(equal(b->GetPositionWorld()-a->GetPositionWorld(),{500,0,0}),"Different object types keep relative spacing");
-            require(groupMoveUndo.size()==1&&std::fabs(a->GetPositionWorld()[VZ]-32)<0.001f,"Keyboard normalizes pitched-camera basis and coalesces gesture");
-            keys.pressed.insert("MULTI_UNDO");Selector.ManageKeys();
+            require(history.done.size()==1&&std::fabs(a->GetPositionWorld()[VZ]-32)<0.001f,"Keyboard normalizes pitched-camera basis and coalesces gesture");
+            Selector.UndoTranslation();
             require(equal(a->GetPositionWorld(),{}),"Keyboard undo");
             groupInputBlocked=true;keys.pressed.insert("VOB_DELETE");Selector.ManageKeys();
             require(s.world.live.GetNumInList()==2,"Main-window focus with an active numeric field must not delete");
@@ -520,7 +540,7 @@ int main(){
         {
             Scene s;auto a=s.add({10,0,0});auto b=s.add({-10,0,0});s.select(a);s.select(b);
             Selector.Translate(100,0,0);Selector.Rotate(0,45,0,true);Selector.Rotate(0,45,0,true);Selector.EndTranslation();
-            require(groupMoveUndo.size()==2&&equal(a->GetPositionWorld(),{100,0,-10}),"Translation then continuous rotation form separate gestures");
+            require(history.done.size()==2&&equal(a->GetPositionWorld(),{100,0,-10}),"Translation then continuous rotation form separate gestures");
             Selector.UndoTranslation();require(equal(a->GetPositionWorld(),{110,0,0}),"Undo rotation only");
             Selector.UndoTranslation();require(equal(a->GetPositionWorld(),{10,0,0}),"Undo preceding translation");
             require(Selector.Rotate(3601,0,0)==-3
@@ -534,8 +554,8 @@ int main(){
             theApp.options.SetIntVal("vobRotSpeed",1000);
             keys.pressed.insert("VOB_ROT_VERT_RIGHT");Selector.ManageKeys();Selector.ManageKeys();
             keys.pressed.clear();Selector.ManageKeys();
-            require(groupMoveUndo.size()==1&&!activeGroupMove.HasChanges(),"Keyboard rotation coalesced into one operation");
-            keys.pressed.insert("MULTI_UNDO");Selector.ManageKeys();
+            require(history.done.size()==1&&!activeGroupMove.HasChanges(),"Keyboard rotation coalesced into one operation");
+            Selector.UndoTranslation();
             require(equal(p->trafoObjToWorld.GetAtVector(),{0,0,1}),"Keyboard rotation undo");
             keys.pressed.insert("VOB_TRANSLATE");Selector.ManageKeys();
             require(theApp.options.GetIntVal("multiSelectionTransformMode")==0,"Keyboard returns to translation");

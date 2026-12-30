@@ -358,13 +358,10 @@ namespace GOTHIC_ENGINE {
 		theApp.g_bIsPlayingGame = false;
 		worldChanges.Set(worldWasChanged);
 
-		if (oldLight > 0)
-		{
-			playerLightInt = oldLight;
+		playerLightInt = oldLight; // the game sets its own one, in caves it is not zero
 #if ENGINE >= Engine_G2
-			if (zCSkyControler::GetActiveSkyControler()) zCSkyControler::GetActiveSkyControler()->SetLightDirty();
+		if (zCSkyControler::GetActiveSkyControler()) zCSkyControler::GetActiveSkyControler()->SetLightDirty();
 #endif
-		}
 
 		ShowCursor(TRUE);
 

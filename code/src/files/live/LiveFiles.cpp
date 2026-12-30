@@ -16,9 +16,17 @@ namespace GOTHIC_ENGINE {
 	void LiveFiles::WorldIsOpened()
 	{
 		game.Start(mods.GetGameFolder() + "_work\\Data");
-		local.Start(mods.GetLocalFolder());
+		local.Start(mods.GetLocalPlace(), true);
 		waiting = SceneFiles();
+		nextWorld = false;
 		refusedSetting.clear();
+	}
+
+	bool LiveFiles::AreUnread()
+	{
+		Collect();
+		TakeNews(true);
+		return nextWorld || !waiting.IsEmpty();
 	}
 
 	void LiveFiles::Collect()
@@ -27,7 +35,7 @@ namespace GOTHIC_ENGINE {
 
 		for (int i = 0; i < 2; i++)
 		{
-			const std::vector<std::string> files = watches[i]->Take();
+			const std::vector<std::string> files = watches[i]->Take(newFolders);
 
 			if (files.empty()) continue;
 
@@ -45,29 +53,65 @@ namespace GOTHIC_ENGINE {
 		return handle == INVALID_HANDLE_VALUE && GetLastError() == ERROR_SHARING_VIOLATION;
 	}
 
-	void LiveFiles::TakeNews()
+	void LiveFiles::AddFilesOf(const std::string& folder, std::set<std::string>& files)
+	{
+		WIN32_FIND_DATAA found;
+		const HANDLE search = FindFirstFileA((folder + "\\*").c_str(), &found);
+
+		if (search == INVALID_HANDLE_VALUE) return;
+
+		do
+		{
+			const std::string name = found.cFileName, path = folder + "\\" + name;
+
+			if (!(found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) files.insert(path);
+			else if (name != "." && name != ".." && !(found.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) AddFilesOf(path, files);
+		}
+		while (FindNextFileA(search, &found));
+
+		FindClose(search);
+	}
+
+	void LiveFiles::TakeNews(bool atOnce)
 	{
 		const DWORD QUIET = 1000; // several files are usually copied together
 		const DWORD TOO_LONG = 15000; // somebody keeps a file open, the others should not wait for it
 
 		const DWORD waited = GetTickCount() - lastNews;
 
-		if (news.empty() || waited < QUIET) return;
+		if (news.empty() || (waited < QUIET && !atOnce)) return;
 
-		if (waited < TOO_LONG)
+		if (waited < TOO_LONG && !atOnce)
 		{
 			for (auto it = news.begin(); it != news.end(); ++it)
 				if (IsStillWritten(*it)) return;
 		}
 
-		std::set<std::string> files;
+		std::set<std::string> files, folders, moved;
 		files.swap(news);
+		folders.swap(newFolders);
 
-		bool localChanged = false, listsChanged = false;
+		for (auto it = folders.begin(); it != folders.end(); ++it) AddFilesOf(*it, moved);
 
-		for (auto it = files.begin(); it != files.end(); ++it) localChanged = localChanged || (!compiledFiles.IsOwn(*it) && mods.IsLocal(*it));
+		bool localChanged = false, listsChanged = false, scriptsChanged = false;
 
-		if (localChanged) mods.ReadLocalAgain();
+		for (auto it = files.begin(); it != files.end(); ++it) localChanged = localChanged || (!compiledFiles.IsOwn(*it) && local.Contains(*it));
+
+		if (localChanged)
+		{
+			const std::vector<std::string> changed = mods.ReadLocalAgain();
+
+			scriptsChanged = HasScripts(changed);
+
+			for (size_t i = 0; i < changed.size(); i++) waiting.Add(changed[i]);
+		}
+
+		// what is compiled there already is as good as in a folder which was there from the beginning
+		for (auto it = moved.begin(); it != moved.end(); ++it)
+		{
+			files.erase(*it);
+			if (!compiledFiles.IsOwn(*it)) waiting.Add(*it); // only the name counts there
+		}
 
 		for (auto it = files.begin(); it != files.end(); ++it)
 		{
@@ -86,9 +130,13 @@ namespace GOTHIC_ENGINE {
 			}
 
 			waiting.Add(path);
+			scriptsChanged = scriptsChanged || path.find("\\SCRIPTS\\") != std::string::npos;
 		}
 
-		if (listsChanged) (callVoidFunc)GetProcAddress(theApp.module, "SortVisuals")();
+		nextWorld = nextWorld || scriptsChanged;
+
+		if (!moved.empty()) ShowModsInLists(scriptsChanged);
+		else if (listsChanged) (callVoidFunc)GetProcAddress(theApp.module, "SortVisuals")();
 	}
 
 	void LiveFiles::ShowInLists(const std::string& path) const
@@ -133,7 +181,10 @@ namespace GOTHIC_ENGINE {
 		const SceneFiles files = waiting;
 		waiting = SceneFiles();
 
-		if (files.AreUsed() && AskUser()) Refresh(files);
+		if (!files.AreUsed()) return;
+
+		if (AskUser()) Refresh(files);
+		else nextWorld = true;
 	}
 
 	// The settings write the list at once, and several mods can be switched one after another

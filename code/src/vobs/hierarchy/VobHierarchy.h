@@ -20,6 +20,7 @@ namespace GOTHIC_ENGINE {
 		zCVob* globalParent = NULL;
 		bool isVobParentChange = false;
 		zCVob* vobToCopy = NULL;
+		bool copyInPlace = false; // a duplicate: exactly where the vob is, not in front of the camera
 		zCTree<zCVob>* treeToCopy = NULL;
 	};
 

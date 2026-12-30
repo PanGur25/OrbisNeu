@@ -59,7 +59,7 @@ namespace GOTHIC_ENGINE {
 
 		if (!ClipToScreen(line, (float)zrenderer->vid_xdim, (float)zrenderer->vid_ydim)) return;
 
-		GizmoDrawLine(line, 2, false, s_gizmo.style.axis[index], 1.5f);
+		DrawOverlayLine(line, 2, false, s_gizmo.style.axis[index], 1.5f);
 	}
 
 	void GrabMode::DrawOffset() const
@@ -82,7 +82,8 @@ namespace GOTHIC_ENGINE {
 	{
 		char text[48];
 
-		if (limit == GRAB_PLANE)
+		if (byQuarters) _snprintf_s(text, sizeof text, _TRUNCATE, "%c %d\xB0", 'X' + axis, quarters * 90);
+		else if (limit == GRAB_PLANE)
 		{
 			int sideAxis, tiltAxis;
 			float side, tilt;
@@ -148,7 +149,7 @@ namespace GOTHIC_ENGINE {
 
 	void GrabMode::Render()
 	{
-		if (!vob || !screen || !LoadGizmoTexture()) return;
+		if (!vob || !screen || !LoadOverlayTexture()) return;
 
 		const OverlayState state;
 

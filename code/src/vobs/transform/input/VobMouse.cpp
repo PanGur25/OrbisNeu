@@ -191,7 +191,7 @@ namespace GOTHIC_ENGINE {
 				}
 
 
-				if (keys.KeyPressed("VOB_ROT_VERT_RIGHT", false, true))
+				if (keys.VobKeyHeld("VOB_ROT_VERT_RIGHT"))
 				{
 					if (CheckIfVobBlocked(theApp.pickedVob))
 					{
@@ -201,7 +201,7 @@ namespace GOTHIC_ENGINE {
 					HandleVobRotation(pickedVob, 3, ztimer->frameTimeFloat * rotSpeed);
 				}
 
-				if (keys.KeyPressed("VOB_ROT_VERT_LEFT", false, true))
+				if (keys.VobKeyHeld("VOB_ROT_VERT_LEFT"))
 				{
 					if (CheckIfVobBlocked(theApp.pickedVob))
 					{
@@ -258,7 +258,7 @@ namespace GOTHIC_ENGINE {
 
 					//print.PrintRed("1");
 
-					if (keys.KeyPressed("VOB_TRANS_FORWARD", false, true))
+					if (keys.VobKeyHeld("VOB_TRANS_FORWARD"))
 					{
 						if (CheckIfVobBlocked(theApp.pickedVob))
 						{
@@ -279,7 +279,7 @@ namespace GOTHIC_ENGINE {
 					
 					}
 
-					if (keys.KeyPressed("VOB_TRANS_BACKWARD", false, true))
+					if (keys.VobKeyHeld("VOB_TRANS_BACKWARD"))
 					{
 						if (CheckIfVobBlocked(theApp.pickedVob))
 						{
@@ -301,7 +301,7 @@ namespace GOTHIC_ENGINE {
 						
 					}
 
-					if (keys.KeyPressed("VOB_TRANS_LEFT", false, true))
+					if (keys.VobKeyHeld("VOB_TRANS_LEFT"))
 					{
 						if (CheckIfVobBlocked(theApp.pickedVob))
 						{
@@ -323,7 +323,7 @@ namespace GOTHIC_ENGINE {
 						
 					}
 
-					if (keys.KeyPressed("VOB_TRANS_RIGHT", false, true))
+					if (keys.VobKeyHeld("VOB_TRANS_RIGHT"))
 					{
 						if (CheckIfVobBlocked(theApp.pickedVob))
 						{
@@ -353,7 +353,7 @@ namespace GOTHIC_ENGINE {
 				{
 					//print.PrintRed("2");
 
-					if (keys.KeyPressed("VOB_ROT_BACK", false, true))
+					if (keys.VobKeyHeld("VOB_ROT_BACK"))
 					{
 						if (CheckIfVobBlocked(theApp.pickedVob))
 						{
@@ -363,7 +363,7 @@ namespace GOTHIC_ENGINE {
 						HandleVobRotation(pickedVob, 1, ztimer->frameTimeFloat * rotSpeed);
 					}
 
-					if (keys.KeyPressed("VOB_ROT_FORWARD", false, true))
+					if (keys.VobKeyHeld("VOB_ROT_FORWARD"))
 					{
 
 						if (CheckIfVobBlocked(theApp.pickedVob))
@@ -375,7 +375,7 @@ namespace GOTHIC_ENGINE {
 					}
 
 
-					if (keys.KeyPressed("VOB_ROT_RIGHT", false, true))
+					if (keys.VobKeyHeld("VOB_ROT_RIGHT"))
 					{
 
 						if (CheckIfVobBlocked(theApp.pickedVob))
@@ -386,7 +386,7 @@ namespace GOTHIC_ENGINE {
 						HandleVobRotation(pickedVob, 2, ztimer->frameTimeFloat * rotSpeed);
 					}
 
-					if (keys.KeyPressed("VOB_ROT_LEFT", false, true))
+					if (keys.VobKeyHeld("VOB_ROT_LEFT"))
 					{
 
 						if (CheckIfVobBlocked(theApp.pickedVob))

@@ -21,7 +21,7 @@ namespace GOTHIC_ENGINE {
 				zCWaypoint* wp = zfactory->CreateWaypoint();
 				wp->Init(dynamic_cast<zCVobWaypoint*>(newVob));
 				waynet->InsertWaypoint(wp);
-				waynet->CorrectHeight();
+				wp->CorrectHeight(ogame->GetWorld()); // only this one: the others stay where they were put
 
 				//OutFile("Add new waypoint: " + AHEX32((uint)newVob), true);
 			}

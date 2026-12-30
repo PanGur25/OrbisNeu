@@ -9,6 +9,9 @@ namespace GOTHIC_ENGINE {
 		void ApplyProps(char* str, char* name);
 		void ApplyProps(CString str, CString nameCurrent, CString visualStr, int posChanged);
 
+		// The text of the properties goes into the vob, everything which depends on it is renewed
+		void ReadText(zCVob* oldVob, zSTRING propString, zSTRING name, zSTRING visual, int posChanged);
+
 		zCObject* current_object = NULL;
 	};
 

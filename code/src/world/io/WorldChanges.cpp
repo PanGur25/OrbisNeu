@@ -7,6 +7,7 @@ namespace GOTHIC_ENGINE {
 	void WorldChanges::Set(bool value)
 	{
 		madeAfterAutoSave = value;
+		if (value) history.OnWorldChange();
 
 		if (made == value)
 		{

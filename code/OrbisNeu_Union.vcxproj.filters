@@ -28,6 +28,12 @@
     <Filter Include="Plugin\world\io">
       <UniqueIdentifier>{aae4b2cd-4949-472d-ae65-4f6fb054a84a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Plugin\history">
+      <UniqueIdentifier>{acba22ae-81d6-4e41-b6cd-7d65b100cb81}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\history\actions">
+      <UniqueIdentifier>{7debecd0-985f-4b89-b3db-f5a7864cd870}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Plugin\play">
       <UniqueIdentifier>{6d5b1c1e-4b0a-4f0e-9a37-2f1f6b0c7d15}</UniqueIdentifier>
     </Filter>
@@ -4832,6 +4838,9 @@
     <ClInclude Include="src\render\Dx11View.h">
       <Filter>Plugin\render</Filter>
     </ClInclude>
+    <ClInclude Include="src\render\RendererMenu.h">
+      <Filter>Plugin\render</Filter>
+    </ClInclude>
     <ClInclude Include="src\vobs\transform\gizmo\Gizmo.h">
       <Filter>Plugin\vobs\transform\gizmo</Filter>
     </ClInclude>
@@ -4849,6 +4858,21 @@
     </ClInclude>
     <ClInclude Include="src\vobs\VobProperties.h">
       <Filter>Plugin\vobs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\history\actions\HistoryAction.h">
+      <Filter>Plugin\history\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\history\actions\VobState.h">
+      <Filter>Plugin\history\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\history\actions\VobBranch.h">
+      <Filter>Plugin\history\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\history\actions\VobActions.h">
+      <Filter>Plugin\history\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\history\History.h">
+      <Filter>Plugin\history</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\catalog\VisualCatalog.h">
       <Filter>Plugin\vobs\catalog</Filter>
@@ -5237,7 +5261,13 @@
     <ClInclude Include="src\particles\PFXManager.cpp">
       <Filter>Plugin\particles</Filter>
     </ClInclude>
+    <ClInclude Include="src\particles\EffectBox.cpp">
+      <Filter>Plugin\particles</Filter>
+    </ClInclude>
     <ClInclude Include="src\particles\PFXManager.h">
+      <Filter>Plugin\particles</Filter>
+    </ClInclude>
+    <ClInclude Include="src\particles\EffectBox.h">
       <Filter>Plugin\particles</Filter>
     </ClInclude>
     <ClInclude Include="src\particles\PfxEditor.cpp">
@@ -5256,6 +5286,12 @@
       <Filter>Plugin\render</Filter>
     </ClInclude>
     <ClInclude Include="src\render\Dx11View.cpp">
+      <Filter>Plugin\render</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\RendererMenu.cpp">
+      <Filter>Plugin\render</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\OverlayDraw.cpp">
       <Filter>Plugin\render</Filter>
     </ClInclude>
     <ClInclude Include="src\app\progress\Progress.cpp">
@@ -5527,6 +5563,21 @@
     </ClInclude>
     <ClInclude Include="src\vobs\transform\TransformTarget.cpp">
       <Filter>Plugin\vobs\transform</Filter>
+    </ClInclude>
+    <ClInclude Include="src\history\actions\VobState.cpp">
+      <Filter>Plugin\history\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\history\actions\VobBranch.cpp">
+      <Filter>Plugin\history\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\history\actions\VobActions.cpp">
+      <Filter>Plugin\history\actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\history\EditWatch.cpp">
+      <Filter>Plugin\history</Filter>
+    </ClInclude>
+    <ClInclude Include="src\history\History.cpp">
+      <Filter>Plugin\history</Filter>
     </ClInclude>
     <ClInclude Include="src\app\hooks\VideoHooks.cpp">
       <Filter>Plugin\app\hooks</Filter>

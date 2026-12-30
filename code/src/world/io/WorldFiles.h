@@ -15,7 +15,6 @@ namespace GOTHIC_ENGINE {
 		}
 
 		void LoadWorld(zSTRING worldName, int type, bool useMacros=false);
-		bool ReloadWorld();
 		void LoadMesh(zSTRING worldName);
 		void MergeMesh(CString worldName);
 		void MergeZen(zSTRING worldName, bool isMacro=false);
@@ -42,8 +41,7 @@ namespace GOTHIC_ENGINE {
 		bool showAfterWorldCompileMessage = false;
 		bool useSortPolys = false;
 		bool bDebugSpacerLoadMesh = false;
-		CString openedWorld; // the file which has been opened or saved last, with the type for LoadWorld
-		int openedType = 0;
+		CString openedWorld; // the file which has been opened or saved last
 	};
 
 	extern WorldFiles worldFiles;

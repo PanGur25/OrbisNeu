@@ -10,6 +10,9 @@ namespace GOTHIC_ENGINE {
 		// of the game, for example Gothic\MyMod. Empty: the world lies in _work\Data, or there is nothing next to it
 		static std::string FindFor(const std::string& world, const std::string& gameFolder);
 
+		// Where the resources of this world would lie, also if there are none now
+		static std::string PlaceFor(const std::string& world, const std::string& gameFolder);
+
 		// Gives its files as if they were an archive of a mod
 		bool Read(const std::string& folder, ModArchive& archive);
 
@@ -21,6 +24,7 @@ namespace GOTHIC_ENGINE {
 
 	private:
 		static const int MAX_DEPTH = 16;
+		static const int LEVELS = 5; // Worlds can have folders inside
 
 		struct Child
 		{
@@ -29,6 +33,8 @@ namespace GOTHIC_ENGINE {
 		};
 
 		static std::vector<Child> List(const std::string& folder);
+		static bool IsWorlds(const std::string& folder);
+		static std::string FullPath(const std::string& world, const std::string& gameFolder);
 		static bool HasResources(const std::string& folder);
 
 		void AddFolder(const std::string& folder, const std::string& known, ModArchive& archive, int depth);

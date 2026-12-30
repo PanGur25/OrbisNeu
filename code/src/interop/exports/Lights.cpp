@@ -58,6 +58,7 @@ namespace GOTHIC_ENGINE {
 				if (lightVob->lightPresetInUse != presetName.ToChar())
 					continue;
 
+				history.BeforeEdit(lightVob);
 				lightVob->SetByPreset(presetName);
 			}
 		}
@@ -84,6 +85,7 @@ namespace GOTHIC_ENGINE {
 				return;
 
 			CString presetName = Stack_PeekString();
+			history.BeforeEdit(lightEditor.vobLightSelected);
 			lightEditor.vobLightSelected->SetByPreset(presetName);
 
 			zCArchiver* arch = zarcFactory->CreateArchiverWrite(zARC_MODE_ASCII_PROPS, FALSE, 0);
@@ -127,6 +129,7 @@ namespace GOTHIC_ENGINE {
 
 			if (lightEditor.vobLightSelected)
 			{
+				history.BeforeEdit(lightEditor.vobLightSelected);
 				lightEditor.vobLightSelected->objectName = newVobName;
 				lightEditor.UpdateLightPresetData(lightEditor.vobLightSelected->lightData);
 

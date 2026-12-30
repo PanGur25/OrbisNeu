@@ -10,6 +10,8 @@ namespace GOTHIC_ENGINE {
 		axis = 0;
 		localAxes = false;
 		snap = false;
+		byQuarters = false;
+		quarters = 0;
 		waitRelease = false;
 		angle = 0.0f;
 		lastDirection = 0.0f;
@@ -61,8 +63,11 @@ namespace GOTHIC_ENGINE {
 
 		GrabAction newAction;
 
-		if (!ReadAction(newAction) || Selector.InputBlocked()) return;
+		if (ReadAction(newAction) && !Selector.InputBlocked()) Start(newAction);
+	}
 
+	void GrabMode::Start(GrabAction newAction)
+	{
 		zCVob* target = GetTransformTarget();
 
 		if (!target || CheckIfVobBlocked(target)) return;
@@ -99,6 +104,15 @@ namespace GOTHIC_ENGINE {
 		directionKnown = false;
 		factor = zVEC3(1.0f, 1.0f, 1.0f);
 		number.Clear();
+		quarters = 0;
+		byQuarters = action == GRAB_TURN && size.Read(vob) && size.TurnsByQuarters(vob);
+
+		if (byQuarters)
+		{
+			limit = GRAB_AXIS; // as one turns a thing which stands on the floor
+			axis = VY;
+		}
+
 		zinput->ClearKeyBuffer(); // digits pressed before belong to other tools
 
 		mouse.Start();
@@ -107,9 +121,13 @@ namespace GOTHIC_ENGINE {
 
 	void GrabMode::Finish(bool keep)
 	{
-		zCVob* const scaled = action == GRAB_SCALE ? vob : NULL;
+		zCVob* const scaled = action == GRAB_SCALE || byQuarters ? vob : NULL;
 
-		if (!keep) Return();
+		if (!keep)
+		{
+			Return();
+			history.JoinNextEdit(NULL);
+		}
 
 		vob = NULL;
 		waitRelease = true;
@@ -120,7 +138,7 @@ namespace GOTHIC_ENGINE {
 	// Everything as it was before the key
 	void GrabMode::Return()
 	{
-		if (action == GRAB_SCALE) size.Restore(vob);
+		if (action == GRAB_SCALE || byQuarters) size.Restore(vob);
 		else Apply(startTrafo);
 	}
 
@@ -199,6 +217,18 @@ namespace GOTHIC_ENGINE {
 		{
 			snap = false;
 			print.PrintRed(GetLang("VOB_GRAB_SNAP_OFF"));
+		}
+
+		if (byQuarters)
+		{
+			if (newLimit != GRAB_AXIS || newAxis == axis) return;
+
+			Return();
+			quarters = 0;
+			axis = newAxis;
+			angle = 0.0f;
+			directionKnown = false;
+			return;
 		}
 
 		if (action == GRAB_SCALE)

@@ -203,11 +203,11 @@ namespace GOTHIC_ENGINE {
 		isMesh = false;
 		isMerged = false;
 		WorldPreLoad();
+		if (liveFiles.AreUnread()) ModSwitch::Force(); // otherwise the engine would take the old ones from the memory
 		if (mods.SetWorld(worldName.ToChar())) ModSwitch::Force();
 		ModSwitch::Apply();
 
 		openedWorld = worldName.ToChar();
-		openedType = type;
 
 		zoptions->ChangeDir(DIR_WORLD);
 
@@ -260,20 +260,6 @@ namespace GOTHIC_ENGINE {
 		globalTimeDebug.Stop();
 	}
 
-	bool WorldFiles::ReloadWorld()
-	{
-		if (!theApp.IsAWorldLoaded() || openedWorld.IsEmpty()) return false;
-
-		if (theApp.g_bIsPlayingGame) Play.Stop();
-
-		const zMAT4 camera = ogame->GetCameraVob()->trafoObjToWorld;
-
-		ModSwitch::Force();
-		LoadWorld(zSTRING(openedWorld.ToChar()), openedType);
-		ogame->GetCameraVob()->SetTrafoObjToWorld(camera);
-		return true;
-	}
-
 	void WorldFiles::WorldPreLoad()
 	{
 		theApp.SetSelectedVob(NULL, "WorldPreLoad");
@@ -317,7 +303,7 @@ namespace GOTHIC_ENGINE {
 		zCWorld::s_bAlternateRenderOrder = false;
 #endif
 		ogame->CamInit();
-		//ogame->EnvironmentInit();
+		playerLightInt = 0; // the engine begins with 7000: everything around the camera would be lighter than in the game
 		ogame->GetCamera()->connectedVob->SetVobName("EDITOR_CAMERA_VOB");
 		ogame->GetCamera()->connectedVob->SetAI(0);
 		//ogame->GetCamera()->connectedVob->bbox3D.mins = zVEC3(5, 5, 5);
@@ -363,6 +349,8 @@ namespace GOTHIC_ENGINE {
 
 		
 
+		liveFiles.WorldIsOpened();
+
 		// creates a list of items, pfx: at the first world and after every change of the mods, see ModSwitch.cpp
 		if (!theApp.dataFilled)
 		{
@@ -376,7 +364,6 @@ namespace GOTHIC_ENGINE {
 			if (!classesFilled) BuildClassHierarchy();
 			classesFilled = true;
 
-			liveFiles.WorldIsOpened();
 			(callVoidFunc)GetProcAddress(theApp.module, "ClearResourceLists")(); // they are filled anew after a change of the mods
 			objectLists.CreatePFXList();
 			objectLists.CreateItemsList();

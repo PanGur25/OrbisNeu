@@ -13,11 +13,6 @@ namespace GOTHIC_ENGINE {
 
 		}
 
-		// Reads the mods, the scripts and the world from the disk again
-		__declspec(dllexport) int Extern_ReloadWorld() {
-			return worldFiles.ReloadWorld();
-		}
-
 		__declspec(dllexport) int Extern_HasUnsavedChanges() {
 			return worldChanges.AreMade();
 		}

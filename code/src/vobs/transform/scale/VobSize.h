@@ -15,11 +15,16 @@ namespace GOTHIC_ENGINE {
 		// "factor" belongs to the size at the moment of Read. Without axes only its first number counts
 		void Apply(zCVob* vob, const zVEC3& factor) const;
 
-		bool HasAxis(int axis) const { return kind == SIZE_BOX || kind == SIZE_DECAL && axis != VZ; }
+		bool HasAxis(int axis) const { return kind == SIZE_BOX || kind == SIZE_SOUND || kind == SIZE_DECAL && axis != VZ; }
 		bool IsLocal() const { return kind == SIZE_DECAL; }
 
-		// How many sizes can be given one by one: 1, a decal 2, a box 3
-		int GetCount() const { return kind == SIZE_BOX ? 3 : kind == SIZE_DECAL ? 2 : 1; }
+		// How many sizes can be given one by one: a light 1, a decal 2, a box or a sound 3
+		int GetCount() const { return kind == SIZE_BOX || kind == SIZE_SOUND ? 3 : kind == SIZE_DECAL ? 2 : 1; }
+
+		// The engine knows only the box of a zone or a trigger, and its sides always lie along the axes of the world. So it can
+		// turn exactly only by right angles: two of the sides change their places
+		bool TurnsByQuarters(zCVob* vob) const;
+		void Turn(zCVob* vob, int axis, int quarters) const;
 
 		// The size of the moment of Read again
 		void Restore(zCVob* vob) const;
@@ -39,10 +44,13 @@ namespace GOTHIC_ENGINE {
 
 		Kind kind;
 		float radius;  // a light, a sound
-		zVEC3 sides;   // a decal, a box
-		zVEC3 center;  // a box
+		zVEC3 sides;   // a decal, a box, a sound
+		zVEC3 center;  // a box, a sound
 		bool empty;    // a box which had no sides, it gets the smallest ones
 
 		static Kind GetKind(zCVob* vob);
+		static bool IsSame(const zVEC3& factor) { return factor[0] == factor[1] && factor[1] == factor[2]; }
+		static void SetBox(zCVob* vob, const zVEC3& center, const zVEC3& sides);
+		static void SetSound(zCVobSound* sound, const zVEC3& center, const zVEC3& sides, bool ball);
 	};
 }

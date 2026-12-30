@@ -33,10 +33,10 @@ Source locations:
 | `Extern_SetMultiSelectionTransformMode(int mode)` | 0 translation, 1 rotation | Persist mode, finish active gesture and cancel rectangle; invalid modes are ignored |
 | `Extern_MoveSelectedVobs(float x, float y, float z)` | World-axis offsets | Transform result described below; each call is a discrete undo operation |
 | `Extern_RotateSelectedVobs(float x, float y, float z)` | World-axis angles in degrees | Transform result described below; applies X then Y then Z about the shared pivot |
-| `Extern_CanUndoSelectionMove()` | None | 1 when a committed entry or changed active gesture exists, otherwise 0; this is an availability hint |
-| `Extern_UndoSelectionMove()` | None | 1 restored, 0 empty, -1 invalid state/world/hierarchy/keyframes; covers translation and rotation despite the legacy name |
-| `Extern_ClearMultiSelection()` | None | Finish gesture, cancel rectangle and clear membership; valid transform history is retained |
-| `Extern_ReparentSelectedVobs(uint parent)` | Current-world parent address | Existing reparent operation: number of reparented objects, or 0 when rejected/no change; not part of transform undo |
+| `Extern_CanUndoSelectionMove()` | None | 1 when the history of the editor has a step or the active gesture has changed something, otherwise 0; this is an availability hint |
+| `Extern_UndoSelectionMove()` | None | 1 restored, 0 empty, -1 invalid state/world/hierarchy/keyframes; takes back the last step of the whole editor despite the legacy name |
+| `Extern_ClearMultiSelection()` | None | Finish gesture, cancel rectangle and clear membership; the history is retained |
+| `Extern_ReparentSelectedVobs(uint parent)` | Current-world parent address | Existing reparent operation: number of reparented objects, or 0 when rejected/no change; one step of the history |
 
 `ChangeMultiSelection` checks world membership before dereferencing a received pointer.
 Replacing or adding a filtered-out object is rejected before clearing the existing group.
@@ -95,7 +95,7 @@ New integer settings in the existing `SPACER` section of `spacer_net.ini`:
 | `multiSelectionThroughWalls` | 0 | 0 geometry occlusion, 1 through geometry |
 
 The existing `bToggleWorkMode` uses 3 for group mode. Existing movement/rotation speed, controller and child-block settings remain in effect.
-New default key bindings are `MULTI_UNDO` (Ctrl+Z) and `MULTI_PARENT_CUT` (Ctrl+X).
+`MULTI_PARENT_CUT` (Ctrl+K) arms the parent. `UNDO` (Ctrl+Z) and `REDO` (Ctrl+Y) are shared with the whole editor.
 Existing bindings provide translation/rotation switching, movement, rotation, speed modifiers, clear and delete.
 
 Filter mapping: 0 all, 1 without mover subtrees, 2 without WP/freepoints, 3 items, 4 VOBs excluding items/movers,
@@ -110,7 +110,7 @@ Keep existing group IDs stable because they are persisted.
 
 `CaptureGroupMove` visits selected roots in parent-first order and records all their descendants.
 Each entry contains its original position/matrix, membership, parent, immediate-child count, collision flags and any mover keyframes.
-The snapshot does not own long-lived references to world objects; validation and deletion hooks protect its lifetime.
+A finished operation becomes a `GroupMoveAction` in the shared history (`code/src/history`), which keeps its objects alive.
 
 `ApplyGroupMove` temporarily disables recorded collision flags, applies selected transforms once,
 restores unselected descendant world transforms and restores the flags.
@@ -120,13 +120,13 @@ The world is marked modified.
 
 `Translate` and `Rotate` call `Transform`. Native keyboard input passes `continuous=true`, accumulating changes against one original snapshot.
 Releasing the keys, changing selection/filter/mode or losing UI input finishes the gesture with `EndTranslation`.
-The public numeric exports use discrete operations. History holds at most 32 operations, evicting the oldest.
+The public numeric exports use discrete operations. The history holds at most 200 steps of the whole editor, evicting the oldest.
 
-`UndoTranslation` restores a recorded transform and mover keys even if membership has since changed.
-It validates world identity, live pointers, parent relationships, child counts and mover-keyframe counts before applying.
+`UndoTranslation` takes back the last step of the history. For a group this restores the transforms and the mover keys even if membership
+has since changed; `History::Redo` applies them again. Both validate world identity, live pointers, parent relationships, child counts and mover-keyframe counts before applying.
 `CanUndoTranslation` does not perform that final validation.
-`InvalidateUndo` clears group history when leaving the mode; `Reset` also clears membership and activation state.
-`ForgetVob` invalidates snapshots before an object is destroyed or its address can be reused.
+Leaving the mode keeps the history, another world clears it (`History::Clear`). `Reset` clears membership and activation state.
+`ForgetVob` removes an object from the group before it is destroyed or its address can be reused.
 `RemoveSelected` retains temporary object references while performing deletion to handle hierarchy side effects.
 
 ## Interface implementation
@@ -146,5 +146,5 @@ The native target remains v140_xp with SDK 1.0l. The `Kind` constructor avoids a
 Optional `UnionSdkRoot`/`DirectX7SdkRoot` properties allow nonstandard SDK locations without changing default versions.
 The DllExport restore condition also recognizes a missing generated metadata cache; native DLL exports remain enabled.
 
-There is no group scale tool, external-controller group gizmo, general deletion/reparent undo or ABI-version handshake.
+There is no group scale tool, external-controller group gizmo or ABI-version handshake.
 See [validation](VALIDATION.md) for the boundary between automated checks and actual-engine/runtime checks.

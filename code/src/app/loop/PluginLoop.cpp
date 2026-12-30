@@ -61,6 +61,8 @@ namespace GOTHIC_ENGINE {
 
 		ForgetIdleWheel();
 		liveFiles.Loop();
+		rendererMenu.Loop();
+		history.Loop();
 
 		const bool grabbing = Grab.Loop(); // owns the keys and the mouse while it is on
 
@@ -85,6 +87,7 @@ namespace GOTHIC_ENGINE {
 		mm.Loop();
 		mf.Loop();
 		if (!grabbing) theApp.KeysLoop();
+		history.ReadKeys();
 		triggerEditor.TriggerLoop();
 		theApp.camMan.Loop();
 		

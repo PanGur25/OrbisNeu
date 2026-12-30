@@ -449,7 +449,16 @@ namespace GOTHIC_ENGINE {
 				}
 			}
 
-			if (keys.KeyPressed("VOB_DELETE", true))
+			// letters: with the right button they belong to the camera, in a field of a window to the text
+			const bool lettersAreFree = !zinput->GetMouseButtonPressedRight() && !Selector.InputBlocked();
+
+			if (pickMode == SWM_VOBS && lettersAreFree && keys.KeyPressed("VOB_DUPLICATE", true))
+			{
+				if (DuplicateVob(pickedVob)) Grab.Start(GRAB_MOVE);
+				return;
+			}
+
+			if (lettersAreFree && keys.KeyPressed("VOB_DELETE", true))
 			{
 				if (pickedVob->HasChildren())
 				{

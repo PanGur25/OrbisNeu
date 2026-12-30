@@ -19,10 +19,12 @@ namespace GOTHIC_ENGINE {
 			if (!waynet->HasWay(wp1, wp2))
 			{
 				waynet->CreateWay(wp1, wp2);
+				history.Push(new WayAction(pickedWaypoint, pickedWaypoint2nd, true));
 			}
 			else
 			{
 				waynet->DeleteWay(wp1, wp2);
+				history.Push(new WayAction(pickedWaypoint, pickedWaypoint2nd, false));
 			}
 
 			worldChanges.Set(true);
@@ -44,6 +46,7 @@ namespace GOTHIC_ENGINE {
 			if (!waynet->HasWay(wp1, wp2))
 			{
 				waynet->CreateWay(wp1, wp2);
+				history.Push(new WayAction(pickedWaypoint, pickedWaypoint2nd, true));
 			}
 
 			worldChanges.Set(true);
@@ -67,6 +70,7 @@ namespace GOTHIC_ENGINE {
 			if (waynet->HasWay(wp1, wp2))
 			{
 				waynet->DeleteWay(wp1, wp2);
+				history.Push(new WayAction(pickedWaypoint, pickedWaypoint2nd, false));
 			}
 			worldChanges.Set(true);
 		}

@@ -389,6 +389,7 @@ namespace GOTHIC_ENGINE {
 			}
 
 			theApp.restorator.AddNewVobPos(vob);
+			history.OnCreate(vob);
 
 			addNode((uint)vob, vob->GetParent(), waynetEditor.selectedWpForCreateIsBlocked, (int)select);
 		}

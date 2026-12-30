@@ -139,7 +139,9 @@ namespace GOTHIC_ENGINE {
 			}
 		}
 
-		pIvk_BBox3D_Draw(_this, col);
+		zTBBox3D smooth;
+
+		pIvk_BBox3D_Draw(effectBoxes.Get(_this, smooth) ? &smooth : _this, col);
 	}
 
 

@@ -1,156 +1,166 @@
-// Supported with union (c) 2020 Union team
-// Union SOURCE file
+// The axes of the world as the camera sees them: a small old compass in the corner of the scene
 
 namespace GOTHIC_ENGINE {
 
-	// world-space position -> screen pixel coordinates
-	// (the same projection math as in AB_Debug::ManageLines / GetProjection)
-	static bool WorldToPixel(zVEC3 world, float& px, float& py)
+	struct AxisArm
 	{
-		auto pCamera = ogame->GetCamera();
-		if (!pCamera)
-			return false;
+		int axis;
+		float side;  // 1 the arrow, -1 the back end
+		float x, y;  // where it points on the screen, 1 is the whole length
+		float depth; // away from the camera
+	};
 
-		px = FLT_MAX;
-		py = FLT_MAX;
+	static winzigizmo_color AxisTint(const winzigizmo_color& color, float light, float alpha)
+	{
+		const winzigizmo_color result = { min(color.r * light, 1.0f), min(color.g * light, 1.0f), min(color.b * light, 1.0f), alpha };
 
-		pCamera->Activate();
+		return result;
+	}
 
-		zVEC3 vec = pCamera->camMatrix * world;
-		if (vec[2] <= 0)
-			return false;
+	static winzigizmo_vec2 AxisPoint(const winzigizmo_vec2& from, float x, float y)
+	{
+		const winzigizmo_vec2 result = { from.x + x, from.y + y };
 
-		pCamera->Project(&vec, px, py);
+		return result;
+	}
 
-		return px != FLT_MAX && py != FLT_MAX;
+	// A plate of dark iron with a bronze ring, which is lit from the upper left
+	static void DrawAxisPlate(const winzigizmo_vec2& center, float radius, float scale)
+	{
+		const int COUNT = 48;
+		const winzigizmo_color iron = { 0.07f, 0.06f, 0.05f, 0.62f };
+		const winzigizmo_color bronze = { 0.50f, 0.37f, 0.20f, 1.0f };
+		winzigizmo_vec2 rim[COUNT + 1], groove[COUNT + 1];
+
+		for (int i = 0; i <= COUNT; i++)
+		{
+			const float angle = 6.2831853f * i / COUNT;
+
+			rim[i] = AxisPoint(center, cosf(angle) * radius, sinf(angle) * radius);
+			groove[i] = AxisPoint(center, cosf(angle) * (radius - 4.0f * scale), sinf(angle) * (radius - 4.0f * scale));
+		}
+
+		DrawOverlayPolygon(rim, COUNT, false, iron);
+
+		for (int i = 0; i < COUNT; i++)
+		{
+			const float light = 0.5f - 0.5f * sinf(6.2831853f * (i + 0.5f) / COUNT + 0.7854f); // 1 at the upper left
+
+			DrawOverlayLine(rim + i, 2, false, AxisTint(bronze, 0.55f + 0.95f * light, 0.95f), 3.2f * scale);
+			DrawOverlayLine(groove + i, 2, false, AxisTint(bronze, 0.75f - 0.55f * light, 0.8f), 1.2f * scale);
+		}
+
+		for (int i = 0; i < 8; i++)
+		{
+			const float angle = 0.7853982f * i;
+			const float length = (i % 2 ? 4.0f : 8.0f) * scale;
+			const winzigizmo_vec2 notch[2] =
+			{
+				AxisPoint(center, cosf(angle) * (radius - 5.0f * scale), sinf(angle) * (radius - 5.0f * scale)),
+				AxisPoint(center, cosf(angle) * (radius - 5.0f * scale - length), sinf(angle) * (radius - 5.0f * scale - length))
+			};
+
+			DrawOverlayLine(notch, 2, false, AxisTint(bronze, 0.9f, 0.7f), 1.4f * scale);
+		}
+	}
+
+	static void DrawAxisDot(const winzigizmo_vec2& center, float radius, const winzigizmo_color& color)
+	{
+		const int COUNT = 12;
+		winzigizmo_vec2 p[COUNT];
+
+		for (int i = 0; i < COUNT; i++) p[i] = AxisPoint(center, cosf(6.2831853f * i / COUNT) * radius, sinf(6.2831853f * i / COUNT) * radius);
+
+		DrawOverlayPolygon(p, COUNT, true, color);
+	}
+
+	static void DrawAxisLetter(const winzigizmo_vec2& place, zSTRING letter, const winzigizmo_color& color)
+	{
+		screen->SetFont("FONT_OLD_10_WHITE_HI.TGA");
+		screen->SetFontColor(OverlayColor(color, 1.0f));
+
+		const int x = screen->anx((int)place.x) - screen->FontSize(letter) / 2;
+		const int y = screen->any((int)place.y) - screen->FontY() / 2;
+
+		screen->Print(x, y, letter);
+		screen->SetFontColor(zCOLOR(255, 255, 255));
+	}
+
+	static void DrawAxisArm(const AxisArm& arm, const winzigizmo_vec2& center, float length, float scale)
+	{
+		static const winzigizmo_color colors[3] = { { 0.78f, 0.22f, 0.15f, 1.0f }, { 0.47f, 0.66f, 0.24f, 1.0f }, { 0.33f, 0.50f, 0.80f, 1.0f } };
+		static const char* letters[3] = { "X", "Y", "Z" };
+
+		const float light = 0.85f - 0.3f * arm.depth; // the near ones are brighter
+		const float flat = sqrtf(arm.x * arm.x + arm.y * arm.y);
+		const winzigizmo_vec2 end = AxisPoint(center, arm.x * length, arm.y * length);
+
+		if (arm.side < 0.0f)
+		{
+			const winzigizmo_vec2 line[2] = { center, end };
+			const winzigizmo_color dim = AxisTint(colors[arm.axis], light * 0.6f, 0.55f);
+
+			DrawOverlayLine(line, 2, false, dim, 1.3f * scale);
+			DrawAxisDot(end, 2.2f * scale, dim);
+			return;
+		}
+
+		const winzigizmo_color color = AxisTint(colors[arm.axis], light, 1.0f);
+
+		// it points at the camera or away from it: there is nothing to draw but its end
+		if (flat < 0.12f)
+		{
+			DrawAxisDot(center, 5.0f * scale, color);
+			DrawAxisLetter(AxisPoint(center, 0.0f, -14.0f * scale), letters[arm.axis], color);
+			return;
+		}
+
+		const float dx = arm.x / flat, dy = arm.y / flat;
+		const float head = min(13.0f * scale, flat * length * 0.7f);
+		const float half = 5.0f * scale;
+		const winzigizmo_vec2 neck = AxisPoint(end, -dx * head, -dy * head);
+		const winzigizmo_vec2 line[2] = { center, neck };
+		const winzigizmo_vec2 left[3] = { end, AxisPoint(neck, -dy * half, dx * half), neck };
+		const winzigizmo_vec2 right[3] = { end, neck, AxisPoint(neck, dy * half, -dx * half) };
+
+		DrawOverlayLine(line, 2, false, color, 2.4f * scale);
+		DrawOverlayPolygon(left, 3, true, AxisTint(color, dy - dx > 0.0f ? 1.2f : 0.7f, 1.0f)); // two sides of a tip
+		DrawOverlayPolygon(right, 3, true, AxisTint(color, dy - dx > 0.0f ? 0.7f : 1.2f, 1.0f));
+		DrawAxisLetter(AxisPoint(end, dx * 11.0f * scale, dy * 11.0f * scale), letters[arm.axis], AxisTint(color, 1.25f, 1.0f));
 	}
 
 	void Overlay::RenderAxis()
 	{
-		if (!ogame->GetCamera() || !ogame->GetCamera()->GetVob())
-			return;
+		if (!theApp.options.GetIntVal("showAxisSystem") || !ogame->GetCameraVob() || !LoadOverlayTexture()) return;
 
-		static zCView* pViewBack = NULL;
-		static zCView* pViewText = NULL;
-		static bool isActive = false;
+		zCVob* const camera = ogame->GetCameraVob();
+		const zVEC3 right = camera->GetRightVectorWorld();
+		const zVEC3 up = camera->GetUpVectorWorld();
+		const zVEC3 at = camera->GetAtVectorWorld();
 
-		if (!theApp.options.GetIntVal("showAxisSystem"))
+		const float scale = max(zrenderer->vid_ydim / 1080.0f, 0.75f);
+		const float radius = 86.0f * scale;
+		const float margin = 14.0f * scale;
+		const winzigizmo_vec2 center = { zrenderer->vid_xdim - radius - margin, radius + margin };
+
+		std::vector<AxisArm> arms;
+
+		for (int axis = 0; axis < 3; axis++)
 		{
-			if (isActive)
+			for (float side = -1.0f; side <= 1.0f; side += 2.0f)
 			{
-				isActive = false;
-				screen->RemoveItem(pViewBack);
-				screen->RemoveItem(pViewText);
+				const AxisArm arm = { axis, side, right[axis] * side, -up[axis] * side, at[axis] * side };
+				arms.push_back(arm);
 			}
-
-			return;
 		}
 
-		if (!isActive)
-		{
-			if (!pViewBack)
-			{
-				pViewBack = new zCView(0, 0, SCREEN_MAX, SCREEN_MAX);
-				pViewBack->SetFont("FONT_OLD_10_WHITE.TGA");
-				pViewBack->SetFontColor(zCOLOR(255, 255, 255, 255));
+		// the far ones first
+		std::sort(arms.begin(), arms.end(), [](const AxisArm& a, const AxisArm& b) { return a.depth > b.depth; });
 
-				pViewBack->SetSizeSquare(1800);
-				pViewBack->InsertBack("BLACK.TGA");
-				pViewBack->alphafunc = zRND_ALPHA_FUNC_BLEND;
-				pViewBack->alpha = 120;
+		const OverlayState state;
 
-				pViewBack->SetCenterXY();
-				pViewBack->SetY(20);
-			}
+		DrawAxisPlate(center, radius, scale);
 
-			if (!pViewText)
-			{
-				// IMPORTANT! Axis letters are drawn on a separate FULLSCREEN overlay view.
-				// zCView::Print coordinates in a child view are LOCAL virtual coords
-				// (see BlitText: pposx + nax(text->posx) in the engine source), but we
-				// get letters positions in screen (root) virtual coords. Printing into
-				// the moved/resized pViewBack would offset them, so we print into a
-				// fullscreen view, where local coords == screen virtual coords
-				// (exactly like AB_Debug::viewText or pViewTrigger do).
-				pViewText = new zCView(0, 0, SCREEN_MAX, SCREEN_MAX);
-				pViewText->SetFont("FONT_OLD_10_WHITE.TGA");
-				pViewText->SetFontColor(zCOLOR(255, 255, 255, 255));
-			}
-
-			// Insert the text view after the backdrop, so it is drawn on top of it
-			screen->InsertItem(pViewBack);
-			screen->InsertItem(pViewText);
-
-			isActive = true;
-		}
-
-		auto vob = ogame->GetCamera()->GetVob();
-
-		zVEC3 camPos = vob->GetPositionWorld();
-		zVEC3 camAt = vob->GetAtVectorWorld();
-		zVEC3 camUp = vob->GetUpVectorWorld();
-
-		const float distAxis = 250.0f;	// Offset from camera forward (so it is not cut by the near plane)
-		const float sizeAxis = 30.0f;
-
-		// Move the widget up along the camera LOCAL Y axis (a bit above the center)
-		zVEC3 pos = camPos + camAt * distAxis + camUp * 120.0f;
-
-		pViewText->ClrPrintwin();
-
-		zlineCache->Line3D(pos, pos + zVEC3(sizeAxis, 0, 0), GFX_RED, 0);
-		zlineCache->Line3D(pos, pos + zVEC3(0, sizeAxis, 0), GFX_GREEN, 0);
-		zlineCache->Line3D(pos, pos + zVEC3(0, 0, sizeAxis), GFX_YELLOW, 0);
-
-		// Axis letters: place them just past the axes ends, along the projected
-		// axis direction in screen space, so they never overlap the lines
-		const zVEC3 axisDirs[3] = { zVEC3(sizeAxis, 0, 0), zVEC3(0, sizeAxis, 0), zVEC3(0, 0, sizeAxis) };
-		const zCOLOR axisColors[3] = { GFX_RED, GFX_GREEN, GFX_YELLOW };
-		zSTRING axisTexts[3] = { "x", "y", "z" };
-
-		float originPx = 0, originPy = 0;
-		bool hasOrigin = WorldToPixel(pos, originPx, originPy);
-
-		int fontHpx = screen->nax(pViewText->FontY());
-
-		for (int i = 0; i < 3; i++)
-		{
-			float ex = 0, ey = 0;
-			if (!WorldToPixel(pos + axisDirs[i], ex, ey))
-				continue;
-
-			float dirX = 0, dirY = 0;
-			if (hasOrigin)
-			{
-				dirX = ex - originPx;
-				dirY = ey - originPy;
-			}
-
-			float dirLen = sqrtf(dirX * dirX + dirY * dirY);
-			if (dirLen > 1.0f)
-			{
-				dirX /= dirLen;
-				dirY /= dirLen;
-			}
-			else
-			{
-				// Axis points almost straight at the camera, place the letter above the origin
-				dirX = 0;
-				dirY = -1;
-			}
-
-			int textW = pViewText->FontSize(axisTexts[i]);
-
-			// Anchor the letter past the line end, centered perpendicular to it
-			int x = pViewText->anx(ex + dirX * 4.0f - screen->nax(textW) / 2.0f);
-			int y = pViewText->any(ey + dirY * 4.0f - fontHpx / 2.0f);
-
-			zClamp(y, pViewText->FontY(), 8191 - pViewText->FontY());
-			zClamp(x, 0, 8191 - textW);
-
-			pViewText->SetFontColor(axisColors[i]);
-			pViewText->Print(x, y, axisTexts[i]);
-		}
+		for (const AxisArm& arm : arms) DrawAxisArm(arm, center, radius * 0.66f, scale);
 	}
-
 }

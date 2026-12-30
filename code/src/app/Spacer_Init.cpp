@@ -134,7 +134,6 @@ namespace GOTHIC_ENGINE {
 
 		//
 		options.SetIntVal("itemLocatorOnlyByName", 0);
-		options.SetIntVal("showAxisSystem", 0);
 		options.SetIntVal("showGizmo", 0);
 
 		visualEditorActive = false;

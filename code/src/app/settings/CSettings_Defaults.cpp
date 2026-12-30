@@ -50,7 +50,7 @@ namespace GOTHIC_ENGINE {
 		set = new CSetting(TYPE_INT, "CAMERA", "showPortalsInfo", "1");
 		list.Insert("showPortalsInfo", set);
 
-		set = new CSetting(TYPE_INT, "CAMERA", "showAxisSystem", "1");
+		set = new CSetting(TYPE_INT, "CAMERA", "showAxisSystem", "0");
 		list.Insert("showAxisSystem", set);
 
 		set = new CSetting(TYPE_INT, "CAMERA", "showGizmo", "0");

@@ -46,20 +46,28 @@ namespace GOTHIC_ENGINE {
 		return false;
 	}
 
+	bool LocalFolder::IsWorlds(const std::string& folder)
+	{
+		static const std::vector<std::string> worlds(1, "WORLDS");
+
+		return !FolderNames::Guess(ToCapitals(folder.substr(folder.find_last_of('\\') + 1)), worlds).empty();
+	}
+
+	// Empty: outside of the folder of the game, the engine opens nothing there
+	std::string LocalFolder::FullPath(const std::string& world, const std::string& gameFolder)
+	{
+		char full[MAX_PATH] = { 0 };
+		if (world.empty() || !GetFullPathNameA(world.c_str(), MAX_PATH, full, NULL)) return "";
+
+		const std::string root = ToCapitals(gameFolder);
+
+		return root.empty() || ToCapitals(full).compare(0, root.length(), root) ? "" : full;
+	}
+
 	std::string LocalFolder::FindFor(const std::string& world, const std::string& gameFolder)
 	{
-		const int LEVELS = 5; // Worlds can have folders inside
-		const std::vector<std::string> worlds(1, "WORLDS");
 		const std::string game = ToCapitals(gameFolder + "_work\\Data");
-
-		char full[MAX_PATH] = { 0 };
-		if (!GetFullPathNameA(world.c_str(), MAX_PATH, full, NULL)) return "";
-
-		// only inside the folder of the game, the engine opens nothing else
-		const std::string root = ToCapitals(gameFolder);
-		if (root.empty() || ToCapitals(full).compare(0, root.length(), root)) return "";
-
-		std::string folder = ParentFolder(full);
+		std::string folder = ParentFolder(FullPath(world, gameFolder));
 		bool insideWorlds = false;
 
 		for (int level = 0; level < LEVELS && folder.length() >= gameFolder.length(); level++) // not the folder of the game itself
@@ -67,13 +75,34 @@ namespace GOTHIC_ENGINE {
 			if (ToCapitals(folder) == game) return "";
 			if ((level < 2 || insideWorlds) && HasResources(folder)) return folder;
 
-			const std::string name = ToCapitals(folder.substr(folder.find_last_of('\\') + 1));
-
-			insideWorlds = !FolderNames::Guess(name, worlds).empty();
+			insideWorlds = IsWorlds(folder);
 			folder = ParentFolder(folder);
 		}
 
 		return "";
+	}
+
+	std::string LocalFolder::PlaceFor(const std::string& world, const std::string& gameFolder)
+	{
+		const std::string found = FindFor(world, gameFolder);
+
+		if (!found.empty()) return found;
+
+		const std::string game = ToCapitals(gameFolder + "_work\\Data");
+		const std::string beside = ParentFolder(FullPath(world, gameFolder));
+		std::string folder = beside;
+
+		for (int level = 0; level < LEVELS && folder.length() >= gameFolder.length(); level++)
+		{
+			const std::string above = ParentFolder(folder);
+
+			if (ToCapitals(folder) == game) return "";
+			if (IsWorlds(folder)) return ToCapitals(above) == game || above.length() < gameFolder.length() ? "" : above;
+
+			folder = above;
+		}
+
+		return beside.length() >= gameFolder.length() ? beside : "";
 	}
 
 	bool LocalFolder::Read(const std::string& folder, ModArchive& archive)

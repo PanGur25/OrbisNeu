@@ -149,6 +149,8 @@ namespace GOTHIC_ENGINE {
 			return;
 		}
 
+		history.OnRemove(pVob);
+
 		if (pVob == vobHierarchy.vobToCopy)
 		{
 			vobHierarchy.vobToCopy = NULL;

@@ -2,17 +2,18 @@
 
 namespace GOTHIC_ENGINE {
 
-	FolderWatch::FolderWatch() : thread(NULL), directory(INVALID_HANDLE_VALUE), stop(CreateEventA(NULL, TRUE, FALSE, NULL))
+	FolderWatch::FolderWatch() : whole(false), thread(NULL), directory(INVALID_HANDLE_VALUE), stop(CreateEventA(NULL, TRUE, FALSE, NULL))
 	{
 		InitializeCriticalSection(&lock);
 	}
 
-	void FolderWatch::Start(const std::string& newFolder)
+	void FolderWatch::Start(const std::string& newFolder, bool newWhole)
 	{
 		if (newFolder == folder) return;
 
 		Stop();
 		folder = newFolder;
+		whole = newWhole;
 
 		if (folder.empty()) return;
 
@@ -38,14 +39,24 @@ namespace GOTHIC_ENGINE {
 		directory = INVALID_HANDLE_VALUE;
 		folder.clear();
 		changed.clear();
+		arrived.clear();
 	}
 
-	std::vector<std::string> FolderWatch::Take()
+	bool FolderWatch::Contains(const std::string& path) const
+	{
+		const std::string begin = ToCapitals(folder) + "\\";
+
+		return !folder.empty() && !ToCapitals(path).compare(0, begin.length(), begin);
+	}
+
+	std::vector<std::string> FolderWatch::Take(std::set<std::string>& newFolders)
 	{
 		LockGuard guard(lock);
 		const std::vector<std::string> files(changed.begin(), changed.end());
 
+		newFolders.insert(arrived.begin(), arrived.end());
 		changed.clear();
+		arrived.clear();
 		return files;
 	}
 
@@ -74,9 +85,19 @@ namespace GOTHIC_ENGINE {
 			}
 
 			if (!GetOverlappedResult(directory, &wait, &size, FALSE)) break;
-			if (!size) continue; // too many at once
 
 			LockGuard guard(lock);
+
+			if (!size) // too many at once
+			{
+				if (whole)
+				{
+					changed.insert(folder + "\\");
+					arrived.insert(folder);
+				}
+
+				continue;
+			}
 
 			for (BYTE* at = (BYTE*)&buffer[0];;)
 			{
@@ -84,7 +105,15 @@ namespace GOTHIC_ENGINE {
 				char name[MAX_PATH * 2];
 				const int length = WideCharToMultiByte(CP_ACP, 0, info->FileName, info->FileNameLength / sizeof(WCHAR), name, sizeof(name), NULL, NULL);
 
-				if (length > 0) changed.insert(folder + "\\" + std::string(name, length));
+				if (length > 0)
+				{
+					const std::string path = folder + "\\" + std::string(name, length);
+					const bool isNew = info->Action == FILE_ACTION_ADDED || info->Action == FILE_ACTION_RENAMED_NEW_NAME;
+					const DWORD attributes = isNew ? GetFileAttributesA(path.c_str()) : INVALID_FILE_ATTRIBUTES;
+
+					changed.insert(path);
+					if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY)) arrived.insert(path);
+				}
 				if (!info->NextEntryOffset) break;
 
 				at += info->NextEntryOffset;

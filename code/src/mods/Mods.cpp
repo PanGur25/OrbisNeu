@@ -203,8 +203,10 @@ namespace GOTHIC_ENGINE {
 		return changed;
 	}
 
-	bool ModList::SetWorld(const std::string& world)
+	bool ModList::SetWorld(const std::string& newWorld)
 	{
+		world = newWorld;
+
 		const std::string folder = LocalFolder::FindFor(world, gameFolder);
 
 		if (folder == localFolder) return false;
@@ -225,9 +227,30 @@ namespace GOTHIC_ENGINE {
 	}
 
 	// The archives stay the same, whatever is in the settings now
-	void ModList::ReadLocalAgain()
+	std::vector<std::string> ModList::ReadLocalAgain()
 	{
+		const std::set<std::string> before = GetLocalFiles();
+
+		SetWorld(std::string(world));
 		Read(GetSetting());
+
+		const std::set<std::string> after = GetLocalFiles();
+		std::vector<std::string> changed;
+
+		std::set_symmetric_difference(before.begin(), before.end(), after.begin(), after.end(), std::back_inserter(changed));
+		return changed;
+	}
+
+	std::set<std::string> ModList::GetLocalFiles() const
+	{
+		std::set<std::string> files;
+		LockGuard guard(lock);
+
+		if (now.archives.empty() || !now.archives[0].folder) return files;
+
+		for (auto it = now.archives[0].files.begin(); it != now.archives[0].files.end(); ++it) files.insert(it->first);
+
+		return files;
 	}
 
 	std::map<std::string, ULONGLONG> ModList::GetReplaced() const

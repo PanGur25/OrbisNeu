@@ -34,6 +34,7 @@ The development of OrbisNeu focuses on several key areas:
 - Editing of worlds of **Gothic 1**, **Gothic Sequel** and **Gothic 2: Night of the Raven**.
 - Gizmo: moving and rotating objects and waypoints with the mouse, see [Moving objects](#moving-objects).
 - Moving with the key `G` and turning with `R`, as in Blender: along or around an axis, in a plane, with snapping to the surface.
+- Undo and redo of the last 200 steps, copying with `Shift` + `D`, a small compass with the axes of the world (switched on in the settings).
 - Playing in the world that is being edited, with people, dialogues, quests and the bag, see [Playing in the editor](#playing-in-the-editor).
 - New and changed models and textures come to the open scene without a restart, see [Resources while you work](#resources-while-you-work).
 - Worlds of mods with their own scripts, dialogues and plugins, see [Mods](#mods).
@@ -78,21 +79,34 @@ The editor takes files from `_work` first and only the missing ones from the `*.
 | --- | --- |
 | `T` | show or hide the gizmo; the same as its button on the toolbar |
 | `1`, `2` | the gizmo moves or rotates |
-| `Shift` with the gizmo, `G` or `R` | slower, for exact work: moving ten times, turning five times |
+| `Shift` with the gizmo, `G`, `R` or `S` | slower, for exact work: moving twenty times, turning ten times |
 | `G` | the selected object follows the mouse |
 | `G`, then `X`, `Y` or `Z` | only along this axis. The same key again: the axis of the object itself, once more: no axis |
 | `G`, then `Shift` + `X`, `Y` or `Z` | along the two other axes |
 | `R` | the selected object turns with the mouse around the view |
 | `R`, then `X`, `Y` or `Z` | only around this axis, the same key again works as with `G` |
 | `R`, then `Shift` + `X`, `Y` or `Z` | around the two other axes |
+| `R` with a zone or a trigger | by right angles, around the vertical axis at first: the engine cannot turn their boxes otherwise |
+| `Shift` + `D` | a copy at the same place, under the same parent as the original. It follows the mouse at once, as with `G`; `Esc` leaves it where the original is |
 | `G`, then `Shift` + `S` | snapping: the object stands with its bottom on the surface and turns with it, also on walls. It resets the chosen axis; choosing an axis switches snapping off |
 | `G` or `R`, an axis, then a number | the exact distance or angle, for example `R` `Y` `90`; `-` changes the sign, `Tab` goes to the next axis, `Backspace` deletes |
-| `F` | the size of decals, lights, sounds, zones and triggers; with the mouse or with numbers: one for all sides, or one for each, `Tab` goes to the next |
+| `S` | the size of decals, lights, sounds, zones and triggers; with the mouse or with numbers: one for all sides, or one for each, `Tab` goes to the next. `X`, `Y` or `Z`: only along this axis. A light has only one size |
 | left button or `Enter` | keep the new place |
 | right button or `Esc` | put the object back |
+| number pad `8`, `2`, `4`, `6` | moves the object forward, back, to the left, to the right. The same: `Home`, `End`, `Delete`, `Page Down` |
+| `E`, `Q` | moves the object up, down. With the right button held: the camera |
+| number pad `7`, `9` | turns the object around the vertical axis. The same: `Insert`, `Page Up` |
+| `3`, then number pad `4`, `6` and `8`, `2` | turns the object around `X` and `Z`; `2` goes back to moving |
+| `X` | removes the object |
+| `Ctrl` + `Z`, `Ctrl` + `Y` | takes the last change back, makes it again |
+| `Ctrl` + `C`, `Ctrl` + `V`, `Ctrl` + `K` | copy, insert, cut: the inserted object gets the selected one as its parent |
 
-`G` and `R` show the axes in use as lines, and the cursor goes through the edge of the scene to the other side. The keys for moving (`W`, `A`, `S`, `D`, `Space`, `X`) work together with the gizmo; an option in the settings of the vobs switches them off while the gizmo is on.
-All these letters can be changed in the settings of the keys.
+`G` and `R` show the axes in use as lines, and the cursor goes through the edge of the scene to the other side. The keys for moving (number pad, `E`, `Q`) work together with the gizmo; an option in the settings of the vobs switches them off while the gizmo is on.
+All these keys can be changed in the settings of the keys. `Y` and `Z` are the keys with these letters, also on a German keyboard.
+
+`Ctrl` + `Z` takes back up to 200 steps: creating, removing, moving, turning, sizes, boxes, properties, parents, ways of the waynet and
+the changes of a group. It does not cover materials, grass, presets of lights and the cameras of cutscenes. Opening another world
+clears the list.
 
 ## Playing in the editor
 
@@ -118,6 +132,7 @@ This mode is for trying the world out. The world stays as it was edited: after t
 - A mod does not have to be packed. Put its folder into the folder of the game, for example `Gothic\MyMod` with `Worlds`,
   `Meshes`, `Textures`, `Anims` inside, and open the world from there. These files go first, then the ones of the game, then
   the archives.
+- These folders can also be put there, or taken away, while the world is open.
 - If the name of a folder has a mistake, the editor still finds it and asks to rename it.
 - Models which are not found keep their names in the saved world.
 
@@ -129,8 +144,8 @@ A world of a mod needs the scripts of this mod: without them there are no people
 2. Leave the check mark on the mods which have to work. A mod often has several archives: the world, the scripts, the plugins.
 3. The missing models and textures come to the open world, and unsaved changes stay in it. If the scene has to change,
    the editor asks first.
-4. The scripts of the mod work after another world is opened, or after `Refresh the world`. This button reads the world
-   from its file again, so save your changes before. The camera stays where it was.
+4. The scripts of the mod work after another world is opened, or this one again. Save your changes before: the world is read
+   from its file.
 
 `New folder` puts archives together: move them into it with the mouse, and one check mark switches them all.
 

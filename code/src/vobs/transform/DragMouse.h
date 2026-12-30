@@ -4,8 +4,8 @@
 
 namespace GOTHIC_ENGINE {
 
-	const float SLOW_MOVE = 0.1f; // speed with Shift
-	const float SLOW_TURN = 0.2f;
+	const float SLOW_MOVE = 0.05f; // speed with Shift
+	const float SLOW_TURN = 0.1f;
 
 	class DragMouse
 	{

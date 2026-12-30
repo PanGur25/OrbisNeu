@@ -3,6 +3,56 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the numbers follow
 [Semantic Versioning](https://semver.org/). The list covers both repositories, OrbisNeu_Union and OrbisNeu_Interface.
 
+## [2.4.0] - 2026-12-30
+
+### Added
+
+- `Ctrl` + `Z` and `Ctrl` + `Y`: undo and redo for up to 200 steps. They cover creating, removing, moving, turning, sizes,
+  boxes, properties, parents, the ways of the waynet, converting and the changes of a group. Materials, grass, presets of
+  lights and the cameras of cutscenes are not covered.
+- `Shift` + `D`: a copy of the object at the same place and under the same parent, which follows the mouse at once. `X`, `Y`
+  and `Z` choose an axis as with `G`.
+- `S`: a sound can have its own size along every axis, with `X`, `Y`, `Z` or with three numbers. The engine then uses its
+  other form, an ellipsoid. One number for all sides makes a ball, as before.
+- `R` turns zones and triggers, by right angles: the engine knows only their boxes, and these always lie along the axes of
+  the world. It begins with the vertical axis, `X`, `Y` and `Z` choose another one.
+- `Mod Profiles`: the carried line goes with the mouse, its old place is pale, and the new place is marked: a line between
+  the others or a filled folder.
+
+### Changed
+
+- New keys, closer to Blender. A key which the user has chosen stays.
+  - `S` changes the size instead of `F`, `X` removes instead of `Delete`, `Ctrl` + `K` cuts instead of
+    `Ctrl` + `Z` (in a group instead of `Ctrl` + `X`).
+  - The number pad moves and turns an object instead of `W`, `A`, `S`, `D`, `Q`, `E`. The keys over the arrows do the same.
+  - `E` and `Q` move an object, and with the right button the camera, up and down instead of `Space` and `X`.
+  - `Y` and `Z` are the keys with these letters, also on German and Czech keyboards.
+- The axes of the world are a small compass at the top right. They are switched on in the settings, not on the toolbar.
+- The turn of the mouse wheel with the right button held moves the camera half as far.
+- `Shift` with the gizmo, `G`, `R` or `S` is twice as slow as before.
+- The light around the camera is zero in every opened world. The engine began with 7000, so the scene was lighter than in the
+  game. The keys which change it work as before.
+- The box around a selected particle effect goes with it and changes its size smoothly. Particles which stayed at the old
+  place do not stretch it any more.
+
+### Removed
+
+- `Mod Profiles`: the button `Refresh the world`. New files come to the scene by themselves, and the scripts are read when
+  the world is opened again.
+
+### Fixed
+
+- Clicks and keys went through the settings window of the DX11 renderer (`F11`) into the scene.
+- The tips of the toolbar were in the wrong place.
+- The whole screen got slow, down to a few frames a second, while the settings window was dragged with a fast mouse. The
+  windows of the editor now move once per frame of the screen.
+- A new waypoint set the whole waynet to the ground again and moved waypoints which had been placed on purpose.
+- After a test of a world with caves the light of the game stayed around the camera.
+- Folders of a mod which were moved to their place as a whole while its world was open were not noticed. The same if there
+  were no resources next to the world when it was opened.
+- After resources had been changed and the scene had not been refreshed, a world opened again from the menu still had the
+  old textures.
+
 ## [2.3.0] - 2026-12-30
 
 ### Added

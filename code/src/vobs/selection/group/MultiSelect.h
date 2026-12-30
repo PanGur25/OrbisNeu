@@ -59,8 +59,6 @@ namespace GOTHIC_ENGINE {
         int UndoTranslation();
         // Availability hint; UndoTranslation performs the final state/snapshot validation.
         bool CanUndoTranslation();
-        // Finish any active gesture, then discard all group-transform undo history.
-        void InvalidateUndo();
         // Called before destruction: forget the pointer and invalidate every snapshot.
         void ForgetVob(zCVob* vob);
         // World/reset cleanup: selection, undo and viewport-activation state.

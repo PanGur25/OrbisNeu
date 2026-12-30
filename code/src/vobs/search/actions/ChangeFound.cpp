@@ -26,6 +26,7 @@ namespace GOTHIC_ENGINE {
 				}
 
 				arr.Insert((uint)vob);
+				history.BeforeEdit(vob);
 				vob->SetCollDetDyn(!vob->GetCollDetDyn());
 				resultCount += 1;
 			}
@@ -88,6 +89,7 @@ namespace GOTHIC_ENGINE {
 					}
 				}
 
+				history.BeforeEdit(vob);
 				vob->SetVobName(name);
 				resultCount += 1;
 

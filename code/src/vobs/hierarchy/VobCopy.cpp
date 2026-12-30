@@ -31,10 +31,14 @@ namespace GOTHIC_ENGINE {
 				farParent = farVobCurrent->GetParentVob();
 
 
-				if (rootVob)
-				{
-					baseSelectVob = newVob;
+				if (rootVob) baseSelectVob = newVob;
 
+				if (vobHierarchy.copyInPlace)
+				{
+					newVob->SetTrafoObjToWorld(zMAT4(farVobCurrent->trafoObjToWorld));
+				}
+				else if (rootVob)
+				{
 					if (theApp.options.GetIntVal("vobInsertItemLevel") && vobHierarchy.vobToCopy)
 					{
 						zVEC3 levelVec = pos + dir * 250;
@@ -72,7 +76,8 @@ namespace GOTHIC_ENGINE {
 				zCVobWaypoint* waypoint = dynamic_cast<zCVobWaypoint*>(newVob);
 
 
-				if (freePoint || waypoint)
+				if (vobHierarchy.copyInPlace) {}
+				else if (freePoint || waypoint)
 				{
 					//cmd << "========================RESET====================" << endl;
 					
@@ -120,7 +125,7 @@ namespace GOTHIC_ENGINE {
 				newVob->Release();
 
 
-				if (freePoint)
+				if (freePoint && !vobHierarchy.copyInPlace)
 				{
 					SetOnFloor(newVob);
 				}
@@ -272,6 +277,34 @@ namespace GOTHIC_ENGINE {
 		}
 	}
 
+	// A copy at the same place and under the same parent, which becomes the selected vob
+	bool DuplicateVob(zCVob* vob)
+	{
+		if (dynamic_cast<zCVobLevelCompo*>(vob) || dynamic_cast<zCCSCamera*>(vob) || dynamic_cast<zCCamTrj_KeyFrame*>(vob))
+		{
+			print.PrintRed(GetLang("MSG_VOB_CANT_BE_COPIED"));
+			return false;
+		}
+
+		theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, FALSE);
+		vob->SetDrawBBox3D(FALSE);
+		baseSelectVob = NULL;
+		vobHierarchy.copyInPlace = true;
+		Tranverse_OnCopyInsert(vob->globalVobTreeNode, vob->GetParentVob(), true, theApp.options.GetIntVal("vobInsertHierarchy") != 0, vob->HasChildren() != 0);
+		vobHierarchy.copyInPlace = false;
+		theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, TRUE);
+
+		if (!baseSelectVob) return false;
+
+		worldChanges.Set(true);
+		theApp.SetSelectedVob(baseSelectVob, "Duplicate");
+		((onSelectNode)GetProcAddress(theApp.module, "SelectNode"))((uint32)baseSelectVob);
+		history.JoinNextEdit(baseSelectVob); // the copy and its first move are one step
+		print.PrintGreen(GetLang("VOB_DUPLICATED"));
+
+		return true;
+	}
+
 	void GetChildrenUpdateParent(zCTree<zCVob>* node)
 	{
 		static updateParentAddNode addNode = NULL;
@@ -377,6 +410,7 @@ namespace GOTHIC_ENGINE {
 
 		if (vob && vob != newParent && pWorld)
 		{
+			zCVob* const oldParent = vob->GetParentVob();
 			
 			// if there is a new parent
 			if (newParent)
@@ -412,6 +446,7 @@ namespace GOTHIC_ENGINE {
 			}
 
 			worldChanges.Set(true);
+			history.OnParentChange(vob, oldParent);
 			updateParentVobRemoveNode removeNode = (updateParentVobRemoveNode)GetProcAddress(theApp.module, "UpdateParentRemoveNode");
 			removeNode((uint)vob);
 			GetChildrenUpdateParent(vob->globalVobTreeNode);
