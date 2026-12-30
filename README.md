@@ -35,6 +35,7 @@ The development of OrbisNeu focuses on several key areas:
 - Gizmo: moving and rotating objects and waypoints with the mouse, see [Moving objects](#moving-objects).
 - Moving with the key `G` and turning with `R`, as in Blender: along or around an axis, in a plane, with snapping to the surface.
 - Playing in the world that is being edited, with people, dialogues, quests and the bag, see [Playing in the editor](#playing-in-the-editor).
+- New and changed models and textures come to the open scene without a restart, see [Resources while you work](#resources-while-you-work).
 - Worlds of mods with their own scripts, dialogues and plugins, see [Mods](#mods).
 - Group selection: frame several objects, then move or rotate them together.
 - Search with conversion of objects to another class, and a report on errors in the world.
@@ -85,6 +86,8 @@ The editor takes files from `_work` first and only the missing ones from the `*.
 | `R`, then `X`, `Y` or `Z` | only around this axis, the same key again works as with `G` |
 | `R`, then `Shift` + `X`, `Y` or `Z` | around the two other axes |
 | `G`, then `Shift` + `S` | snapping: the object stands with its bottom on the surface and turns with it, also on walls. It resets the chosen axis; choosing an axis switches snapping off |
+| `G` or `R`, an axis, then a number | the exact distance or angle, for example `R` `Y` `90`; `-` changes the sign, `Tab` goes to the next axis, `Backspace` deletes |
+| `F` | the size of decals, lights, sounds, zones and triggers; with the mouse or with numbers: one for all sides, or one for each, `Tab` goes to the next |
 | left button or `Enter` | keep the new place |
 | right button or `Esc` | put the object back |
 
@@ -108,14 +111,28 @@ This mode is for trying the world out. The world stays as it was edited: after t
 - People appear only if the scripts have a startup for the world. Without the file of the lines (`OU.BIN` or `OU.CSL` in
   `_work\data\scripts\content\CUTSCENE`) there are no subtitles and dialogue; the editor tells about it when a world is loaded.
 
+## Resources while you work
+
+- A new file in `_work\Data` is in the list of the models at once.
+- If a file which the scene uses has changed, the editor asks whether to refresh the scene. Unsaved changes stay.
+- A mod does not have to be packed. Put its folder into the folder of the game, for example `Gothic\MyMod` with `Worlds`,
+  `Meshes`, `Textures`, `Anims` inside, and open the world from there. These files go first, then the ones of the game, then
+  the archives.
+- If the name of a folder has a mistake, the editor still finds it and asks to rename it.
+- Models which are not found keep their names in the saved world.
+
 ## Mods
 
 A world of a mod needs the scripts of this mod: without them there are no people and no dialogues in it.
 
 1. Open the settings, section `Mod Profiles`, and press `Add...`. An archive from another folder is copied into `Data\ModVDF`.
 2. Leave the check mark on the mods which have to work. A mod often has several archives: the world, the scripts, the plugins.
-3. Press `Refresh the world`, or open another world: the changed list works from then on, a restart is not needed.
-   The world is read from its file again, so save your changes before. The camera stays where it was.
+3. The missing models and textures come to the open world, and unsaved changes stay in it. If the scene has to change,
+   the editor asks first.
+4. The scripts of the mod work after another world is opened, or after `Refresh the world`. This button reads the world
+   from its file again, so save your changes before. The camera stays where it was.
+
+`New folder` puts archives together: move them into it with the mouse, and one check mark switches them all.
 
 - If a file is in several archives, the newer archive wins, as in the game.
 - Loaded mods may conflict with each other. Use them at your own risk.

@@ -91,7 +91,7 @@ namespace GOTHIC_ENGINE {
 		}
 	}
 
-	void SpacerApp::SearchDoConvert(CString prop)
+	void VobSearch::DoConvert(CString prop)
 	{
 		currentConvertNewVob = NULL;
 
@@ -100,18 +100,18 @@ namespace GOTHIC_ENGINE {
 		convertDbgCount++;
 
 		if (dbg)
-			cmd << "[CONVERT] SearchDoConvert: enter. cur_vob_convert=" << (int)search.cur_vob_convert
+			cmd << "[CONVERT] SearchDoConvert: enter. cur_vob_convert=" << (int)cur_vob_convert
 				<< " prop.len=" << prop.Length() << endl;
 
 		// target class not selected -> nothing to convert to
-		if (!search.cur_vob_convert)
+		if (!cur_vob_convert)
 		{
 			if (dbg)
 				cmd << "[CONVERT] SearchDoConvert: EXIT - cur_vob_convert == NULL (no target class)" << endl;
 			return;
 		}
 
-		zCClassDef* targetClass = search.cur_vob_convert->GetClassDef();
+		zCClassDef* targetClass = cur_vob_convert->GetClassDef();
 		if (!targetClass || targetClass->IsAbstractClass())
 		{
 			if (dbg)
@@ -264,7 +264,7 @@ namespace GOTHIC_ENGINE {
 			cmd << "[CONVERT] SearchDoConvert: DONE currentConvertNewVob=" << (int)currentConvertNewVob << endl;
 	}
 
-	bool SpacerApp::SearchHandleConvert(zCVob*& vob)
+	bool VobSearch::HandleConvert(zCVob*& vob)
 	{
 		static auto convert = (compareVobs)GetProcAddress(theApp.module, "ConvertVobs");
 
@@ -336,7 +336,7 @@ namespace GOTHIC_ENGINE {
 
 	// Replaces the vob with newVob in the world tree: same parent,
 	// children, trafo and collisions move to the new vob
-	void SpacerApp::ExchangeConvertVobs(zCVob* vob, zCVob* newVob)
+	void VobSearch::ExchangeConvertVobs(zCVob* vob, zCVob* newVob)
 	{
 		bool debug = false; // debug output to console
 		bool timing = false; // timing output to console (diagnosing slow conversion)
@@ -369,7 +369,7 @@ namespace GOTHIC_ENGINE {
 				<< " parentVob=" << (parentNode && parentNode->GetData() ? (int)parentNode->GetData() : 0)
 				<< " children=" << (vob->globalVobTreeNode->GetFirstChild() ? "yes" : "no") << endl;
 
-		theApp.SetChangesWereMade(true);
+		worldChanges.Set(true);
 
 		// insert the new vob in place of the old one
 		if (parentNode)
@@ -425,7 +425,7 @@ namespace GOTHIC_ENGINE {
 		if (debug)
 			cmd << "[XFER] Exchange: RemoveVob old=" << (int)vob << endl;
 
-		RemoveVob(vob, false);
+		vobRemover.RemoveVob(vob, false);
 
 		if (timing)
 			cmd << "[XFER] Exchange: old=" << (int)vob

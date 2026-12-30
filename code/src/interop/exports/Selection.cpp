@@ -5,7 +5,7 @@ namespace GOTHIC_ENGINE {
 	{
 		__declspec(dllexport) int Extern_GetMultiSelectionCount()
 		{
-			if (!ogame || !ogame->GetWorld() || theApp.GetPickMode() != SWM_MULTISELECT)
+			if (!ogame || !ogame->GetWorld() || picking.GetPickMode() != SWM_MULTISELECT)
 				return 0;
 			return Selector.GetCount();
 		}
@@ -19,7 +19,7 @@ namespace GOTHIC_ENGINE {
         }
         __declspec(dllexport) int Extern_GetMultiSelectionVobs(uint* vobs, int capacity) {
             // Query with (nullptr, 0); fill at most capacity addresses but return total size.
-            if (!ogame || !ogame->GetWorld() || theApp.GetPickMode() != SWM_MULTISELECT) return 0;
+            if (!ogame || !ogame->GetWorld() || picking.GetPickMode() != SWM_MULTISELECT) return 0;
             int count = Selector.GetCount();
             if (vobs && capacity > 0)
                 for (int i = 0; i < count && i < capacity; ++i)
@@ -73,15 +73,15 @@ namespace GOTHIC_ENGINE {
 
 			if (pVob)
 			{
-				if (theApp.nextInsertionIsTempPfx)
+				if (vobCreator.nextInsertionIsTempPfx)
 				{
 					//cmd << "Protection" << endl;
-					theApp.nextInsertionIsTempPfx = false;
+					vobCreator.nextInsertionIsTempPfx = false;
 					return;
 				}
 
 				theApp.SetSelectedVob(pVob, "Extern_SelectVobSync");
-				theApp.SelectObject(pVob);
+				vobProperties.SelectObject(pVob);
 
 			}
 
@@ -104,9 +104,9 @@ namespace GOTHIC_ENGINE {
 
 			if (pVob)
 			{
-				if (theApp.nextInsertionIsTempPfx)
+				if (vobCreator.nextInsertionIsTempPfx)
 				{
-					theApp.nextInsertionIsTempPfx = false;
+					vobCreator.nextInsertionIsTempPfx = false;
 				}
 
 
@@ -119,7 +119,7 @@ namespace GOTHIC_ENGINE {
 
 				movvob->SetPositionWorld(vob_pos - cam_vec*(float)400);
 				theApp.SetSelectedVob(pVob, "Extern_SelectVob");
-				theApp.SelectObject(theApp.pickedVob);
+				vobProperties.SelectObject(theApp.pickedVob);
 
 			}
 
@@ -136,7 +136,7 @@ namespace GOTHIC_ENGINE {
 			if (!pVob || !pVob->GetHomeWorld())
 				return;
 
-			theApp.ApplyPickSelection(pVob);
+			picking.ApplyPickSelection(pVob);
 		}
 
 		// overlap pick menu: bbox highlight of the candidate under the mouse;
@@ -146,7 +146,7 @@ namespace GOTHIC_ENGINE {
 
 			if (!vob)
 			{
-				theApp.pickMenuHoverVob = NULL;
+				picking.pickMenuHoverVob = NULL;
 				return;
 			}
 
@@ -155,13 +155,13 @@ namespace GOTHIC_ENGINE {
 			if (!pVob->GetHomeWorld())
 				return;
 
-			theApp.pickMenuHoverVob = pVob;
+			picking.pickMenuHoverVob = pVob;
 		}
 
 		// overlap pick menu closed (item chosen or dismissed): highlight goes away
 		__declspec(dllexport) void Extern_PickMenuClosed() {
 
-			theApp.pickMenuHoverVob = NULL;
+			picking.pickMenuHoverVob = NULL;
 		}
 	}
 }

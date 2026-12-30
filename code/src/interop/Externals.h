@@ -14,6 +14,8 @@ namespace GOTHIC_ENGINE {
 		extern MatFilter mf; \
 		extern void	__cdecl sysEvent(); \
 		extern void CameraMoving(); \
+		extern void ForgetIdleWheel(); \
+		extern void CheckCameraGap(); \
 		extern void VobMoving(); \
 		extern void SetTime(int hour, int min); \
 		extern void BuildClassHierarchy(); \

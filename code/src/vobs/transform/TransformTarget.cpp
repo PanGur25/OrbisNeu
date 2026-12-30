@@ -9,7 +9,7 @@ namespace GOTHIC_ENGINE {
 
 		if (!ogame || !ogame->GetWorld() || !ogame->GetCamera() || !ogame->GetCamera()->connectedVob) return NULL;
 
-		if (theApp.GetPickMode() != SWM_VOBS || theApp.filterMatWindowActive || theApp.camMan.cameraRun
+		if (picking.GetPickMode() != SWM_VOBS || theApp.filterMatWindowActive || theApp.camMan.cameraRun
 			|| GetSelectedTool() == TM_BBOXEDIT)
 			return NULL;
 

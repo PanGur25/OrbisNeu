@@ -1,11 +1,13 @@
-// Moving and turning the selected vob with the mouse after a key, as in Blender:
+// Moving, turning and scaling the selected vob with the mouse after a key, as in Blender:
 //   G               the vob follows the mouse
 //   R               the vob turns after the mouse
+//   F               the size, only of the vobs which have one, see scale\VobSize.h
 //   X, Y, Z         along or around one axis; the same key again: the axis of the vob, once more: no axis
 //   Shift + X, Y, Z only the other two axes
 //   Shift + S       after G: the vob sticks with its bottom to the surface under the mouse and turns with it.
 //                   The axes and the surface switch each other off
 //   Shift           slowly
+//   a number        exactly so far, see GrabNumber.h
 //   left button, Enter    keep the new place
 //   right button, Esc     return the vob
 // The keys can be changed in the settings, these are the defaults.
@@ -15,7 +17,8 @@ namespace GOTHIC_ENGINE {
 	enum GrabAction
 	{
 		GRAB_MOVE,
-		GRAB_TURN
+		GRAB_TURN,
+		GRAB_SCALE
 	};
 
 	enum GrabLimit
@@ -57,11 +60,18 @@ namespace GOTHIC_ENGINE {
 		float angle;          // turning: radians since the start
 		float lastDirection;  // turning: from the vob to the mouse in the last frame
 		bool directionKnown;
+		GrabNumber number;    // typed instead of the mouse
+		VobSize size;         // scaling: at the start
+		zVEC3 factor;         // scaling: now
 
 		void TryStart();
+		bool ReadAction(GrabAction& newAction) const;
 		void Begin(GrabAction newAction);
 		void Finish(bool keep);
+		void Return();
 		void ReadKeys();
+		int NumberCount() const;
+		int NumberAxis(int index) const;
 		void SetLimit(GrabLimit newLimit, int newAxis);
 		void Move();
 		void Apply(const zMAT4& trafo);
@@ -74,7 +84,12 @@ namespace GOTHIC_ENGINE {
 		// GrabTurn.cpp
 		void Turn();
 		void FollowAngle();
+		float TurnAngle() const;
 		void RollAngles(int& sideAxis, int& tiltAxis, float& side, float& tilt) const;
+
+		// GrabScale.cpp
+		float MouseFactor() const;
+		void Scale();
 
 		// GrabSnap.cpp
 		bool TraceSurface(const GrabRay& ray, zVEC3& point, zVEC3& normal) const;
@@ -86,6 +101,8 @@ namespace GOTHIC_ENGINE {
 		void DrawAxis(int index) const;
 		void DrawOffset() const;
 		void DrawAngle() const;
+		void DrawSize() const;
+		void DrawNumbers() const;
 		void DrawLabel(char* text) const;
 	};
 

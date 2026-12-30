@@ -19,14 +19,14 @@ namespace GOTHIC_ENGINE {
 
 		if (keys.KeyPressed("TOGGLE_SCREENINFO", true))
 		{
-			showScreenInfo = !showScreenInfo;
+			overlay.showScreenInfo = !overlay.showScreenInfo;
 		}
 
 
 		// a letter without Ctrl or Shift: it must not work while the user types in a window of the editor
-		if (IsAWorldLoaded() && !IsGizmoCaptured() && !Selector.InputBlocked() && keys.KeyPressed("TOGGLE_GIZMO", true))
+		if (IsAWorldLoaded() && !gizmo.IsCaptured() && !Selector.InputBlocked() && keys.KeyPressed("TOGGLE_GIZMO", true))
 		{
-			ToggleGizmo();
+			gizmo.Toggle();
 		}
 
 		if (keys.KeyPressed("VOBLIST_COLLECT", true))
@@ -40,7 +40,7 @@ namespace GOTHIC_ENGINE {
 
 		if (keys.KeyPressed("WP_CREATEFAST", true))
 		{
-			CreateNewWaypointFromButtonClick();
+			waynetEditor.CreateNewWaypointFromButtonClick();
 		}
 
 		

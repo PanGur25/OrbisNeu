@@ -20,7 +20,7 @@ namespace GOTHIC_ENGINE {
 			OutFile("Extern_RemoveVob: " + AHEX32(vob), false);
 
 			theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, FALSE);
-			theApp.RemoveVob	((zCVob*)vob);
+			vobRemover.RemoveVob	((zCVob*)vob);
 			theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, TRUE);
 		}
 
@@ -39,7 +39,7 @@ namespace GOTHIC_ENGINE {
 
 
 			OutFile("Extern_MakeGlobalParent: " + AHEX32(vob), false);
-			theApp.MakeGlobalParent((zCVob*)vob);
+			vobHierarchy.MakeGlobalParent((zCVob*)vob);
 		}
 
 		__declspec(dllexport) void Extern_RemoveAsParent(uint vob) {
@@ -57,11 +57,11 @@ namespace GOTHIC_ENGINE {
 
 
 			OutFile("Extern_RemoveAsParent: " + AHEX32(vob), false);
-			theApp.Extern_RemoveAsParent((zCVob*)vob);
+			vobHierarchy.Extern_RemoveAsParent((zCVob*)vob);
 		}
 
 		__declspec(dllexport) void Extern_CleanGlobalParent() {
-			theApp.CleanGlobalParent();
+			vobHierarchy.CleanGlobalParent();
 		}
 
 		__declspec(dllexport) void Extern_ChangeVobParent(uint child, uint parent)
@@ -97,7 +97,7 @@ namespace GOTHIC_ENGINE {
 					|| dynamic_cast<zCVobSound*>(pVob)
 					|| dynamic_cast<zCEffect*>(pVob)
 					
-					|| theApp.currentVobRender == pVob
+					|| helperVobs.currentVobRender == pVob
 					|| pfxManager.testVob == pVob
 					|| pfxEditorVob == pVob
 					|| pVob->IsPFX()
@@ -113,19 +113,19 @@ namespace GOTHIC_ENGINE {
 
 		__declspec(dllexport) void Extern_ConnectWP() {
 
-			theApp.ConnectWP();
+			waynetEditor.ConnectWP();
 		}
 
 		__declspec(dllexport) void Extern_DisconnectWP() {
 
-			theApp.DisconnectWP();
+			waynetEditor.DisconnectWP();
 		}
 
 		__declspec(dllexport) void Extern_CreateItem() {
 
 			CString name = Stack_PeekString();
 			OutFile("Extern_CreateItem: vob " + A name, true);
-			theApp.CreateItem(name);
+			vobCreator.CreateItem(name);
 		}
 
 		__declspec(dllexport) void Extern_ApplyProps() {
@@ -137,7 +137,7 @@ namespace GOTHIC_ENGINE {
 			CString visual = Stack_PeekString();
 
 			OutFile("Extern_ApplyProps: vob " + A currentName, true);
-			theApp.ApplyProps(props, currentName, visual, posChanged);
+			vobProperties.ApplyProps(props, currentName, visual, posChanged);
 		}
 
 		__declspec(dllexport) int Extern_VobNameExist(bool isWaypoint) {
@@ -160,7 +160,7 @@ namespace GOTHIC_ENGINE {
 			CString name = Stack_PeekString();
 			CString vobName = Stack_PeekString();
 
-			theApp.CreateNewWaypointFromNet(name, vobName, addToNet, autoGenerate);
+			waynetEditor.CreateNewWaypointFromNet(name, vobName, addToNet, autoGenerate);
 		}
 
 		__declspec(dllexport) void Extern_CreateFreePoint(bool autoGenerate, bool ground) {
@@ -168,7 +168,7 @@ namespace GOTHIC_ENGINE {
 			CString className = Stack_PeekString();
 			CString vobName = Stack_PeekString();
 
-			theApp.CreateNewFreepoint(className, vobName, autoGenerate, ground);
+			vobCreator.CreateNewFreepoint(className, vobName, autoGenerate, ground);
 		}
 
 		__declspec(dllexport) void Extern_CreateNewVobVisual(int dyn, int stat) {
@@ -181,7 +181,7 @@ namespace GOTHIC_ENGINE {
 			CString visual = Stack_PeekString();
 
 			OutFile("Extern_CreateNewVobVisual: vob " + A vobName, true);
-			theApp.CreateNewVob(name, vobName, visual, dyn, stat, isStaticVob, aniMode, aniModeStrength);
+			vobCreator.CreateNewVob(name, vobName, visual, dyn, stat, isStaticVob, aniMode, aniModeStrength);
 		}
 
 		__declspec(dllexport) float Extern_GetBBox(int mode) {
@@ -228,14 +228,14 @@ namespace GOTHIC_ENGINE {
 
 			CString path = Stack_PeekString();
 			
-			theApp.GenerateLocationReport(path);
+			visualCatalog.GenerateLocationReport(path);
 		}
 
 		__declspec(dllexport) int Extern_VisualIsInVDF() {
 
 			CString vdf = Stack_PeekString();
 			CString visualName = Stack_PeekString();
-			return theApp.IsVisualInVDF(visualName, vdf);
+			return visualCatalog.IsVisualInVDF(visualName, vdf);
 		}
 
 		__declspec(dllexport) int Extern_CanEditBboxCurrentVob() {
@@ -278,30 +278,30 @@ namespace GOTHIC_ENGINE {
 
 		__declspec(dllexport) void Extern_ToggleVisualVobInfo(bool toggle)
 		{
-			theApp.showVobVisualInfo = toggle;
+			overlay.showVobVisualInfo = toggle;
 		}
 
 		__declspec(dllexport) void Extern_SetRenameOptions(int optType, int startNumber)
 		{
-			theApp.renameOptions.prefixName = Stack_PeekString().ToChar();
-			theApp.renameOptions.allName = Stack_PeekString().ToChar();
+			vobSearch.renameOptions.prefixName = Stack_PeekString().ToChar();
+			vobSearch.renameOptions.allName = Stack_PeekString().ToChar();
 
-			theApp.renameOptions.type = optType;
-			theApp.renameOptions.startNumber = startNumber;
+			vobSearch.renameOptions.type = optType;
+			vobSearch.renameOptions.startNumber = startNumber;
 
 			//cmd << "optType: " << optType << " startNum: " << startNumber << endl;
 		}
 
 		__declspec(dllexport) void Extern_SetVisualVobContainerActive(int active) {
 
-			theApp.vobListVisualActive = active;
+			vobTypeHighlight.vobListVisualActive = active;
 		}
 
 		__declspec(dllexport) void Extern_SetVisualVobContainer() {
 
 			CString visualName = Stack_PeekString();
 
-			theApp.vobListVisualStr = visualName.Upper();
+			vobTypeHighlight.vobListVisualStr = visualName.Upper();
 		}
 	}
 }

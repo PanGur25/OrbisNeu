@@ -49,7 +49,7 @@ namespace GOTHIC_ENGINE {
 
 	void MatManager::Loop() 
 	{
-		auto pickMode = theApp.GetPickMode();
+		auto pickMode = picking.GetPickMode();
 
 		if (pickMode != SWM_MATERIALS)
 		{
@@ -61,10 +61,10 @@ namespace GOTHIC_ENGINE {
 		if (theApp.GetSelectedVob())
 		{
 			if (theApp.pickedVob) theApp.pickedVob->SetDrawBBox3D(FALSE);
-			if (theApp.pickedWaypoint2nd) theApp.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
+			if (waynetEditor.pickedWaypoint2nd) waynetEditor.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
 
 			theApp.SetSelectedVob(NULL);
-			theApp.pickedWaypoint2nd = NULL;
+			waynetEditor.pickedWaypoint2nd = NULL;
 		}
 
 		//ExtractTexture(matSelectedInTree);
@@ -126,7 +126,7 @@ namespace GOTHIC_ENGINE {
 		zSTRING arcString;
 		arch->GetBufferString(arcString);
 
-		theApp.SetProperties(arcString, "zCMaterial");
+		vobProperties.SetProperties(arcString, "zCMaterial");
 		arch->Close();
 		zRELEASE(arch);
 		//cmd << "SelectMaterial" << endl;
@@ -154,7 +154,7 @@ namespace GOTHIC_ENGINE {
 			zSTRING arcString;
 			arch->GetBufferString(arcString);
 
-			theApp.SetProperties(arcString, "zCMaterial");
+			vobProperties.SetProperties(arcString, "zCMaterial");
 			arch->Close();
 			zRELEASE(arch);
 

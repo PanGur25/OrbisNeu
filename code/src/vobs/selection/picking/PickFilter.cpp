@@ -2,7 +2,63 @@
 
 namespace GOTHIC_ENGINE {
 
-	void SpacerApp::PickVobFilter()
+	// Vob Selection filter (VobList window) predicate — the same semantics
+	// as the PickVobFilter chain; the pick menu reuses it for candidates
+	static bool MatchesPickFilter(zCVob* vob, int filterIndex)
+	{
+		if (filterIndex == 1)
+			return (bool)vob->CastTo<oCItem>();
+
+		if (filterIndex == 2)
+			return (bool)vob->CastTo<zCVobSpot>() || (bool)vob->CastTo<zCVobWaypoint>();
+
+		if (filterIndex == 3)
+			return (bool)vob->CastTo<zCVobWaypoint>();
+
+		if (filterIndex == 4)
+			return (bool)vob->CastTo<zCVobSpot>();
+
+		if (filterIndex == 5)
+			return (bool)vob->CastTo<oCMOB>();
+
+		if (filterIndex == 6)
+			return (bool)vob->GetCollDetDyn();
+
+		if (filterIndex == 7)
+			return (bool)vob->CastTo<oCMobInter>();
+
+		if (filterIndex == 8)
+			return (bool)vob->CastTo<zCVobLight>();
+
+		if (filterIndex == 9)
+			return (bool)vob->CastTo<zCVobSound>();
+
+		if (filterIndex == 10)
+		{
+			zCVisual* visual = vob->GetVisual();
+			return !(visual && (visual->GetVisualName().Search(".PFX", 1) != -1 || visual->GetVisualName().Search(".pfx", 1) != -1));
+		}
+
+		// invisible only: same definition as PickVobInvisible
+		if (filterIndex == 11)
+			return vob->GetVisual() && !vob->GetShowVisual();
+
+		if (filterIndex == 12)
+		{
+			zCVisual* visual = vob->GetVisual();
+			return !(visual && visual->CastTo<zCDecal>());
+		}
+
+		if (filterIndex == 13)
+		{
+			zCVisual* visual = vob->GetVisual();
+			return !(visual && (visual->CastTo<zCDecal>() || visual->GetVisualName().Search(".PFX", 1) != -1 || visual->GetVisualName().Search(".pfx", 1) != -1));
+		}
+
+		return true; // 0 (none) and any other index
+	}
+
+	void Picking::PickVobFilter()
 	{
 		auto cam = ogame->GetCamera();
 		float rayLength = -1;
@@ -37,6 +93,7 @@ namespace GOTHIC_ENGINE {
 		//world->traceRayIgnoreVobFlag = FALSE;
 
 		zCArray<zCVob*> ignoreList;
+		EffectPick effects(ray00, ray);
 
 		while (true)
 		{
@@ -62,6 +119,14 @@ namespace GOTHIC_ENGINE {
 			{
 				if (IsSpacerVob(pFoundVob))
 				{
+					ignoreList.InsertEnd(pFoundVob);
+					continue;
+				}
+
+				// the filter lets effects through: only a hit of the effect itself counts
+				if (EffectPick::IsEffect(pFoundVob) && MatchesPickFilter(pFoundVob, filterPickVobIndex))
+				{
+					effects.Take(pFoundVob);
 					ignoreList.InsertEnd(pFoundVob);
 					continue;
 				}
@@ -246,6 +311,6 @@ namespace GOTHIC_ENGINE {
 		}
 
 
-		//return hit;
+		if (zCVob* effect = effects.GetInFront(world->traceRayReport)) world->traceRayReport.foundVob = effect;
 	}
 }

@@ -25,7 +25,7 @@ namespace GOTHIC_ENGINE {
 		return px != FLT_MAX && py != FLT_MAX;
 	}
 
-	void SpacerApp::RenderAxis()
+	void Overlay::RenderAxis()
 	{
 		if (!ogame->GetCamera() || !ogame->GetCamera()->GetVob())
 			return;

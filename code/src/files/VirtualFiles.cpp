@@ -13,14 +13,14 @@ namespace GOTHIC_ENGINE {
 		{
 			if (fileList[i])
 			{
-				theApp.modelsStrVDF.InsertEnd(zSTRING(fileList[i]));
+				objectLists.modelsStrVDF.InsertEnd(zSTRING(fileList[i]));
 			}
 			
 		}
 
 		const std::vector<std::string> modFiles = mods.GetFiles();
 
-		for (size_t i = 0; i < modFiles.size(); i++) theApp.modelsStrVDF.InsertEnd(zSTRING(modFiles[i].c_str()));
+		for (size_t i = 0; i < modFiles.size(); i++) objectLists.modelsStrVDF.InsertEnd(zSTRING(modFiles[i].c_str()));
 
 		//cmd << "FileList: " << numInList << endl;
 
@@ -45,7 +45,7 @@ namespace GOTHIC_ENGINE {
 		{
 			if (fileListWork[i])
 			{
-				theApp.modelsStrWORK.InsertEnd(zSTRING(fileListWork[i]));
+				objectLists.modelsStrWORK.InsertEnd(zSTRING(fileListWork[i]));
 			}
 		}
 

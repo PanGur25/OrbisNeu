@@ -2,27 +2,27 @@
 
 namespace GOTHIC_ENGINE {
 
-	void SpacerApp::SaveVobTree(zSTRING path)
+	void WorldFiles::SaveVobTree(zSTRING path)
 	{
-		if (!pickedVob)
+		if (!theApp.pickedVob)
 		{
 			return;
 		}
 		zoptions->ChangeDir(DIR_WORLD);
 
 		HandleWorldBeforeSave();
-		ogame->GetWorld()->SaveVobSubtree(path, pickedVob, 0, 0);
+		ogame->GetWorld()->SaveVobSubtree(path, theApp.pickedVob, 0, 0);
 		HandleWorldAfterSave();
 	}
 
-	void SpacerApp::OpenVobTree(zSTRING path, bool globalInsert, bool insertNearCamera)
+	void WorldFiles::OpenVobTree(zSTRING path, bool globalInsert, bool insertNearCamera)
 	{
 
 		zoptions->ChangeDir(DIR_WORLD);
 
-		zCVob* baseVob = pickedVob;
-		zCVob* vobWaypoint = dynamic_cast<zCVobWaypoint*>(pickedVob);
-		oCItem* pItem = dynamic_cast<oCItem*>(pickedVob);
+		zCVob* baseVob = theApp.pickedVob;
+		zCVob* vobWaypoint = dynamic_cast<zCVobWaypoint*>(theApp.pickedVob);
+		oCItem* pItem = dynamic_cast<oCItem*>(theApp.pickedVob);
 
 		if (!baseVob || vobWaypoint || pItem || globalInsert)
 		{
@@ -45,7 +45,7 @@ namespace GOTHIC_ENGINE {
 
 
 
-		zCVob* parentVob = GetParentVob(baseVob);
+		zCVob* parentVob = vobHierarchy.GetParentVob(baseVob);
 
 		if (parentVob && parentVob->IsPFX())
 		{
@@ -77,7 +77,7 @@ namespace GOTHIC_ENGINE {
 
 		AddChildsToList(vob->globalVobTreeNode);
 
-		SetChangesWereMade(true);
+		worldChanges.Set(true);
 		
 
 		theApp.SetSelectedVob(vob, "OpenVobTree");
@@ -88,7 +88,7 @@ namespace GOTHIC_ENGINE {
 			onSelect((uint)theApp.pickedVob);
 		}
 
-		SelectObject(theApp.pickedVob);
+		vobProperties.SelectObject(theApp.pickedVob);
 
 
 		if (vobWaypoint || pItem)

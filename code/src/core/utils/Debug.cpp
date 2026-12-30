@@ -81,12 +81,12 @@ namespace GOTHIC_ENGINE {
 	{
 		if (theApp.options.GetIntVal("bCheckRamMemory"))
 		{
-			if (theApp.IsDx11Active() && RAMUsed() >= 2500000)
+			if (dx11View.IsActive() && RAMUsed() >= 2500000)
 			{
 				print.PrintRed(GetLang("COMMON_WARN_MEMORY_FULL"), 5);
 
 			}
-			else if (!theApp.IsDx11Active() && RAMUsed() >= 2650000)
+			else if (!dx11View.IsActive() && RAMUsed() >= 2650000)
 			{
 				print.PrintRed(GetLang("COMMON_WARN_MEMORY_FULL"), 5);
 			}

@@ -39,12 +39,12 @@ Inside `code\src`:
 | --- | --- |
 | `app` | the editor as a program: `loop` main loop, `hooks` functions of the engine that are replaced, `settings` settings and keys, start, restart, blocked plugins |
 | `core` | general helpers: math, colours, sorting; `utils` text, debug output, access to the engine |
-| `files` | files of the disk and of the archives |
+| `files` | files of the disk and of the archives; `local` the folder of a mod next to its world, `live` files which change while the editor works |
 | `interop` | exchange with the interface; `exports` has the functions for C#, one file per topic |
 | `camera` | camera; `spline` camera flights |
 | `vobs\create` | creating and removing |
 | `vobs\selection` | `picking` selection with the mouse, `group` group selection |
-| `vobs\transform` | moving and rotating: `input` keys, `gizmo`, `grab` the modes of the keys G and R |
+| `vobs\transform` | moving and rotating: `input` keys, `gizmo`, `grab` the modes of the keys G, R and Alt+S, `scale` the size |
 | `vobs\search` | search; `actions` what is done with the found vobs |
 | `vobs\hierarchy`, `vobs\items`, `vobs\lights`, `vobs\catalog` | what the names say |
 | `play` | the game inside the editor: start and end, and the state of the world that is put back after it |

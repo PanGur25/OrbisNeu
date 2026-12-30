@@ -2,7 +2,9 @@
 
 namespace GOTHIC_ENGINE {
 
-	void SpacerApp::MergeMesh(CString worldName)
+	WorldFiles worldFiles;
+
+	void WorldFiles::MergeMesh(CString worldName)
 	{
 		Progress progress("PROGRESS_LOAD_MESH");
 
@@ -17,16 +19,16 @@ namespace GOTHIC_ENGINE {
 	
 
 
-	void SpacerApp::LoadMesh(zSTRING worldName)
+	void WorldFiles::LoadMesh(zSTRING worldName)
 	{
 		Progress progress("PROGRESS_LOAD_MESH");
 
-		timeNotSaved = 0;
-		SetChangesWereMade(false);
+		worldChanges.ResetReminder();
+		worldChanges.Set(false);
 
 		mm.CleanSelection();
 
-		Reset();
+		theApp.Reset();
 		ModSwitch::Apply();
 		openedWorld = "";
 
@@ -54,10 +56,10 @@ namespace GOTHIC_ENGINE {
 			GetLightTypeByCustomFile(ogame->GetGameWorld()->GetWorldName(), lightCompileType);
 
 			PrintInfoWinMessage(GetLang("compileZen"));
-			DoCompileWorld(worldCompileType);
+			worldCompiler.DoCompileWorld(worldCompileType);
 
 			PrintInfoWinMessage(GetLang("compileLight"));
-			DoCompileLight(lightCompileType, 0);
+			worldCompiler.DoCompileLight(lightCompileType, 0);
 		}
 
 		mf.worldWasLoadedOnce = true; 
@@ -65,7 +67,7 @@ namespace GOTHIC_ENGINE {
 	}
 
 
-	void SpacerApp::MergeZen(zSTRING worldName, bool isMacro)
+	void WorldFiles::MergeZen(zSTRING worldName, bool isMacro)
 	{
 		Progress progress("PROGRESS_MERGE_WORLD");
 
@@ -109,13 +111,13 @@ namespace GOTHIC_ENGINE {
 			GetLightTypeByCustomFile(ogame->GetGameWorld()->GetWorldName(), lightCompileType);
 
 			PrintInfoWinMessage(GetLang("compileZen"));
-			theApp.DoCompileWorld(worldCompileType);
+			worldCompiler.DoCompileWorld(worldCompileType);
 
 			PlaySoundGame(ToStr "CS_IAI_ME_ME");
 
 
 			PrintInfoWinMessage(GetLang("compileLight"));
-			theApp.DoCompileLight(lightCompileType, 0);
+			worldCompiler.DoCompileLight(lightCompileType, 0);
 
 
 
@@ -187,7 +189,7 @@ namespace GOTHIC_ENGINE {
 		PrintInfoWinMessage(GetLang("NO_DIALOGUE_LINES"), "#FF0000");
 	}
 
-	void SpacerApp::LoadWorld(zSTRING worldName, int type, bool useMacros)
+	void WorldFiles::LoadWorld(zSTRING worldName, int type, bool useMacros)
 	{
 
 		Progress progress("PROGRESS_LOAD_WORLD");
@@ -201,6 +203,7 @@ namespace GOTHIC_ENGINE {
 		isMesh = false;
 		isMerged = false;
 		WorldPreLoad();
+		if (mods.SetWorld(worldName.ToChar())) ModSwitch::Force();
 		ModSwitch::Apply();
 
 		openedWorld = worldName.ToChar();
@@ -231,13 +234,13 @@ namespace GOTHIC_ENGINE {
 
 
 				PrintInfoWinMessage(GetLang("compileZen"));
-				theApp.DoCompileWorld(worldCompileType);
+				worldCompiler.DoCompileWorld(worldCompileType);
 
 				PlaySoundGame(ToStr "CS_IAI_ME_ME");
 
 
 				PrintInfoWinMessage(GetLang("compileLight"));
-				theApp.DoCompileLight(lightCompileType, 0);
+				worldCompiler.DoCompileLight(lightCompileType, 0);
 
 
 				showAfterWorldCompileMessage = true;
@@ -257,11 +260,11 @@ namespace GOTHIC_ENGINE {
 		globalTimeDebug.Stop();
 	}
 
-	bool SpacerApp::ReloadWorld()
+	bool WorldFiles::ReloadWorld()
 	{
-		if (!IsAWorldLoaded() || openedWorld.IsEmpty()) return false;
+		if (!theApp.IsAWorldLoaded() || openedWorld.IsEmpty()) return false;
 
-		if (g_bIsPlayingGame) Play.Stop();
+		if (theApp.g_bIsPlayingGame) Play.Stop();
 
 		const zMAT4 camera = ogame->GetCameraVob()->trafoObjToWorld;
 
@@ -271,19 +274,20 @@ namespace GOTHIC_ENGINE {
 		return true;
 	}
 
-	void SpacerApp::WorldPreLoad()
+	void WorldFiles::WorldPreLoad()
 	{
 		theApp.SetSelectedVob(NULL, "WorldPreLoad");
+		missingVisuals.Clear();
 
 		if (theApp.pickedVob) theApp.pickedVob->SetDrawBBox3D(FALSE);
-		if (theApp.pickedWaypoint2nd) theApp.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
+		if (waynetEditor.pickedWaypoint2nd) waynetEditor.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
 
-		theApp.pickedWaypoint2nd = NULL;
+		waynetEditor.pickedWaypoint2nd = NULL;
 		mm.CleanSelection();
 
 		Clear_PFXEditor();
 
-		Reset();
+		theApp.Reset();
 
 		if (ogame->GetWorld())
 		{
@@ -293,19 +297,19 @@ namespace GOTHIC_ENGINE {
 
 	}
 
-	void SpacerApp::WorldAfterLoad()
+	void WorldFiles::WorldAfterLoad()
 	{
-		if (!viewInfo)
+		if (!overlay.viewInfo)
 		{
-			viewInfo = new zCView(0, 0, SCREEN_MAX, SCREEN_MAX);
-			viewInfo->SetFont("FONT_OLD_10_WHITE.TGA");
-			viewInfo->SetFontColor(zCOLOR(15, 255, 15));
-			viewInfo->SetAlphaBlendFunc(zRND_ALPHA_FUNC_BLEND);
+			overlay.viewInfo = new zCView(0, 0, SCREEN_MAX, SCREEN_MAX);
+			overlay.viewInfo->SetFont("FONT_OLD_10_WHITE.TGA");
+			overlay.viewInfo->SetFontColor(zCOLOR(15, 255, 15));
+			overlay.viewInfo->SetAlphaBlendFunc(zRND_ALPHA_FUNC_BLEND);
 		}
 
-		viewInfo->ClrPrintwin();
+		overlay.viewInfo->ClrPrintwin();
 
-		this->pickUnshareShow = false;
+		picking.pickUnshareShow = false;
 
 		oCNpc::SetNpcAIDisabled(TRUE);
 		dynamic_cast<oCGame*>(gameMan->gameSession)->GetSpawnManager()->SetSpawningEnabled(FALSE);
@@ -352,7 +356,7 @@ namespace GOTHIC_ENGINE {
 
 		InitMusicSystem();
 
-		if (options.GetIntVal("musicZenOff"))
+		if (theApp.options.GetIntVal("musicZenOff"))
 		{
 			ToggleMusic(false);
 		}
@@ -360,9 +364,9 @@ namespace GOTHIC_ENGINE {
 		
 
 		// creates a list of items, pfx: at the first world and after every change of the mods, see ModSwitch.cpp
-		if (!dataFilled)
+		if (!theApp.dataFilled)
 		{
-			dataFilled = true;
+			theApp.dataFilled = true;
 
 
 			cmd << "Union: Creating PFX/Items/Sounds/Visuals lists..." << endl;
@@ -372,28 +376,29 @@ namespace GOTHIC_ENGINE {
 			if (!classesFilled) BuildClassHierarchy();
 			classesFilled = true;
 
+			liveFiles.WorldIsOpened();
 			(callVoidFunc)GetProcAddress(theApp.module, "ClearResourceLists")(); // they are filled anew after a change of the mods
-			CreatePFXList();
-			CreateItemsList();
-			CreateSoundList();
-			CreateVisualsList();
-			CreateMobNameList();
-			CreateCameraPresetsList();
+			objectLists.CreatePFXList();
+			objectLists.CreateItemsList();
+			objectLists.CreateSoundList();
+			objectLists.CreateVisualsList();
+			objectLists.CreateMobNameList();
+			objectLists.CreateCameraPresetsList();
 
 		}
 
 		RX_Begin(7);
-		BuildTree();
+		vobHierarchy.BuildTree();
 		RX_End(7);
 
-		timeNotSaved = 0;
-		SetChangesWereMade(false);
-		restorator.GenerateVobsPos();
+		worldChanges.ResetReminder();
+		worldChanges.Set(false);
+		theApp.restorator.GenerateVobsPos();
 		//mm.CreateMatTree();
 		mf.FillInterfaceData();
 
 
-		if (options.GetIntVal("soundZenOff"))
+		if (theApp.options.GetIntVal("soundZenOff"))
 		{
 			if (zsound) zsound->StopAllSounds();
 		}
@@ -451,11 +456,11 @@ namespace GOTHIC_ENGINE {
 
 		//autosave timer reset
 		mainTimer[TIMER_ID_AUTOSAVE].ResetTime();
-		timerAutoSave = 0;
+		worldChanges.ResetAutoSave();
 
 		
 
-		nograss.SetPercentFromSettings(true);
+		theApp.nograss.SetPercentFromSettings(true);
 		mf.worldWasLoadedOnce = true;
 		
 		//zerr->SetFilterLevel(10);
@@ -473,7 +478,7 @@ namespace GOTHIC_ENGINE {
 	}
 
 	// applied on the first frame when the level is loaded
-	void SpacerApp::OnLevelReady()
+	void WorldFiles::OnLevelReady()
 	{
 		if (!levelReady)
 		{
@@ -499,7 +504,7 @@ namespace GOTHIC_ENGINE {
 			zCWorld::s_bAlternateRenderOrder = FALSE;
 #endif
 
-			options.Apply();
+			theApp.options.Apply();
 
 			levelReady = true;
 
@@ -508,10 +513,10 @@ namespace GOTHIC_ENGINE {
 			PlaySoundGame(ToStr "CS_IAI_ME_ME");
 
 
-			BBoxDecal_OnLevelLoaded();
+			bboxDecals.OnLevelLoaded();
 
 			// This fixes rendering of zCVobLights help vobs on DX11 after level loading
-			if (IsDx11Active())
+			if (dx11View.IsActive())
 			{
 				zCArray<zCVob*> resultList;
 				zCWorld* world = ogame->GetWorld();

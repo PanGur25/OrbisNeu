@@ -121,15 +121,20 @@ namespace GOTHIC_ENGINE {
 
 	void ModSwitch::Apply()
 	{
-#if ENGINE == Engine_G1A
-		return; // no mods in the Sequel
-#endif
 		const std::string setting = theApp.options.GetVal("modList").ToChar();
 
 		if (!forced && !mods.IsChanged(setting)) return;
 
 		forced = false;
 
+#if ENGINE == Engine_G1A
+		// no mods in the Sequel, and its scripts stay as they are: only the resources next to the world
+		mods.Switch(setting);
+		ForgetResources();
+		theApp.dataFilled = false;
+		mods.Report();
+		return;
+#endif
 		// The hero for the plugins lives without a world and remembers his number in the old scripts
 		const bool hadHero = player != NULL;
 

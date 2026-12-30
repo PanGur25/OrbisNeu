@@ -3,6 +3,90 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the numbers follow
 [Semantic Versioning](https://semver.org/). The list covers both repositories, OrbisNeu_Union and OrbisNeu_Interface.
 
+## [2.3.0] - 2026-12-30
+
+### Added
+
+- An archive of a mod which was packed anew while the editor works is noticed: its files come to the lists at once, and if
+  the scene uses them, the editor asks whether to refresh it.
+- The size of a zone, a trigger or a decal can be typed for every side: `F`, a number, `Tab`, the next number. A new zone or
+  trigger without a box gets one of a metre.
+
+### Changed
+
+- The size is changed with `F` instead of `Alt` + `S`: `Alt` gave the focus to the menu. A key which the user has chosen
+  stays.
+- A click chooses a particle effect only where its particles or its middle are, not anywhere in its box. What stands in
+  front of the particles goes before the effect.
+
+### Fixed
+
+- Light maps: a polygon smaller than the step of the light map stayed black among lit neighbours.
+- Each saving of a world joined the corners of neighbouring polygons which were only similar and lost a part of their
+  light and normals. Now only equal corners are joined. Such a world is a little bigger.
+- The models of the helpers which belong to the editor were hidden by the old ones from the folder of the game.
+
+## [2.2.1] - 2026-12-30
+
+### Fixed
+
+- The editor crashed at exit when a mod with a plugin which adds its own text variables to the scripts, for example
+  zBassMusic, was on and the scripts had been read twice: for a world with a folder of resources next to it, or after
+  `Mod Profiles`. The scripts freed the memory of the plugin.
+- The list of the mods could be read while another thread was adding a compiled file to it.
+
+### Changed
+
+- `SpacerApp` keeps only the editor itself: windows, settings, the main loop and the selected vob. The rest are components
+  of their own next to their code: opening and saving of worlds, compiling, picking with the mouse, creating and removing of
+  vobs, their tree, lists, lights, particle effects, properties, the gizmo, the overlay, the DX11 view, the search, movers
+  and triggers, waypoints, the area of a vob, respawn, macros and unsaved changes.
+
+## [2.2.0] - 2026-12-30
+
+### Added
+
+- New files are seen while the editor works: a model which was just put into `_work\Data` is in the list and in the search
+  at once.
+- When models, textures, sounds or animations which the open scene uses have changed, the editor asks whether to refresh
+  the scene. Only these files are read again: the world is not reloaded, and unsaved changes stay.
+- `Mod Profiles` works on the open world: after a mod is switched on or off the missing models and textures come to the
+  scene, and unsaved changes stay. The scripts of the mod work after the world is opened again or refreshed.
+- Resources of a mod from its folder, without an archive: if a world lies in the folder of the game beside `_work\Data`, for
+  example in `Gothic\MyMod\Worlds`, the folders next to it (`Meshes`, `Textures`, `Anims` and so on) are used too. They go
+  before the files of the game and the archives. What the engine compiles out of them is written into the same folder.
+- A mistake in the name of such a folder does not stop the editor: `Mehses` is read as `Meshes`, and the information window
+  asks to rename it.
+- `Mod Profiles`: folders for the archives, also inside each other. Archives and folders are moved with the mouse, and the
+  check mark of a folder switches everything in it.
+- `G` and `R`: the distance or the angle can be typed as a number, `Tab` goes to the next axis.
+- `Alt` + `S` changes the size of objects which have their own size: decals, lights, sounds, zones and triggers. Models are
+  left out: the engine does not keep their size in a world, and the body for collisions would not fit.
+
+### Changed
+
+- The check mark of a mod is switched only by a click on its square, not on the whole line.
+- The editor no longer asks before saving a world with missing models, because their names are not lost any more.
+
+### Fixed
+
+- A world saved without the archive of its mod lost the names of all models which were not found. The names now stay in
+  the vobs.
+
+## [2.1.2] - 2026-12-26
+
+### Fixed
+
+- The camera sometimes turned by a random angle when the right mouse button was pressed: if the button had been released
+  while another window had the focus, the next turn was counted from the old place of the cursor.
+
+## [2.1.1] - 2026-12-26
+
+### Fixed
+
+- The camera sometimes jumped far away when the right mouse button was pressed: a turn of the wheel made before, for
+  example in the list of objects, was kept and carried out at that moment.
+
 ## [2.1.0] - 2026-12-26
 
 ### Added

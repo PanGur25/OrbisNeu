@@ -54,6 +54,7 @@ namespace GOTHIC_ENGINE {
 
 
 		THISCALL(ivk_zCVob_SetVisual)(sName);
+		missingVisuals.Check(this, sName);
 	}
 #elif ENGINE == Engine_G2A
 
@@ -157,6 +158,8 @@ namespace GOTHIC_ENGINE {
 
 			newVisual->Release();
 		};
+
+		missingVisuals.Check(this, s);
 	}
 #endif
 }

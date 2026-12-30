@@ -2,7 +2,7 @@
 
 namespace GOTHIC_ENGINE {
 
-	int SpacerApp::SearchToggleDynColl(int radius)
+	int VobSearch::ToggleDynColl(int radius)
 	{
 		auto camPos = ogame->GetCameraVob()->GetPositionWorld();
 		int resultCount = 0;
@@ -37,15 +37,15 @@ namespace GOTHIC_ENGINE {
 		return resultCount;
 	}
 
-	int SpacerApp::SearchRenameFound(int radius)
+	int VobSearch::RenameFound(int radius)
 	{
 		auto camPos = ogame->GetCameraVob()->GetPositionWorld();
 		int resultCount = 0;
 
 		theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, FALSE);
 
-		int type = theApp.renameOptions.type;
-		int startNum = theApp.renameOptions.startNumber;
+		int type = vobSearch.renameOptions.type;
+		int startNum = vobSearch.renameOptions.startNumber;
 
 		for (int i = 0; i < resultFound.GetNum(); i++)
 		{
@@ -72,11 +72,11 @@ namespace GOTHIC_ENGINE {
 				}
 				else if (type == 2)
 				{
-					name = theApp.renameOptions.allName;
+					name = vobSearch.renameOptions.allName;
 				}
 				else if (type == 3)
 				{
-					name = theApp.renameOptions.prefixName + Z (startNum++);
+					name = vobSearch.renameOptions.prefixName + Z (startNum++);
 				}
 
 				//protect waypoints when name is empty
@@ -117,7 +117,7 @@ namespace GOTHIC_ENGINE {
 							//cmd << "Rename: " << index << " all: " << pKey->cscam->GetNumCamKeys() << endl;
 							if (index != -1)
 							{
-								camMan.OnRenameSplineKey(index, name);
+								theApp.camMan.OnRenameSplineKey(index, name);
 							}
 						}
 						else
@@ -126,7 +126,7 @@ namespace GOTHIC_ENGINE {
 
 							if (index != -1)
 							{
-								camMan.OnRenameTargetKey(index, name);
+								theApp.camMan.OnRenameTargetKey(index, name);
 							}
 						}
 					}

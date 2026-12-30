@@ -21,7 +21,7 @@ namespace GOTHIC_ENGINE {
 		}
 
 		zVEC2 v1 = PickBegin;
-		zVEC2 v2 = theApp.GetMousePosVirt();
+		zVEC2 v2 = picking.GetMousePosVirt();
 
 		Bounds[VA] = zVEC2(min(v1[VX], v2[VX]), min(v1[VY], v2[VY]));
 		Bounds[VB] = zVEC2(max(v1[VX], v2[VX]), max(v1[VY], v2[VY]));
@@ -80,7 +80,7 @@ namespace GOTHIC_ENGINE {
 		}
 
 		if (!Locked && zMouseKeyPressed(Left) && !zinput->GetMouseButtonPressedRight()) {
-			PickBegin = theApp.GetMousePosVirt();
+			PickBegin = picking.GetMousePosVirt();
 			Locked = True;
 			DrawBounds();
 			screen->InsertItem(BoundsView);
@@ -88,7 +88,7 @@ namespace GOTHIC_ENGINE {
 		}
 		else if (Locked && !zMouseKeyPressed(Left)) {
 			TraceRayEnabled = zKeyPressed(KEY_LSHIFT);
-			PickEnd = theApp.GetMousePosVirt();
+			PickEnd = picking.GetMousePosVirt();
             DrawBounds(); // Include the final mouse position, even after a fast drag.
 
 			Locked = False;
@@ -186,7 +186,7 @@ namespace GOTHIC_ENGINE {
     int MultiSelect::ChangeSelection(zCVob* vob, int action) {
         // List clicks are intentional editor input even while the viewport has no focus.
         if (!ogame || !ogame->GetWorld() || theApp.isExit || theApp.g_bIsPlayingGame
-            || theApp.camMan.cameraRun || theApp.GetPickMode() != SWM_MULTISELECT
+            || theApp.camMan.cameraRun || picking.GetPickMode() != SWM_MULTISELECT
             || action < 0 || action > 2) return -1;
         zCArray<zCVob*> live;
         ogame->GetWorld()->SearchVobListByBaseClass(zCVob::classDef, live, 0);
@@ -277,8 +277,8 @@ namespace GOTHIC_ENGINE {
             selected.push_back(vob);
         }
         // Detailed OnRemoveVob logging stays on for groups under 10 vobs.
-        theApp.groupVobRemoval = true;
-        theApp.groupVobRemovalCount = count;
+        vobRemover.groupVobRemoval = true;
+        vobRemover.groupVobRemovalCount = count;
         theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, FALSE);
 
         // nested selection protection: a selected vob whose subtree was already
@@ -312,11 +312,11 @@ namespace GOTHIC_ENGINE {
             }
 
             if (ogame && vob->GetHomeWorld() == ogame->GetWorld())
-                theApp.RemoveVob(vob);
+                vobRemover.RemoveVob(vob);
             vob->Release();
         }
         theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, TRUE);
-        theApp.groupVobRemoval = false;
+        vobRemover.groupVobRemoval = false;
         theApp.SelectedVobs.Clear();
     }
 
@@ -342,7 +342,7 @@ namespace GOTHIC_ENGINE {
 
 	int MultiSelect::ReparentSelected(zCVob* newParent)
 	{
-		if (theApp.GetPickMode() != SWM_MULTISELECT || theApp.SelectedVobs.GetNum() == 0
+		if (picking.GetPickMode() != SWM_MULTISELECT || theApp.SelectedVobs.GetNum() == 0
 			|| !ogame || !ogame->GetWorld())
 			return 0;
 
@@ -402,7 +402,7 @@ namespace GOTHIC_ENGINE {
 
 	void MultiSelect::DrawDx11()
 	{
-		if (!theApp.IsDx11Active())
+		if (!dx11View.IsActive())
 		{
 			return;
 		}
@@ -412,7 +412,7 @@ namespace GOTHIC_ENGINE {
 
 		for (uint i = 0; i < theApp.SelectedVobs.GetNum(); i++)
 		{
-			theApp.RenderDx11_Bbox(theApp.SelectedVobs[i]);
+			dx11View.RenderBbox(theApp.SelectedVobs[i]);
 		}
 	}
 
@@ -442,16 +442,16 @@ namespace GOTHIC_ENGINE {
             UndoTranslation();
             return;
         }
-        if (keys.KeyPressed("MULTI_PARENT_CUT", true) && theApp.globalParent) {
+        if (keys.KeyPressed("MULTI_PARENT_CUT", true) && vobHierarchy.globalParent) {
             EndTranslation();
-            theApp.vobToCopy = theApp.globalParent;
-            theApp.isVobParentChange = true;
+            vobHierarchy.vobToCopy = vobHierarchy.globalParent;
+            vobHierarchy.isVobParentChange = true;
             return;
         }
-        if (keys.KeyPressed("VOB_INSERT", true) && theApp.globalParent && theApp.isVobParentChange) {
+        if (keys.KeyPressed("VOB_INSERT", true) && vobHierarchy.globalParent && vobHierarchy.isVobParentChange) {
             InvalidateUndo();
-            ReparentSelected(theApp.globalParent);
-            theApp.isVobParentChange = false;
+            ReparentSelected(vobHierarchy.globalParent);
+            vobHierarchy.isVobParentChange = false;
             return;
         }
         DoPick();

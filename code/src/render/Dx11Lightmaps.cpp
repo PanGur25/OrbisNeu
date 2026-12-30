@@ -24,7 +24,7 @@ namespace GOTHIC_ENGINE {
 
 	static bool IsLightmap(zCTex_D3D* texture)
 	{
-		return theApp.IsDx11Active() && texture->GetObjectName().Length() == 0;
+		return dx11View.IsActive() && texture->GetObjectName().Length() == 0;
 	}
 
 	static bool IsCompressed(zTRnd_TextureFormat format)

@@ -44,7 +44,11 @@ namespace GOTHIC_ENGINE {
 		{
 			ReadKeys();
 
-			if (vob) action == GRAB_MOVE ? Move() : Turn();
+			if (!vob) return true;
+
+			if (action == GRAB_MOVE) Move();
+			else if (action == GRAB_TURN) Turn();
+			else Scale();
 		}
 		else mouse.Pause();
 
@@ -53,20 +57,36 @@ namespace GOTHIC_ENGINE {
 
 	void GrabMode::TryStart()
 	{
-		if (!theApp.GameFocused() || theApp.IsGizmoCaptured() || RightButtonHeld()) return;
+		if (!theApp.GameFocused() || gizmo.IsCaptured() || RightButtonHeld()) return;
 
-		const bool turn = keys.KeyPressed("VOB_TURN", true);
+		GrabAction newAction;
 
-		if (!turn && !keys.KeyPressed("VOB_GRAB", true) || Selector.InputBlocked()) return;
+		if (!ReadAction(newAction) || Selector.InputBlocked()) return;
 
 		zCVob* target = GetTransformTarget();
 
 		if (!target || CheckIfVobBlocked(target)) return;
 
+		if (newAction == GRAB_SCALE && !size.Read(target))
+		{
+			print.PrintRed(GetLang("VOB_SCALE_NO_SIZE"));
+			return;
+		}
+
 		vob = target;
 		startTrafo = lastTrafo = vob->trafoObjToWorld;
 		startBottom = BottomOffset(vob);
-		Begin(turn ? GRAB_TURN : GRAB_MOVE);
+		Begin(newAction);
+	}
+
+	bool GrabMode::ReadAction(GrabAction& newAction) const
+	{
+		if (keys.KeyPressed("VOB_GRAB", true)) newAction = GRAB_MOVE;
+		else if (keys.KeyPressed("VOB_TURN", true)) newAction = GRAB_TURN;
+		else if (keys.KeyPressed("VOB_SCALE", true)) newAction = GRAB_SCALE;
+		else return false;
+
+		return true;
 	}
 
 	void GrabMode::Begin(GrabAction newAction)
@@ -77,6 +97,9 @@ namespace GOTHIC_ENGINE {
 		snap = false;
 		angle = 0.0f;
 		directionKnown = false;
+		factor = zVEC3(1.0f, 1.0f, 1.0f);
+		number.Clear();
+		zinput->ClearKeyBuffer(); // digits pressed before belong to other tools
 
 		mouse.Start();
 		startMouse = zVEC2(mouse.x, mouse.y);
@@ -84,10 +107,21 @@ namespace GOTHIC_ENGINE {
 
 	void GrabMode::Finish(bool keep)
 	{
-		if (!keep) Apply(startTrafo);
+		zCVob* const scaled = action == GRAB_SCALE ? vob : NULL;
+
+		if (!keep) Return();
 
 		vob = NULL;
 		waitRelease = true;
+
+		if (scaled) vobProperties.SelectObject(scaled); // the window of the properties shows the size
+	}
+
+	// Everything as it was before the key
+	void GrabMode::Return()
+	{
+		if (action == GRAB_SCALE) size.Restore(vob);
+		else Apply(startTrafo);
 	}
 
 	void GrabMode::ReadKeys()
@@ -107,10 +141,19 @@ namespace GOTHIC_ENGINE {
 		}
 
 		// the other key: the vob returns and the other action begins
-		if (keys.KeyPressed(action == GRAB_MOVE ? "VOB_TURN" : "VOB_GRAB", true))
+		GrabAction newAction;
+
+		if (ReadAction(newAction) && newAction != action)
 		{
-			Apply(startTrafo);
-			Begin(action == GRAB_MOVE ? GRAB_TURN : GRAB_MOVE);
+			Return();
+
+			if (newAction == GRAB_SCALE && !size.Read(vob))
+			{
+				print.PrintRed(GetLang("VOB_SCALE_NO_SIZE"));
+				newAction = action;
+			}
+
+			Begin(newAction);
 			return;
 		}
 
@@ -120,6 +163,7 @@ namespace GOTHIC_ENGINE {
 			snap = !snap;
 			limit = GRAB_FREE;
 			localAxes = false;
+			number.Clear();
 			snap ? print.PrintGreen(GetLang("VOB_GRAB_SNAP_ON")) : print.PrintRed(GetLang("VOB_GRAB_SNAP_OFF"));
 		}
 
@@ -127,6 +171,26 @@ namespace GOTHIC_ENGINE {
 		{
 			if (keys.KeyPressed(axisKeys[i], true, true)) SetLimit(SlowKeyHeld() ? GRAB_PLANE : GRAB_AXIS, i);
 		}
+
+		if (!snap) number.ReadKeys(NumberCount()); // there the surface decides
+	}
+
+	int GrabMode::NumberCount() const
+	{
+		if (limit == GRAB_AXIS) return 1;
+		if (action == GRAB_SCALE) return limit == GRAB_FREE ? size.GetCount() : 1;
+		if (limit == GRAB_PLANE) return 2;
+
+		return action == GRAB_MOVE ? 3 : 1; // a free turn goes around the look of the camera
+	}
+
+	// The axis which this number belongs to
+	int GrabMode::NumberAxis(int index) const
+	{
+		if (limit == GRAB_AXIS) return axis;
+		if (limit == GRAB_PLANE && index >= axis) return index + 1;
+
+		return index;
 	}
 
 	void GrabMode::SetLimit(GrabLimit newLimit, int newAxis)
@@ -135,6 +199,16 @@ namespace GOTHIC_ENGINE {
 		{
 			snap = false;
 			print.PrintRed(GetLang("VOB_GRAB_SNAP_OFF"));
+		}
+
+		if (action == GRAB_SCALE)
+		{
+			if (!size.HasAxis(newAxis)) return;
+
+			limit = limit == newLimit && axis == newAxis ? GRAB_FREE : newLimit;
+			axis = newAxis;
+			localAxes = size.IsLocal();
+			return;
 		}
 
 		if (limit != newLimit || axis != newAxis)
@@ -159,10 +233,14 @@ namespace GOTHIC_ENGINE {
 		mouse.Update(SlowKeyHeld() ? SLOW_MOVE : 1.0f);
 
 		const GrabRay now = MouseRay(mouse.x, mouse.y);
-		zVEC3 offset;
+		zVEC3 offset(0.0f, 0.0f, 0.0f);
 
+		if (number.IsActive())
+		{
+			for (int i = 0; i < NumberCount(); i++) offset = offset + Axis(NumberAxis(i)) * number.Get(i, 0.0f);
+		}
 		// the mouse points at the sky or along the axis: the vob waits where it is
-		if (!Offset(now, offset)) return;
+		else if (!Offset(now, offset)) return;
 
 		const zVEC3 pos = startTrafo.GetTranslation() + offset;
 		zMAT4 trafo = startTrafo;

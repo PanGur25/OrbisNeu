@@ -10,30 +10,30 @@ namespace GOTHIC_ENGINE {
 
 		__declspec(dllexport) void Extern_CompareVobsPrepare()
 		{
-			theApp.compareDynList.DeleteList();
-			theApp.compareVobsAll.DeleteList();
-			theApp.compareCatalogVisualsMap.clear();
+			visualCatalog.compareDynList.DeleteList();
+			visualCatalog.compareVobsAll.DeleteList();
+			visualCatalog.compareCatalogVisualsMap.clear();
 
 			theApp.debug.CleanLines();
 
-			ogame->GetWorld()->SearchVobListByBaseClass(zCVob::classDef, theApp.compareVobsAll, NULL);
+			ogame->GetWorld()->SearchVobListByBaseClass(zCVob::classDef, visualCatalog.compareVobsAll, NULL);
 
 			cmd << "<==== COMMON REPORT ====>" << endl;
-			cmd << "\nAllVobs in ZEN: " << theApp.compareVobsAll.GetNum() << endl;
+			cmd << "\nAllVobs in ZEN: " << visualCatalog.compareVobsAll.GetNum() << endl;
 
 
-			for (int i = theApp.compareVobsAll.GetNum() - 1; i >= 0; i--)
+			for (int i = visualCatalog.compareVobsAll.GetNum() - 1; i >= 0; i--)
 			{
-				if (auto pVob = theApp.compareVobsAll.GetSafe(i))
+				if (auto pVob = visualCatalog.compareVobsAll.GetSafe(i))
 				{
 					if (!pVob->GetVisual() || !pVob->showVisual || pVob->CastTo<oCItem>() || pVob->CastTo<zCMover>() || IsSpacerVob(pVob))
 					{
-						theApp.compareVobsAll.RemoveOrderIndex(i);
+						visualCatalog.compareVobsAll.RemoveOrderIndex(i);
 					}
 				}
 			}
 
-			cmd << "Filtered vobs for compare: " << theApp.compareVobsAll.GetNum() << endl;
+			cmd << "Filtered vobs for compare: " << visualCatalog.compareVobsAll.GetNum() << endl;
 
 		}
 
@@ -46,26 +46,26 @@ namespace GOTHIC_ENGINE {
 			cmd << "\n<REPORT Bad Coll> Count: " << endl;
 
 			// looking for vobs with bad collision
-			for (int i = 0; i < theApp.compareVobsAll.GetNumInList(); i++)
+			for (int i = 0; i < visualCatalog.compareVobsAll.GetNumInList(); i++)
 			{
-				if (auto pVob = theApp.compareVobsAll.GetSafe(i))
+				if (auto pVob = visualCatalog.compareVobsAll.GetSafe(i))
 				{
 					if (auto pVisual = pVob->GetVisual())
 					{
 						auto vobVisual = pVisual->GetVisualName();
 						auto vobVisualChar = vobVisual.ToChar();
 
-						auto it = theApp.compareCatalogVisualsMap.find(vobVisualChar);
+						auto it = visualCatalog.compareCatalogVisualsMap.find(vobVisualChar);
 
 						// Check if the key was found
-						if (it != theApp.compareCatalogVisualsMap.end()) 
+						if (it != visualCatalog.compareCatalogVisualsMap.end()) 
 						{
 							if (pVob->GetCollDetDyn() != it->second)
 							{
 								// fixme?
 								if (vobVisual.Contains(".3DS") && !vobVisual.Contains("INVISIBLE_"))
 								{
-									theApp.compareDynList.InsertEnd(pVob);
+									visualCatalog.compareDynList.InsertEnd(pVob);
 									theApp.debug.AddLine(pVob->GetPositionWorld(), pVob->GetPositionWorld() + zVEC3(0, 3000, 0), GFX_RED, 100e3);
 									
 
@@ -105,9 +105,9 @@ namespace GOTHIC_ENGINE {
 
 			noCatalogVobs.reserve(100);
 
-			for (int i = 0; i < theApp.compareVobsAll.GetNumInList(); i++)
+			for (int i = 0; i < visualCatalog.compareVobsAll.GetNumInList(); i++)
 			{
-				if (auto pVob = theApp.compareVobsAll.GetSafe(i))
+				if (auto pVob = visualCatalog.compareVobsAll.GetSafe(i))
 				{
 					if (auto pVisual = pVob->GetVisual())
 					{
@@ -116,7 +116,7 @@ namespace GOTHIC_ENGINE {
 
 						if (vobVisual.Contains(".3DS"))
 						{
-							if (theApp.compareCatalogVisualsMap.find(vobVisualChar) == theApp.compareCatalogVisualsMap.end())
+							if (visualCatalog.compareCatalogVisualsMap.find(vobVisualChar) == visualCatalog.compareCatalogVisualsMap.end())
 							{
 								if (noCatalogVobsNames.find(vobVisualChar) == noCatalogVobsNames.end())
 								{
@@ -137,10 +137,10 @@ namespace GOTHIC_ENGINE {
 			}
 
 			cmd << endl;
-			cmd << GetLang("COLL_REPORT_ALL_BAD_COLL").ToChar() << theApp.compareDynList.GetNumInList() << endl;
+			cmd << GetLang("COLL_REPORT_ALL_BAD_COLL").ToChar() << visualCatalog.compareDynList.GetNumInList() << endl;
 			cmd << GetLang("COLL_REPORT_ALL_NOT_CATALOG").ToChar() << noCatalogVobs.size() << endl;
 
-			print.PrintRed(GetLang("COLL_REPORT_ALL_BAD_COLL").ToChar() + Z theApp.compareDynList.GetNumInList());
+			print.PrintRed(GetLang("COLL_REPORT_ALL_BAD_COLL").ToChar() + Z visualCatalog.compareDynList.GetNumInList());
 			print.PrintRed(GetLang("COLL_REPORT_ALL_NOT_CATALOG").ToChar() + Z (int)noCatalogVobs.size());
 			print.PrintRed(GetLang("REPORT_ALL_CONSOLE").ToChar());
 		}
@@ -153,9 +153,9 @@ namespace GOTHIC_ENGINE {
 
 			std::string visualCheck = visual.Upper().ToChar();
 
-			if (theApp.compareCatalogVisualsMap.find(visualCheck) == theApp.compareCatalogVisualsMap.end())
+			if (visualCatalog.compareCatalogVisualsMap.find(visualCheck) == visualCatalog.compareCatalogVisualsMap.end())
 			{
-				theApp.compareCatalogVisualsMap[visualCheck] = dyncoll;
+				visualCatalog.compareCatalogVisualsMap[visualCheck] = dyncoll;
 			}
 
 		}

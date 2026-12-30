@@ -2,7 +2,9 @@
 
 namespace GOTHIC_ENGINE {
 
-	void SpacerApp::RemoveMobInterHelpVobs()
+	MobSlots mobSlots;
+
+	void MobSlots::Remove()
 	{
 
 		for (int i = 0; i < mobInterSlotsVobs.GetNumInList(); i++)
@@ -20,7 +22,7 @@ namespace GOTHIC_ENGINE {
 		mobInterSlotsVobs.DeleteList();
 	}
 
-	void SpacerApp::HideMobInterHelpVobs()
+	void MobSlots::Hide()
 	{
 		for (int i = 0; i < mobInterSlotsVobs.GetNumInList(); i++)
 		{

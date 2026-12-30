@@ -10,7 +10,7 @@ namespace GOTHIC_ENGINE {
 		all = 0;
 		done = 0;
 
-		if (!theApp.isLoadingMeshNow && !theApp.isMergingMeshNow) return; // the mesh of a vob
+		if (!worldFiles.isLoadingMeshNow && !worldFiles.isMergingMeshNow) return; // the mesh of a vob
 
 		zFILE* file = zfactory->CreateZFile(fileName);
 

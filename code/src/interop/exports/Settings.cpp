@@ -83,12 +83,12 @@ namespace GOTHIC_ENGINE {
 
 		__declspec(dllexport) void Extern_ClearMacrosCmd() {
 
-			theApp.Macros_Clean();
+			macros.Clean();
 		}
 
 		__declspec(dllexport) void Extern_RunMacrosCmd() {
 
-			theApp.Macros_Run();
+			macros.Run();
 		}
 
 		__declspec(dllexport) void Extern_AddMacrosCmd() {
@@ -102,7 +102,7 @@ namespace GOTHIC_ENGINE {
 
 
 
-			theApp.Macros_Add(str, raw, type);
+			macros.Add(str, raw, type);
 		}
 	}
 }

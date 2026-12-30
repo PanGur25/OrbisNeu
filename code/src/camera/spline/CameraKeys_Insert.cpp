@@ -302,7 +302,7 @@ namespace GOTHIC_ENGINE {
 				auto onSelect = (onSelectVob)GetProcAddress(theApp.module, "OnSelectVob");
 				onSelect((int)tempVob);
 
-				theApp.SelectObject(tempVob);
+				vobProperties.SelectObject(tempVob);
 
 
 				cur_cam = tempVob;
@@ -429,7 +429,7 @@ namespace GOTHIC_ENGINE {
 				auto onSelect = (onSelectVob)GetProcAddress(theApp.module, "OnSelectVob");
 				onSelect((int)tempVob);
 
-				theApp.SelectObject(tempVob);
+				vobProperties.SelectObject(tempVob);
 
 
 				cur_cam = tempVob;

@@ -141,12 +141,12 @@ namespace GOTHIC_ENGINE {
 		{
 			CString camPresetName = Stack_PeekString();
 
-			theApp.presetsLib.InsertIntoWorld(camPresetName);
+			objectLists.presetsLib.InsertIntoWorld(camPresetName);
 		}
 
 		__declspec(dllexport) void Extern_CreateVobSpacerCameraStartPos()
 		{
-			theApp.CreateVobSpacerCameraStartPos();
+			vobCreator.CreateVobSpacerCameraStartPos();
 		}
 	}
 }

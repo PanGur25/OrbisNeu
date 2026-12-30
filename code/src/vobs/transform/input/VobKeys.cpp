@@ -22,11 +22,11 @@ namespace GOTHIC_ENGINE {
 		
 		if (theApp.camMan.cameraRun || GetSelectedTool() == TM_BBOXEDIT) return;
 
-		theApp.wasCopiedPressed = false;
+		overlay.wasCopiedPressed = false;
 
 		theApp.TestLoop();
 
-		auto pickMode = theApp.GetPickMode();
+		auto pickMode = picking.GetPickMode();
 
 
 		if (pickMode == SWM_GRASS)
@@ -152,18 +152,18 @@ namespace GOTHIC_ENGINE {
 		if (keys.KeyPressed("FAST_FILTER_IGNOREPFX", true))
 		{
 
-			if (theApp.filterPickVobIndex == 0)
+			if (picking.filterPickVobIndex == 0)
 			{
-				theApp.filterPickVobIndex = 13;
+				picking.filterPickVobIndex = 13;
 			}
 			else
 			{
-				theApp.filterPickVobIndex = 0;
+				picking.filterPickVobIndex = 0;
 			}
 
 			auto func = (callIntFunc)GetProcAddress(theApp.module, "SetSelectioFilterByIndex");
 
-			func(theApp.filterPickVobIndex);
+			func(picking.filterPickVobIndex);
 	
 		}
 		
@@ -188,9 +188,9 @@ namespace GOTHIC_ENGINE {
 
 		if (pickMode == SWM_MATERIALS)
 		{
-			if (!theApp.pickUnshareShow)
+			if (!picking.pickUnshareShow)
 			{
-				theApp.pickUnshareShow = true;
+				picking.pickUnshareShow = true;
 
 				//print.PrintRed("Unshare features of polygons");
 
@@ -206,7 +206,7 @@ namespace GOTHIC_ENGINE {
 
 		if (keys.KeyPressed("VOB_COPY", true))
 		{
-			theApp.wasCopiedPressed = true;
+			overlay.wasCopiedPressed = true;
 
 			if (pickMode == SWM_VOBS)
 			{
@@ -220,8 +220,8 @@ namespace GOTHIC_ENGINE {
 					else
 					{
 						print.PrintRed(GetLang("VOB_COPY_OK"));
-						theApp.vobToCopy = theApp.pickedVob;
-						theApp.isVobParentChange = false;
+						vobHierarchy.vobToCopy = theApp.pickedVob;
+						vobHierarchy.isVobParentChange = false;
 						
 						//cmd << "COPY: " << (int)theApp.vobToCopy << endl;
 					}
@@ -283,15 +283,15 @@ namespace GOTHIC_ENGINE {
 		if (keys.KeyPressed("VOB_CUT", true))
 		{
 			print.PrintRed(GetLang("VOB_CUT_OK"));
-			theApp.vobToCopy = theApp.pickedVob;
-			theApp.isVobParentChange = true;
+			vobHierarchy.vobToCopy = theApp.pickedVob;
+			vobHierarchy.isVobParentChange = true;
 			//cmd << "CUT: " << (int)theApp.vobToCopy << endl;
 
 		}
 
 		if (keys.KeyPressed("VOB_INSERT", true))
 		{
-			if (!theApp.vobToCopy)
+			if (!vobHierarchy.vobToCopy)
 			{
 				print.PrintRed(GetLang("CANT_INSERT_EMPTY_VOB"));
 				return;
@@ -303,22 +303,22 @@ namespace GOTHIC_ENGINE {
 
 				//cmd << "VOB_INSERT: isVobParentChange: " << (int)theApp.isVobParentChange << " | PICKED: " << (int)pickedVob << " | globalParent: " << (int)theApp.globalParent << endl;
 
-				if (theApp.isVobParentChange)
+				if (vobHierarchy.isVobParentChange)
 				{
-					HandleParentChange(theApp.vobToCopy, pickedVob);
+					HandleParentChange(vobHierarchy.vobToCopy, pickedVob);
 				}
 				else
 				{
 
 
-					if (theApp.vobToCopy == theApp.globalParent && theApp.globalParent != NULL && pickedVob == theApp.globalParent)
+					if (vobHierarchy.vobToCopy == vobHierarchy.globalParent && vobHierarchy.globalParent != NULL && pickedVob == vobHierarchy.globalParent)
 					{
 						print.PrintRed(GetLang("CANT_COPY_INITSELF"));
 						theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, TRUE);
 						return;
 					}
 
-					if (theApp.vobToCopy && pickedVob && theApp.vobToCopy != pickedVob && theApp.vobToCopy->HasChildrenRec(pickedVob))
+					if (vobHierarchy.vobToCopy && pickedVob && vobHierarchy.vobToCopy != pickedVob && vobHierarchy.vobToCopy->HasChildrenRec(pickedVob))
 					{
 						print.PrintRed(GetLang("CANT_COPY_INITSELF_USUAL_VOB"));
 						theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, TRUE);
@@ -383,12 +383,12 @@ namespace GOTHIC_ENGINE {
 		{
 
 			if (theApp.pickedVob) theApp.pickedVob->SetDrawBBox3D(FALSE);
-			if (theApp.pickedWaypoint2nd) theApp.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
+			if (waynetEditor.pickedWaypoint2nd) waynetEditor.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
 
 			theApp.SetSelectedVob(NULL);
-			theApp.pickedWaypoint2nd = NULL;
+			waynetEditor.pickedWaypoint2nd = NULL;
 
-			auto pickMode = theApp.GetPickMode();
+			auto pickMode = picking.GetPickMode();
 
 			if (pickMode == SWM_VOBS)
 			{
@@ -405,7 +405,7 @@ namespace GOTHIC_ENGINE {
 		{
 			if (keys.KeyPressed("WP_TOGGLE", true))	
 			{
-				theApp.ToggleWP();
+				waynetEditor.ToggleWP();
 			}
 
 			if (keys.KeyPressed("VOB_FLOOR", true))
@@ -462,14 +462,14 @@ namespace GOTHIC_ENGINE {
 					if (yes)
 					{
 						theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, FALSE);
-						theApp.RemoveVob(pickedVob);
+						vobRemover.RemoveVob(pickedVob);
 						theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, TRUE);
 					}
 				}
 				else
 				{
 					theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, FALSE);
-					theApp.RemoveVob(pickedVob);
+					vobRemover.RemoveVob(pickedVob);
 					theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, TRUE);
 				}
 			}

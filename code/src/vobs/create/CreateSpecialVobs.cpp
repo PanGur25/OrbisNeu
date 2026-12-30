@@ -2,14 +2,14 @@
 
 namespace GOTHIC_ENGINE {
 
-	void SpacerApp::CreatePFX(CString name)
+	void VobCreator::CreatePFX(CString name)
 	{
 		zSTRING pfxName = zSTRING(name).Upper() + ".PFX";
 
 
 		auto parent = theApp.GetSelectedVob();
 
-		if (theApp.globalParent) parent = theApp.globalParent;
+		if (vobHierarchy.globalParent) parent = vobHierarchy.globalParent;
 
 		if (parent && parent->IsPFX())
 		{
@@ -37,12 +37,12 @@ namespace GOTHIC_ENGINE {
 		theApp.SetSelectedVob(pVob, "CreatePFX");
 	}
 
-	oCItem* SpacerApp::CreateItem(CString name)
+	oCItem* VobCreator::CreateItem(CString name)
 	{
 
 		auto parent = theApp.GetSelectedVob();
 
-		if (theApp.globalParent) parent = theApp.globalParent;
+		if (vobHierarchy.globalParent) parent = vobHierarchy.globalParent;
 
 		if (parent && parent->IsPFX())
 		{
@@ -97,11 +97,11 @@ namespace GOTHIC_ENGINE {
 
 	}
 
-	zCVobLight* SpacerApp::CreateLightVob(CString vobName, CString presetName)
+	zCVobLight* VobCreator::CreateLightVob(CString vobName, CString presetName)
 	{
 		auto parent = theApp.GetSelectedVob();
-		if (theApp.globalParent)
-			parent = theApp.globalParent;
+		if (vobHierarchy.globalParent)
+			parent = vobHierarchy.globalParent;
 
 		if (parent && parent->IsPFX())
 		{
@@ -120,7 +120,7 @@ namespace GOTHIC_ENGINE {
 		pVob->SetPhysicsEnabled(FALSE);
 
 		if (presetName == "")
-			UpdateLightPresetData(pVob->lightData);
+			lightEditor.UpdateLightPresetData(pVob->lightData);
 		else
 			pVob->SetByPreset(presetName);
 

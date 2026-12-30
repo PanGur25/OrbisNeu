@@ -2,6 +2,8 @@
 
 namespace GOTHIC_ENGINE {
 
+	VobSearch vobSearch;
+
 	const zSTRING	LIST_SEP = "----------";
 	const zSTRING	LIST_ABSTRACT = "[abstract class]";
 	const zSTRING	LIST_CORRUPT = "[corrupt class]";
@@ -64,13 +66,13 @@ namespace GOTHIC_ENGINE {
 	int convertDbgCount = 0;
 	const int CONVERT_DBG_LIMIT = 3;
 
-	void SpacerApp::SearchSelectVob(zCVob* pickedVob)
+	void VobSearch::SelectVob(zCVob* pickedVob)
 	{
 		if (!pickedVob || dynamic_cast<zCVobLevelCompo*>(pickedVob))
 		{
 			// dialog leer
-			search.cur_vob = NULL;
-			search.cur_vob_convert = NULL;
+			cur_vob = NULL;
+			cur_vob_convert = NULL;
 			Stack_PushString("");
 		}
 		else
@@ -90,47 +92,47 @@ namespace GOTHIC_ENGINE {
 		}
 	}
 
-	void SpacerApp::SearchFillVobClass(CString vobClass, bool isNewType)
+	void VobSearch::FillVobClass(CString vobClass, bool isNewType)
 	{
 		bool debug = false; // debug output to console
 
 		if (isNewType)
 		{
 
-			if (search.cur_vob_convert)
+			if (cur_vob_convert)
 			{
-				zRELEASE(search.cur_vob_convert);
+				zRELEASE(cur_vob_convert);
 			}
 
-			search.cur_vob_convert = (zCVob*)zCObject::CreateNewInstance(vobClass);
+			cur_vob_convert = (zCVob*)zCObject::CreateNewInstance(vobClass);
 
 			if (debug)
 				cmd << "[CONVERT] SearchFillVobClass: set target class='" << vobClass.ToChar()
-					<< "' cur_vob_convert=" << (int)search.cur_vob_convert << endl;
+					<< "' cur_vob_convert=" << (int)cur_vob_convert << endl;
 
 			// important: SearchSelectVob(NULL) clears both search.cur_vob and
 			// search.cur_vob_convert - do not call it for an empty/uncreatable class,
 			// otherwise the original search class gets destroyed
-			if (search.cur_vob_convert)
-				SearchSelectVob(search.cur_vob_convert);
+			if (cur_vob_convert)
+				SelectVob(cur_vob_convert);
 			else
 				Stack_PushString("");
 		}
 		else
 		{
-			if (search.cur_vob)
+			if (cur_vob)
 			{
-				zRELEASE(search.cur_vob);
+				zRELEASE(cur_vob);
 			}
 
-			search.cur_vob = (zCVob*)zCObject::CreateNewInstance(vobClass);
+			cur_vob = (zCVob*)zCObject::CreateNewInstance(vobClass);
 
 			if (debug)
 				cmd << "[CONVERT] SearchFillVobClass: set source class='" << vobClass.ToChar()
-					<< "' cur_vob=" << (int)search.cur_vob << endl;
+					<< "' cur_vob=" << (int)cur_vob << endl;
 
-			if (search.cur_vob)
-				SearchSelectVob(search.cur_vob);
+			if (cur_vob)
+				SelectVob(cur_vob);
 			else
 				Stack_PushString("");
 		}
@@ -199,12 +201,12 @@ baseOK = (baseName == A classDef->GetBaseClassName());
 		};
 	}
 
-	void SpacerApp::SearchGetSubClasses(CString className)
+	void VobSearch::GetSubClasses(CString className)
 	{
 
 		static auto callFunc = (callVoidFunc)GetProcAddress(theApp.module, "AddSubClassConvert");
 
-		if (search.cur_vob)
+		if (cur_vob)
 		{
 			int c = 0;
 			zBOOL found = FALSE;

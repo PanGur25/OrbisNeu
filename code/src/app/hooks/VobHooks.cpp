@@ -22,7 +22,10 @@ namespace GOTHIC_ENGINE {
 		const bool hiddenHelper = helperMeshes.Hides(this);
 
 		if (hiddenHelper) showVisual = TRUE;
-		THISCALL(Invk_zCVobArchive)(arc);
+		{
+			const NameForArchive name(this);
+			THISCALL(Invk_zCVobArchive)(arc);
+		}
 		if (hiddenHelper) showVisual = FALSE;
 	}
 
@@ -41,6 +44,7 @@ namespace GOTHIC_ENGINE {
 		this->zCObject::Unarchive(arc);
 
 		helperMeshes.GiveFlagBack(this);
+		missingVisuals.Forget(this); // SetVisual tells about a missing one again, an erased name does not come back
 		this->ResetOnTimer();
 
 		{

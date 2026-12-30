@@ -2,14 +2,14 @@
 
 namespace GOTHIC_ENGINE {
 
-	void SpacerApp::PrepareSearchEntries(int regExOnFromUI)
+	void VobSearch::PrepareSearchEntries(int regExOnFromUI)
 	{
 		searchEntries.clear();
 		regExOn = regExOnFromUI;
 		//cmd << "=== PrepareSearchEntries. Regex: " << regExOn << endl;
 	}
 
-	void SpacerApp::AddSearchEntry(CString fieldName, CString groupName, TPropEditType type, CString value, TSearchNumberType numberSearchType, int checkMoreThanZero)
+	void VobSearch::AddSearchEntry(CString fieldName, CString groupName, TPropEditType type, CString value, TSearchNumberType numberSearchType, int checkMoreThanZero)
 	{
 		SearchVobEntry newEntry;
 
@@ -45,7 +45,7 @@ namespace GOTHIC_ENGINE {
 		searchEntries[fieldName] = newEntry;
 	}
 
-	bool SpacerApp::FastSearchVob_String(SearchVobEntry& entry, std::string value)
+	bool VobSearch::FastSearchVob_String(SearchVobEntry& entry, std::string value)
 	{
 		std::string valueSearch = entry.value;
 
@@ -69,7 +69,7 @@ namespace GOTHIC_ENGINE {
 		return true;
 	}
 
-	bool SpacerApp::FastSearch_CheckIntValue(SearchVobEntry& entry, int& value)
+	bool VobSearch::FastSearch_CheckIntValue(SearchVobEntry& entry, int& value)
 	{
 		if (entry.numberSearchType == TS_EQUALS)
 		{
@@ -102,7 +102,7 @@ namespace GOTHIC_ENGINE {
 		return true;
 	}
 
-	bool SpacerApp::FastSearch_CheckFloatValue(SearchVobEntry& entry, float& value)
+	bool VobSearch::FastSearch_CheckFloatValue(SearchVobEntry& entry, float& value)
 	{
 		if (entry.numberSearchType == TS_EQUALS)
 		{
@@ -136,7 +136,7 @@ namespace GOTHIC_ENGINE {
 	}
 
 	// Fast checking of MOST usable fields in Search
-	bool SpacerApp::SearchHandleVobByFastMethod(zCVob*& vob, int selectedCount, int fastSearchTypeMask)
+	bool VobSearch::HandleVobByFastMethod(zCVob*& vob, int selectedCount, int fastSearchTypeMask)
 	{
 		if ((fastSearchTypeMask & FAST_SEARCH_FIELD_NAME) != 0)
 		{
@@ -249,7 +249,7 @@ namespace GOTHIC_ENGINE {
 
 	}
 
-	bool SpacerApp::SearchHandleVob(zCVob*& vob, int selectedCount, int fastSearchTypeMask)
+	bool VobSearch::HandleVob(zCVob*& vob, int selectedCount, int fastSearchTypeMask)
 	{
 
 		static auto compare = (compareVobs)GetProcAddress(theApp.module, "CompareVobs");
@@ -260,7 +260,7 @@ namespace GOTHIC_ENGINE {
 		//if fastSearchTypeMask exists => Fast search
 		if (fastSearchTypeMask > 0)
 		{
-			return SearchHandleVobByFastMethod(vob, selectedCount, fastSearchTypeMask);
+			return HandleVobByFastMethod(vob, selectedCount, fastSearchTypeMask);
 			
 			/*Stack_PushString(vobName);
 			Stack_PushString(visualName);

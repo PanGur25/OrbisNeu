@@ -31,7 +31,7 @@ namespace GOTHIC_ENGINE {
 		if (zinput->GetMouseButtonPressedLeft())
 		{
 
-			if (!theApp.TryPickMouse())
+			if (!picking.TryPickMouse())
 			{
 				//print.PrintGreen("#1");
 				return;
@@ -45,8 +45,8 @@ namespace GOTHIC_ENGINE {
 				zCCamera* cam = ogame->GetCamera();
 				zCVob* camVob = ogame->GetCamera()->connectedVob;
 
-				float ax = theApp.pickTryEntry.ax;
-				float ay = theApp.pickTryEntry.ay;
+				float ax = picking.pickTryEntry.ax;
+				float ay = picking.pickTryEntry.ay;
 
 				zVEC3 ray00, ray, p;
 				cam->camMatrixInv.GetTranslation(ray00);
@@ -158,7 +158,7 @@ namespace GOTHIC_ENGINE {
 									&& !dynamic_cast<zCZone*>(vob)
 									&& vob->GetVisual()
 									&& vob->GetVisual()->GetVisualName() == modelName
-									&& vob != theApp.currentVobRender
+									&& vob != helperVobs.currentVobRender
 									&& vob != pfxManager.testVob
 									&& vob != pfxEditorVob
 									)
@@ -182,7 +182,7 @@ namespace GOTHIC_ENGINE {
 									&& !dynamic_cast<zCVobLevelCompo*>(vob)
 									&& !dynamic_cast<zCZone*>(vob)
 									&& vob->GetVisual()
-									&& vob != theApp.currentVobRender
+									&& vob != helperVobs.currentVobRender
 									&& vob != pfxManager.testVob
 									&& vob != pfxEditorVob
 									)
@@ -210,7 +210,7 @@ namespace GOTHIC_ENGINE {
 
 									if (dist <= minDist)
 									{
-										theApp.RemoveVob(vob);
+										vobRemover.RemoveVob(vob);
 									}
 								}
 
@@ -260,7 +260,7 @@ namespace GOTHIC_ENGINE {
 
 							if (isItem)
 							{
-								newVob = theApp.CreateItem(modelName.Upper());
+								newVob = vobCreator.CreateItem(modelName.Upper());
 							}
 							else
 							{
@@ -358,9 +358,9 @@ namespace GOTHIC_ENGINE {
 							newVob->SetCollDetStat(collDetStat);
 							
 
-							if (grassToolSetGlobalParent && theApp.globalParent && !isItem)
+							if (grassToolSetGlobalParent && vobHierarchy.globalParent && !isItem)
 							{
-								InsertIntoWorld(newVob, theApp.globalParent, false);
+								InsertIntoWorld(newVob, vobHierarchy.globalParent, false);
 							}
 							else if (!isItem)
 							{

@@ -6,6 +6,8 @@ namespace GOTHIC_ENGINE {
   //     national letters
   //   - files of a mod which is on win too: _work has the scripts of the game itself, not the ones of the mod. Only
   //     worlds are taken from _work, this is where the editor saves them
+  //   - the models and textures of the helpers go to the archives first: _work has the old ones of the Spacer
+  //     with the same names, and the archive of the editor is newer than all others
   //   - a damaged file is replaced by its copy from the archives. Without a copy the file is treated as
   //     missing and the info window tells about it: the engine stops with an assertion on such files
   // The option -vdfs:physicalfirst of Gothic 1 and 2 has no such exceptions, and the Sequel has no option.
@@ -24,6 +26,17 @@ namespace GOTHIC_ENGINE {
 	  for (int i = 0; i < sizeof(list) / sizeof(list[0]); i++)
 		  if (!_stricmp(ext, list[i].ext)) return list[i].id;
 	  return 0;
+  }
+
+  // Compiled files have the ending of their kind: SPACER_ZCVOB-C.TEX
+  static bool IsHelper(const char* name)
+  {
+	  static const char* const begins[] = { "INVISIBLE_", "SPACER_", "COLOR_" };
+
+	  for (int i = 0; i < sizeof(begins) / sizeof(begins[0]); i++)
+		  if (!_strnicmp(name, begins[i], strlen(begins[i]))) return true;
+
+	  return !_stricmp(name, "WAYPOINT") || !_stricmp(name, "WAYPOINT.MRM");
   }
 
   static bool IsDamagedOnDisk(char* path, const char* ext)
@@ -92,7 +105,7 @@ namespace GOTHIC_ENGINE {
 	  const char* name = file->filename.ToChar();
 	  const char* ext = file->ext.ToChar();
 
-	  if (name && !_strnicmp(name, "FONT_", 5)) return mode;
+	  if (name && (!_strnicmp(name, "FONT_", 5) || IsHelper(name))) return mode;
 	  if (ext && *ext == '.') ext++;
 
 	  if (ext && *ext)

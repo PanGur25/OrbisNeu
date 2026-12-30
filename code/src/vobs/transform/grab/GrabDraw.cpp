@@ -91,10 +91,47 @@ namespace GOTHIC_ENGINE {
 			_snprintf_s(text, sizeof text, _TRUNCATE, "%c %.1f\xB0  %c %.1f\xB0",
 				'X' + sideAxis, side * DEGREE, 'X' + tiltAxis, tilt * DEGREE);
 		}
-		else if (limit == GRAB_AXIS) _snprintf_s(text, sizeof text, _TRUNCATE, "%c %.1f\xB0", 'X' + axis, angle * DEGREE);
+		else if (limit == GRAB_AXIS) _snprintf_s(text, sizeof text, _TRUNCATE, "%c %.1f\xB0", 'X' + axis, TurnAngle() * DEGREE);
 		else _snprintf_s(text, sizeof text, _TRUNCATE, "%.1f\xB0", angle * DEGREE);
 
 		DrawLabel(text);
+	}
+
+	void GrabMode::DrawSize() const
+	{
+		const zVEC3 now = size.Get(factor);
+		char text[80];
+
+		_snprintf_s(text, sizeof text, _TRUNCATE, "x %.3f", factor[limit == GRAB_AXIS ? axis : limit == GRAB_PLANE ? (axis + 1) % 3 : 0]);
+
+		for (int i = 0; i < 3; i++)
+		{
+			if (now[i] == 0.0f) continue;
+
+			const size_t used = strlen(text);
+			_snprintf_s(text + used, sizeof text - used, _TRUNCATE, "  %.1f", now[i]);
+		}
+
+		DrawLabel(text);
+	}
+
+	void GrabMode::DrawNumbers() const
+	{
+		std::string text;
+
+		for (int i = 0; i < NumberCount(); i++)
+		{
+			const bool named = action != GRAB_SCALE && (action == GRAB_MOVE || limit != GRAB_FREE) || limit == GRAB_AXIS;
+
+			if (named) text += std::string(1, (char)('X' + NumberAxis(i))) + " ";
+			else if (action == GRAB_SCALE) text += "x ";
+
+			text += number.GetText(i);
+			if (action == GRAB_TURN) text += "\xB0";
+			text += "  ";
+		}
+
+		DrawLabel(&text[0]);
 	}
 
 	void GrabMode::DrawLabel(char* text) const
@@ -122,6 +159,9 @@ namespace GOTHIC_ENGINE {
 			if (limit == GRAB_AXIS && i == axis || limit == GRAB_PLANE && i != axis) DrawAxis(i);
 		}
 
-		action == GRAB_MOVE ? DrawOffset() : DrawAngle();
+		if (number.IsActive()) DrawNumbers();
+		else if (action == GRAB_MOVE) DrawOffset();
+		else if (action == GRAB_TURN) DrawAngle();
+		else DrawSize();
 	}
 }

@@ -35,23 +35,23 @@ namespace GOTHIC_ENGINE {
 				{
 					baseSelectVob = newVob;
 
-					if (theApp.options.GetIntVal("vobInsertItemLevel") && theApp.vobToCopy)
+					if (theApp.options.GetIntVal("vobInsertItemLevel") && vobHierarchy.vobToCopy)
 					{
 						zVEC3 levelVec = pos + dir * 250;
-						levelVec.n[1] = theApp.vobToCopy->GetPositionWorld().n[1];
+						levelVec.n[1] = vobHierarchy.vobToCopy->GetPositionWorld().n[1];
 
-						if (theApp.isNextCopyVobInsertNear)
+						if (vobCreator.isNextCopyVobInsertNear)
 						{
-							levelVec = theApp.vobToCopy->GetPositionWorld();
+							levelVec = vobHierarchy.vobToCopy->GetPositionWorld();
 						}
 
 						HandleVobTranslation(newVob, levelVec);
 					}
 					else
 					{
-						if (theApp.isNextCopyVobInsertNear && theApp.vobToCopy)
+						if (vobCreator.isNextCopyVobInsertNear && vobHierarchy.vobToCopy)
 						{
-							HandleVobTranslation(newVob, theApp.vobToCopy->GetPositionWorld());
+							HandleVobTranslation(newVob, vobHierarchy.vobToCopy->GetPositionWorld());
 						}
 						else
 						{
@@ -76,17 +76,17 @@ namespace GOTHIC_ENGINE {
 				{
 					//cmd << "========================RESET====================" << endl;
 					
-					if (theApp.turnWpMode == TurnWpMode::RANDOM)
+					if (vobCreator.turnWpMode == TurnWpMode::RANDOM)
 					{
 						newVob->RotateLocalY(GetRandVal(0, 360));
 					}
-					else if (theApp.turnWpMode == TurnWpMode::AGAINST_CAMERA)
+					else if (vobCreator.turnWpMode == TurnWpMode::AGAINST_CAMERA)
 					{
 						newVob->SetHeadingWorld(pos);
 						newVob->RotateLocalY(180);
 						newVob->ResetXZRotationsWorld();
 					}
-					else if (theApp.turnWpMode == TurnWpMode::ON_CAMERA)
+					else if (vobCreator.turnWpMode == TurnWpMode::ON_CAMERA)
 					{
 						newVob->SetHeadingWorld(pos);
 						newVob->ResetXZRotationsWorld();
@@ -197,19 +197,19 @@ namespace GOTHIC_ENGINE {
 
 	void HandleInsertVobCopy(zCVob* pickedVob)
 	{
-		if (theApp.vobToCopy)
+		if (vobHierarchy.vobToCopy)
 		{
 			zCWorld* pWorld = ogame->GetWorld();
 
 			auto parent = theApp.GetSelectedVob();
 
-			if (theApp.globalParent)
+			if (vobHierarchy.globalParent)
 			{
-				parent = theApp.globalParent;
+				parent = vobHierarchy.globalParent;
 			}
 
 			// dont' insert global parent inside itself
-			if (theApp.vobToCopy == theApp.globalParent)
+			if (vobHierarchy.vobToCopy == vobHierarchy.globalParent)
 			{
 				parent = NULL;
 			}
@@ -227,24 +227,24 @@ namespace GOTHIC_ENGINE {
 
 			bool useHierarchy = theApp.options.GetIntVal("vobInsertHierarchy");
 
-			zCVobWaypoint* pickedVobWaypont = dynamic_cast<zCVobWaypoint*>(theApp.vobToCopy);
-			zCVobSpot* pickedFreePoint = dynamic_cast<zCVobSpot*>(theApp.vobToCopy);
-			oCItem* pItem = dynamic_cast<oCItem*>(theApp.vobToCopy);
+			zCVobWaypoint* pickedVobWaypont = dynamic_cast<zCVobWaypoint*>(vobHierarchy.vobToCopy);
+			zCVobSpot* pickedFreePoint = dynamic_cast<zCVobSpot*>(vobHierarchy.vobToCopy);
+			oCItem* pItem = dynamic_cast<oCItem*>(vobHierarchy.vobToCopy);
 
 			checkCopyVobSelf = false;
 
-			theApp.SetChangesWereMade(true);
+			worldChanges.Set(true);
 
-			CheckVobs(theApp.vobToCopy->globalVobTreeNode);
+			CheckVobs(vobHierarchy.vobToCopy->globalVobTreeNode);
 
-			if (useHierarchy && (theApp.vobToCopy == theApp.pickedVob || checkCopyVobSelf) && !pItem && !pickedVobWaypont)
+			if (useHierarchy && (vobHierarchy.vobToCopy == theApp.pickedVob || checkCopyVobSelf) && !pItem && !pickedVobWaypont)
 			{
 				useHierarchy = false;
 			}
 
-			bool parentHasChildren = theApp.vobToCopy->HasChildren();
+			bool parentHasChildren = vobHierarchy.vobToCopy->HasChildren();
 
-			theApp.vobToCopy->SetDrawBBox3D(FALSE);
+			vobHierarchy.vobToCopy->SetDrawBBox3D(FALSE);
 
 			if (theApp.pickedVob)
 			{
@@ -252,7 +252,7 @@ namespace GOTHIC_ENGINE {
 			}
 
 
-			zCTree<zCVob>* tree = theApp.vobToCopy->globalVobTreeNode;
+			zCTree<zCVob>* tree = vobHierarchy.vobToCopy->globalVobTreeNode;
 
 			
 
@@ -411,7 +411,7 @@ namespace GOTHIC_ENGINE {
 
 			}
 
-			theApp.SetChangesWereMade(true);
+			worldChanges.Set(true);
 			updateParentVobRemoveNode removeNode = (updateParentVobRemoveNode)GetProcAddress(theApp.module, "UpdateParentRemoveNode");
 			removeNode((uint)vob);
 			GetChildrenUpdateParent(vob->globalVobTreeNode);
@@ -422,7 +422,7 @@ namespace GOTHIC_ENGINE {
 				theApp.SetSelectedVob(vob, "Control+V");
 				auto onSelect = (onSelectNode)GetProcAddress(theApp.module, "SelectNode");
 				onSelect((uint32)theApp.pickedVob);
-				theApp.vobToCopy = NULL;
+				vobHierarchy.vobToCopy = NULL;
 				print.PrintRed(GetLang("PARENT_CHANGE_OK"));
 			}
 

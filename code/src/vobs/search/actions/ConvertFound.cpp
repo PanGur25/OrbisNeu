@@ -2,7 +2,7 @@
 
 namespace GOTHIC_ENGINE {
 
-	int SpacerApp::SearchConvertFound(int radius, int selectedCount)
+	int VobSearch::ConvertFound(int radius, int selectedCount)
 	{
 		auto camPos = ogame->GetCameraVob()->GetPositionWorld();
 		int resultCount = 0;
@@ -18,17 +18,17 @@ namespace GOTHIC_ENGINE {
 		if (debug)
 			cmd << "[CONVERT] SearchFillVobClass: Convert branch, resultFound="
 				<< resultFound.GetNum() << " selectedCount=" << selectedCount
-				<< " cur_vob_convert=" << (int)search.cur_vob_convert << endl;
+				<< " cur_vob_convert=" << (int)cur_vob_convert << endl;
 
 		// report the found count to the UI BEFORE the conversion starts:
 		// the "vobs to process" message must precede the conversion edits
-		if (search.cur_vob_convert)
+		if (cur_vob_convert)
 		{
 			static auto callCountFunc = (callVoidFunc)GetProcAddress(theApp.module, "OnConvertVobsCount");
 
 			if (callCountFunc)
 			{
-				Stack_PushInt(theApp.search.lastFoundCount);
+				Stack_PushInt(vobSearch.lastFoundCount);
 				callCountFunc();
 			}
 		}
@@ -78,7 +78,7 @@ namespace GOTHIC_ENGINE {
 
 				DWORD tVob = GetTickCount();
 
-				if (SearchHandleConvert(resultFound[i]))
+				if (HandleConvert(resultFound[i]))
 				{
 					resultCount += 1;
 				}

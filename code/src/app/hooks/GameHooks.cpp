@@ -194,25 +194,11 @@ namespace GOTHIC_ENGINE {
 		posPoint = posPoint.Upper();
 
 
-		auto& foundPair = theApp.respawnShowList[posPoint];
-
 		auto sym = parser->GetSymbol(index);
 
 		if (!sym) { cmd << "not found: " << posPoint << endl;  return 0; }
 
-		CString monsterName = sym->name;
-
-		// found
-		if (!foundPair.IsNull())
-		{
-			foundPair.GetValue()->monsters.Insert(monsterName);
-		}
-		else
-		{
-			auto entry = new RespawnEntry();
-			entry->monsters.Insert(monsterName);
-			theApp.respawnShowList.Insert(posPoint, entry);
-		}
+		respawnView.AddMonster(posPoint, sym->name);
 		return FALSE;
 
 	}

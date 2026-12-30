@@ -2,6 +2,8 @@
 
 namespace GOTHIC_ENGINE {
 
+	Overlay overlay;
+
 	void GetVobInfo() {
 
 		zTBBox3D bbox;
@@ -44,7 +46,7 @@ namespace GOTHIC_ENGINE {
 		}
 	}
 
-	void SpacerApp::RenderPortals()
+	void Overlay::RenderPortals()
 	{
 		static zCOLOR PORTALINFO_PC_COLOR = zCOLOR(128, 128, 128);	
 		static zCOLOR PORTALINFO_CAM_COLOR = zCOLOR(0, 255, 0);
@@ -135,7 +137,7 @@ namespace GOTHIC_ENGINE {
 
 	zCArray<zSTRING> visualNotFound;
 
-	void SpacerApp::ExtractVisualInfoShow(zCVisual* visual, int& start, int startX, int& longestLine, zSTRING& textToCopy)
+	void Overlay::ExtractVisualInfoShow(zCVisual* visual, int& start, int startX, int& longestLine, zSTRING& textToCopy)
 	{
 		if (!visual)
 		{
@@ -298,7 +300,7 @@ namespace GOTHIC_ENGINE {
 		}
 	}
 
-	void SpacerApp::ShowVobInfo()
+	void Overlay::ShowVobInfo()
 	{
 		if (!pViewVobInfo)
 		{
@@ -320,16 +322,16 @@ namespace GOTHIC_ENGINE {
 			return;
 		}
 
-		auto pVob = GetSelectedVob();
+		auto pVob = theApp.GetSelectedVob();
 
 		if (!pVob)
 		{
-			pVob = currentVobRender;
+			pVob = helperVobs.currentVobRender;
 		}
 
 		if (!pVob)
 		{
-			pVob = currenItemRender;
+			pVob = helperVobs.currenItemRender;
 		}
 
 		if (pVob)
@@ -341,8 +343,8 @@ namespace GOTHIC_ENGINE {
 			zSTRING textToCopy;
 
 			
-			int startX = options.GetIntVal("showVisualInfoX");
-			int startY = options.GetIntVal("showVisualInfoY");
+			int startX = theApp.options.GetIntVal("showVisualInfoX");
+			int startY = theApp.options.GetIntVal("showVisualInfoY");
 			int saveStartY = startY;
 			int longestLine = 0;
 
@@ -425,7 +427,7 @@ namespace GOTHIC_ENGINE {
 		}
 	}
 
-	void SpacerApp::RenderStartScreen()
+	void Overlay::RenderStartScreen()
 	{
 		static zCView* view;
 
@@ -435,7 +437,7 @@ namespace GOTHIC_ENGINE {
 			view->InsertBack("BLACK.TGA");
 		}
 
-		CheckForBadPlugins();
+		theApp.CheckForBadPlugins();
 
 		screen->InsertItem(view);
 
@@ -444,12 +446,12 @@ namespace GOTHIC_ENGINE {
 		static int xRes = zoptions->ReadInt("VIDEO", "zVidResFullscreenX", 800);
 		static int yRes = zoptions->ReadInt("VIDEO", "zVidResFullscreenY", 800);
 
-		if (isMesh)
+		if (worldFiles.isMesh)
 		{
 			view->SetFontColor(GFX_RED);
 			view->Print(40, 1500, GetLang("UNION_MESH_LOADED"));
 		}
-		else if (isMerged)
+		else if (worldFiles.isMerged)
 		{
 			view->SetFontColor(GFX_RED);
 			view->Print(40, 1500, GetLang("UNION_MESH_READY"));
@@ -470,7 +472,7 @@ namespace GOTHIC_ENGINE {
 			
 			CString renderStr = ToStr GetLang("UNION_RESOLUTION") + ToStr xRes + "x" + ToStr yRes;
 
-			if (IsDx11Active())
+			if (dx11View.IsActive())
 			{
 				renderStr += " (DX 11)";
 			}
@@ -491,9 +493,9 @@ namespace GOTHIC_ENGINE {
 		gameMan->gameSession->RenderBlit();
 		screen->RemoveItem(view);
 
-		if (!firstZenLoad)
+		if (!worldFiles.firstZenLoad)
 		{
-			firstZenLoad = true;
+			worldFiles.firstZenLoad = true;
 
 			/*
 			if (options.GetIntVal("openLastZen"))

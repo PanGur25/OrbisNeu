@@ -83,7 +83,7 @@ namespace GOTHIC_ENGINE {
 				else
 				{
 
-					theApp.RenderStartScreen();
+					overlay.RenderStartScreen();
 				}
 
 				const int maxFps = theApp.options.GetIntVal("maxFPS");

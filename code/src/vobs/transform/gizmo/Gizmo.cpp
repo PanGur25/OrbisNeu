@@ -4,6 +4,8 @@
 
 namespace GOTHIC_ENGINE {
 
+	Gizmo gizmo;
+
 	static winzigizmo s_gizmo;
 	static zCVob* s_gizmoVob = NULL;         // vob under the gizmo
 	static zMAT4 s_gizmoTrafo;               // its matrix; kept between frames during a drag
@@ -19,8 +21,8 @@ namespace GOTHIC_ENGINE {
 		zMAT4 trafo = s_gizmoTrafo;
 		trafo.SetTranslation(vob->GetPositionWorld());
 
-		theApp.updateMatrix.OnUpdateMatrix(vob);
-		theApp.SetChangesWereMade(true);
+		matrixUpdate.OnUpdateMatrix(vob);
+		worldChanges.Set(true);
 
 		if (IsVobMover(vob))
 		{
@@ -42,22 +44,22 @@ namespace GOTHIC_ENGINE {
 		return theApp.options.GetIntVal("showGizmo") && !Grab.IsActive() ? GetTransformTarget() : NULL;
 	}
 
-	bool SpacerApp::IsGizmoCaptured()
+	bool Gizmo::IsCaptured()
 	{
 		return s_gizmoCaptured;
 	}
 
 	// The keys which move and rotate the vob: never during a drag, and by the setting not at all while the gizmo is on
-	bool SpacerApp::AreMoveKeysBlocked()
+	bool Gizmo::AreMoveKeysBlocked()
 	{
-		return s_gizmoCaptured || (options.GetIntVal("showGizmo") && options.GetIntVal("blockKeysWithGizmo"));
+		return s_gizmoCaptured || (theApp.options.GetIntVal("showGizmo") && theApp.options.GetIntVal("blockKeysWithGizmo"));
 	}
 
-	void SpacerApp::ToggleGizmo()
+	void Gizmo::Toggle()
 	{
-		const int show = !options.GetIntVal("showGizmo");
+		const int show = !theApp.options.GetIntVal("showGizmo");
 
-		options.SetIntVal("showGizmo", show);
+		theApp.options.SetIntVal("showGizmo", show);
 
 		auto setButton = (callIntFunc)GetProcAddress(theApp.module, "SetGizmoButton");
 		setButton(show);
@@ -99,7 +101,7 @@ namespace GOTHIC_ENGINE {
 	}
 
 	// Runs before the rest of the input: a click that lands on the gizmo must not pick a vob
-	void SpacerApp::UpdateGizmo()
+	void Gizmo::Update()
 	{
 		static bool init = false;
 
@@ -112,7 +114,7 @@ namespace GOTHIC_ENGINE {
 
 		s_gizmo.cmd_count = 0;
 
-		const bool focused = GameFocused();
+		const bool focused = theApp.GameFocused();
 		const bool down = focused && LeftButtonHeld();
 
 		zCVob* vob = GizmoGetTarget();
@@ -147,7 +149,7 @@ namespace GOTHIC_ENGINE {
 			winzigizmo_frame frame;
 			memset(&frame, 0, sizeof frame);
 
-			const bool allowed = TryPickMouse();
+			const bool allowed = picking.TryPickMouse();
 			const DragMouse& mouse = GizmoMouse();
 
 			frame.view = &cam->camMatrix.v[0][0];

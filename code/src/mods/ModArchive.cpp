@@ -7,6 +7,8 @@ namespace GOTHIC_ENGINE {
 		this->path = path;
 		name = path.substr(path.find_last_of('\\') + 1);
 		files.clear();
+		folder = false;
+		stamp = GetStamp(gameFolder + path); // before the reading: a later change is seen as a change
 
 		std::ifstream file((gameFolder + path).c_str(), std::ios::binary);
 		Head head;
@@ -36,6 +38,16 @@ namespace GOTHIC_ENGINE {
 		}
 
 		return true;
+	}
+
+	ULONGLONG ModArchive::GetStamp(const std::string& disk)
+	{
+		WIN32_FILE_ATTRIBUTE_DATA file;
+
+		if (!GetFileAttributesExA(disk.c_str(), GetFileExInfoStandard, &file)) return 0;
+
+		const ULONGLONG time = (ULONGLONG)file.ftLastWriteTime.dwHighDateTime << 32 | file.ftLastWriteTime.dwLowDateTime;
+		return time * 31 + file.nFileSizeLow + 1;
 	}
 
 	void ModArchive::AddFolder(const std::vector<Entry>& table, DWORD first, const std::string& folder, int depth)

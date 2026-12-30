@@ -190,7 +190,7 @@ namespace GOTHIC_ENGINE {
 		}
 	};
 
-	void SpacerApp::RenderGizmo()
+	void Gizmo::Render()
 	{
 		if (!s_gizmo.cmd_count || !screen || !LoadGizmoTexture()) return;
 

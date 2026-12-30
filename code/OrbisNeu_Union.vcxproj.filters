@@ -1,6 +1,33 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Plugin\interop">
+      <UniqueIdentifier>{0175860c-4f44-4ecd-835b-cf151a69a7ed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\macros">
+      <UniqueIdentifier>{5b97118f-17e5-46b1-a67f-b04b42132bb7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\vobs\search">
+      <UniqueIdentifier>{8d46baae-efbb-468d-bc8d-6934ef02c2ac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\vobs\selection">
+      <UniqueIdentifier>{8c1a42cb-5fc5-48bc-8a88-08126285e923}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\vobs\spawn">
+      <UniqueIdentifier>{7a003b45-23a6-41e0-ac85-b7e4b3396811}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\vobs\transform\bbox">
+      <UniqueIdentifier>{139088a4-5286-4043-9fed-81d3b1273d97}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\vobs\triggers">
+      <UniqueIdentifier>{b6856811-483f-42bd-9c92-097a4f5ff78e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\vobs\waynet">
+      <UniqueIdentifier>{79d7f38d-2294-4a19-b23c-bf447347b1b5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\world\io">
+      <UniqueIdentifier>{aae4b2cd-4949-472d-ae65-4f6fb054a84a}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Plugin\play">
       <UniqueIdentifier>{6d5b1c1e-4b0a-4f0e-9a37-2f1f6b0c7d15}</UniqueIdentifier>
     </Filter>
@@ -4647,9 +4674,6 @@
     <Filter Include="Plugin\vobs\create">
       <UniqueIdentifier>{573a83ae-83b6-4a0e-8f71-b518437da952}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Plugin\vobs\search">
-      <UniqueIdentifier>{3fc7cd29-e905-4bf2-bcb2-4b00a30c21e4}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Plugin\vobs\search\actions">
       <UniqueIdentifier>{85bcc24a-64d3-40e5-8b8b-6ef8b926af34}</UniqueIdentifier>
     </Filter>
@@ -4661,9 +4685,6 @@
     </Filter>
     <Filter Include="Plugin\vobs\transform\input">
       <UniqueIdentifier>{6969585a-23cd-4fc8-85a0-1a70ff18873d}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Plugin\world\io">
-      <UniqueIdentifier>{64a6962c-0148-4c79-a40d-a814a3c0ef04}</UniqueIdentifier>
     </Filter>
     <Filter Include="Plugin\app">
       <UniqueIdentifier>{74bab133-d781-5514-94ad-69da081783f2}</UniqueIdentifier>
@@ -4686,14 +4707,8 @@
     <Filter Include="Plugin\mods">
       <UniqueIdentifier>{d6a7cf12-645b-4980-bf31-5c2b1d6a54af}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Plugin\interop">
-      <UniqueIdentifier>{dbb3814b-8339-5e98-bb50-7976c4ec7df6}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Plugin\interop\exports">
       <UniqueIdentifier>{863f74bb-bfcc-50b1-a1a1-fec78fb8fa52}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Plugin\macros">
-      <UniqueIdentifier>{097d6b3b-a6a5-5b5f-b22a-2c95309654a4}</UniqueIdentifier>
     </Filter>
     <Filter Include="Plugin\materials">
       <UniqueIdentifier>{28991df3-8d83-536a-ae9a-a4889dcdcb68}</UniqueIdentifier>
@@ -4722,11 +4737,17 @@
     <Filter Include="Plugin\vobs\lights">
       <UniqueIdentifier>{fdcb4314-7ed1-5560-8691-b95031f5ecd6}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Plugin\vobs\selection">
-      <UniqueIdentifier>{e36bd6b3-7d00-5dc9-8dd3-f947d5e08984}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Plugin\vobs\transform">
       <UniqueIdentifier>{85519c4a-0567-5cfd-a6da-a6c1f4161b2b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\files\local">
+      <UniqueIdentifier>{5c6bf0aa-bca8-4a7a-b315-3d5290c8c913}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\files\live">
+      <UniqueIdentifier>{9488f66a-bb48-40fa-8b4a-4dc43b470c45}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\vobs\transform\scale">
+      <UniqueIdentifier>{8b0e4c55-2d0a-4a5e-9a37-6b1f0d6c7e21}</UniqueIdentifier>
     </Filter>
     <Filter Include="Plugin\vobs\transform\grab">
       <UniqueIdentifier>{62c0f61b-9f03-4143-a232-f2f5007515c9}</UniqueIdentifier>
@@ -4781,8 +4802,125 @@
     <ClInclude Include="src\app\SpacerApp.cpp">
       <Filter>Plugin\app</Filter>
     </ClInclude>
+    <ClInclude Include="src\world\io\WorldFiles.h">
+      <Filter>Plugin\world\io</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\compile\WorldCompiler.h">
+      <Filter>Plugin\world\compile</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\picking\Picking.h">
+      <Filter>Plugin\vobs\selection\picking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\picking\EffectPick.h">
+      <Filter>Plugin\vobs\selection\picking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\create\VobCreator.h">
+      <Filter>Plugin\vobs\create</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\create\VobRemover.h">
+      <Filter>Plugin\vobs\create</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\hierarchy\VobHierarchy.h">
+      <Filter>Plugin\vobs\hierarchy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\ObjectLists.h">
+      <Filter>Plugin\vobs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\lights\LightEditor.h">
+      <Filter>Plugin\vobs\lights</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\Dx11View.h">
+      <Filter>Plugin\render</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\transform\gizmo\Gizmo.h">
+      <Filter>Plugin\vobs\transform\gizmo</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\MobSlots.h">
+      <Filter>Plugin\vobs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\particles\PfxEditor.h">
+      <Filter>Plugin\particles</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\VobTypeHighlight.h">
+      <Filter>Plugin\render</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\Overlay.h">
+      <Filter>Plugin\render</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\VobProperties.h">
+      <Filter>Plugin\vobs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\catalog\VisualCatalog.h">
+      <Filter>Plugin\vobs\catalog</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\transform\bbox\BboxEditor.h">
+      <Filter>Plugin\vobs\transform\bbox</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\HelperVobs.h">
+      <Filter>Plugin\vobs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\BlockedPlugins.h">
+      <Filter>Plugin\app</Filter>
+    </ClInclude>
     <ClInclude Include="src\app\SpacerApp.h">
       <Filter>Plugin\app</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\search\VobSearch.h">
+      <Filter>Plugin\vobs\search</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\triggers\TriggerEditor.h">
+      <Filter>Plugin\vobs\triggers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\waynet\WaynetEditor.h">
+      <Filter>Plugin\vobs\waynet</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\transform\bbox\BboxDecals.h">
+      <Filter>Plugin\vobs\transform\bbox</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\spawn\RespawnView.h">
+      <Filter>Plugin\vobs\spawn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\macros\Macros.h">
+      <Filter>Plugin\macros</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\io\WorldChanges.h">
+      <Filter>Plugin\world\io</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\MatrixUpdate.h">
+      <Filter>Plugin\vobs\selection</Filter>
+    </ClInclude>
+    <ClInclude Include="src\interop\InterfaceExports.h">
+      <Filter>Plugin\interop</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\triggers\TriggerEditor.cpp">
+      <Filter>Plugin\vobs\triggers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\triggers\MoverKeys.cpp">
+      <Filter>Plugin\vobs\triggers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\triggers\TriggerLinks.cpp">
+      <Filter>Plugin\vobs\triggers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\waynet\WaynetEditor.cpp">
+      <Filter>Plugin\vobs\waynet</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\transform\bbox\BboxDecals.cpp">
+      <Filter>Plugin\vobs\transform\bbox</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\transform\bbox\BboxEditor.cpp">
+      <Filter>Plugin\vobs\transform\bbox</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\io\WorldChanges.cpp">
+      <Filter>Plugin\world\io</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\io\AutoSave.cpp">
+      <Filter>Plugin\world\io</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\spawn\RespawnView.cpp">
+      <Filter>Plugin\vobs\spawn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\interop\InterfaceExports.cpp">
+      <Filter>Plugin\interop</Filter>
     </ClInclude>
     <ClInclude Include="src\app\Spacer_Init.cpp">
       <Filter>Plugin\app</Filter>
@@ -4910,6 +5048,54 @@
     <ClInclude Include="src\core\utils\Text.cpp">
       <Filter>Plugin\core\utils</Filter>
     </ClInclude>
+    <ClInclude Include="src\core\Lock.h">
+      <Filter>Plugin\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\hooks\FileHooks.cpp">
+      <Filter>Plugin\app\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\CompiledFiles.h">
+      <Filter>Plugin\files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\CompiledFiles.cpp">
+      <Filter>Plugin\files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\local\FolderNames.h">
+      <Filter>Plugin\files\local</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\local\FolderNames.cpp">
+      <Filter>Plugin\files\local</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\local\LocalFolder.h">
+      <Filter>Plugin\files\local</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\local\LocalFolder.cpp">
+      <Filter>Plugin\files\local</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\live\FolderWatch.h">
+      <Filter>Plugin\files\live</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\live\FolderWatch.cpp">
+      <Filter>Plugin\files\live</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\live\MissingVisuals.h">
+      <Filter>Plugin\files\live</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\live\MissingVisuals.cpp">
+      <Filter>Plugin\files\live</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\live\SceneFiles.h">
+      <Filter>Plugin\files\live</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\live\SceneFiles.cpp">
+      <Filter>Plugin\files\live</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\live\LiveFiles.h">
+      <Filter>Plugin\files\live</Filter>
+    </ClInclude>
+    <ClInclude Include="src\files\live\LiveFiles.cpp">
+      <Filter>Plugin\files\live</Filter>
+    </ClInclude>
     <ClInclude Include="src\files\DiskFirst.cpp">
       <Filter>Plugin\files</Filter>
     </ClInclude>
@@ -4919,7 +5105,19 @@
     <ClInclude Include="src\mods\ModArchive.cpp">
       <Filter>Plugin\mods</Filter>
     </ClInclude>
+    <ClInclude Include="src\mods\ModStream.h">
+      <Filter>Plugin\mods</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mods\ModSwitch.h">
+      <Filter>Plugin\mods</Filter>
+    </ClInclude>
     <ClInclude Include="src\mods\Mods.h">
+      <Filter>Plugin\mods</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mods\ModStream.cpp">
+      <Filter>Plugin\mods</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mods\ModSwitch.cpp">
       <Filter>Plugin\mods</Filter>
     </ClInclude>
     <ClInclude Include="src\mods\Mods.cpp">
@@ -4932,6 +5130,9 @@
       <Filter>Plugin\mods</Filter>
     </ClInclude>
     <ClInclude Include="src\mods\PluginFunctions.cpp">
+      <Filter>Plugin\mods</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mods\PluginVariables.cpp">
       <Filter>Plugin\mods</Filter>
     </ClInclude>
     <ClInclude Include="src\mods\WorldScripts.cpp">
@@ -5039,7 +5240,7 @@
     <ClInclude Include="src\particles\PFXManager.h">
       <Filter>Plugin\particles</Filter>
     </ClInclude>
-    <ClInclude Include="src\particles\PFX_Editor.cpp">
+    <ClInclude Include="src\particles\PfxEditor.cpp">
       <Filter>Plugin\particles</Filter>
     </ClInclude>
     <ClInclude Include="src\render\AB_Debug.cpp">
@@ -5054,7 +5255,7 @@
     <ClInclude Include="src\render\DrawSphere.cpp">
       <Filter>Plugin\render</Filter>
     </ClInclude>
-    <ClInclude Include="src\render\Dx11.cpp">
+    <ClInclude Include="src\render\Dx11View.cpp">
       <Filter>Plugin\render</Filter>
     </ClInclude>
     <ClInclude Include="src\app\progress\Progress.cpp">
@@ -5132,7 +5333,7 @@
     <ClInclude Include="src\report\vobs\CheckZones.cpp">
       <Filter>Plugin\report\vobs</Filter>
     </ClInclude>
-    <ClInclude Include="src\vobs\Lists.cpp">
+    <ClInclude Include="src\vobs\ObjectLists.cpp">
       <Filter>Plugin\vobs</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\MobSlots.cpp">
@@ -5141,13 +5342,10 @@
     <ClInclude Include="src\vobs\NamesGenerator.cpp">
       <Filter>Plugin\vobs</Filter>
     </ClInclude>
-    <ClInclude Include="src\vobs\Properties.cpp">
+    <ClInclude Include="src\vobs\VobProperties.cpp">
       <Filter>Plugin\vobs</Filter>
     </ClInclude>
-    <ClInclude Include="src\vobs\Trigger.cpp">
-      <Filter>Plugin\vobs</Filter>
-    </ClInclude>
-    <ClInclude Include="src\vobs\Vob.cpp">
+    <ClInclude Include="src\vobs\HelperVobs.cpp">
       <Filter>Plugin\vobs</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\VobMesh.cpp">
@@ -5160,9 +5358,6 @@
       <Filter>Plugin\vobs</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\VobUtils.cpp">
-      <Filter>Plugin\vobs</Filter>
-    </ClInclude>
-    <ClInclude Include="src\vobs\Waynet.cpp">
       <Filter>Plugin\vobs</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\catalog\VisualInArchive.cpp">
@@ -5183,16 +5378,16 @@
     <ClInclude Include="src\vobs\create\CreateSpecialVobs.cpp">
       <Filter>Plugin\vobs\create</Filter>
     </ClInclude>
-    <ClInclude Include="src\vobs\create\CreateVob.cpp">
+    <ClInclude Include="src\vobs\create\VobCreator.cpp">
       <Filter>Plugin\vobs\create</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\create\InsertVob.cpp">
       <Filter>Plugin\vobs\create</Filter>
     </ClInclude>
-    <ClInclude Include="src\vobs\create\RemoveVob.cpp">
+    <ClInclude Include="src\vobs\create\VobRemover.cpp">
       <Filter>Plugin\vobs\create</Filter>
     </ClInclude>
-    <ClInclude Include="src\vobs\hierarchy\GlobalParent.cpp">
+    <ClInclude Include="src\vobs\hierarchy\VobHierarchy.cpp">
       <Filter>Plugin\vobs\hierarchy</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\hierarchy\TreeHierarchy.cpp">
@@ -5210,7 +5405,7 @@
     <ClInclude Include="src\vobs\items\ItemsLocator.h">
       <Filter>Plugin\vobs\items</Filter>
     </ClInclude>
-    <ClInclude Include="src\vobs\lights\LightPresets.cpp">
+    <ClInclude Include="src\vobs\lights\LightEditor.cpp">
       <Filter>Plugin\vobs\lights</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\lights\zCObjPresetLib.cpp">
@@ -5273,16 +5468,13 @@
     <ClInclude Include="src\vobs\selection\picking\Picking.cpp">
       <Filter>Plugin\vobs\selection\picking</Filter>
     </ClInclude>
+    <ClInclude Include="src\vobs\selection\picking\EffectPick.cpp">
+      <Filter>Plugin\vobs\selection\picking</Filter>
+    </ClInclude>
     <ClInclude Include="src\vobs\transform\ActionRestore.cpp">
       <Filter>Plugin\vobs\transform</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\transform\ActionRestore.h">
-      <Filter>Plugin\vobs\transform</Filter>
-    </ClInclude>
-    <ClInclude Include="src\vobs\transform\BboxDecalArea.cpp">
-      <Filter>Plugin\vobs\transform</Filter>
-    </ClInclude>
-    <ClInclude Include="src\vobs\transform\BboxMovement.cpp">
       <Filter>Plugin\vobs\transform</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\transform\VobManipulator.cpp">
@@ -5299,6 +5491,21 @@
     </ClInclude>
     <ClInclude Include="src\vobs\transform\gizmo\GizmoDraw.cpp">
       <Filter>Plugin\vobs\transform\gizmo</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\transform\scale\VobSize.h">
+      <Filter>Plugin\vobs\transform\scale</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\transform\scale\VobSize.cpp">
+      <Filter>Plugin\vobs\transform\scale</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\transform\grab\GrabNumber.h">
+      <Filter>Plugin\vobs\transform\grab</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\transform\grab\GrabNumber.cpp">
+      <Filter>Plugin\vobs\transform\grab</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\transform\grab\GrabScale.cpp">
+      <Filter>Plugin\vobs\transform\grab</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\transform\grab\GrabMath.cpp">
       <Filter>Plugin\vobs\transform\grab</Filter>
@@ -5333,13 +5540,16 @@
     <ClInclude Include="src\world\World.cpp">
       <Filter>Plugin\world</Filter>
     </ClInclude>
-    <ClInclude Include="src\world\compile\CompileCommands.cpp">
+    <ClInclude Include="src\world\compile\WorldCompiler.cpp">
       <Filter>Plugin\world\compile</Filter>
     </ClInclude>
     <ClInclude Include="src\world\compile\CustomLocationSettings.cpp">
       <Filter>Plugin\world\compile</Filter>
     </ClInclude>
     <ClInclude Include="src\world\compile\World_CompileLight.cpp">
+      <Filter>Plugin\world\compile</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\compile\SmallPolygons.cpp">
       <Filter>Plugin\world\compile</Filter>
     </ClInclude>
     <ClInclude Include="src\world\compile\World_MergeMesh.cpp">
@@ -5376,6 +5586,9 @@
       <Filter>Plugin\world\io</Filter>
     </ClInclude>
     <ClInclude Include="src\world\io\WorldSave.cpp">
+      <Filter>Plugin\world\io</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\io\ExactCorners.cpp">
       <Filter>Plugin\world\io</Filter>
     </ClInclude>
     <ClCompile Include="DllMain.cpp">

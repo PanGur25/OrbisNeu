@@ -207,31 +207,26 @@ void Stack_PushInt(int){}
 struct App {
     Options options;
     int module=0;
-    bool groupVobRemoval=false;
-    int groupVobRemovalCount=0;
     zCArray<zCVob*> SelectedVobs;
-    bool isExit=false,g_bIsPlayingGame=false,focused=true,isVobParentChange=false,dirty=false,dx11=true;
+    bool isExit=false,g_bIsPlayingGame=false,focused=true,dirty=false,dx11=true;
     int mode=SWM_MULTISELECT;
     zVEC2 mouse={10,10};
-    zCVob* globalParent=nullptr;
-    zCVob* vobToCopy=nullptr;
     struct {bool cameraRun=false;}camMan;
     struct {void toggleUIElement(int,bool){}}exports;
     bool GameFocused(){return focused;}
-    bool IsDx11Active(){return dx11;}
-    zVEC2 GetMousePosVirt(){return mouse;}
-    int GetPickMode(){return mode;}
-    void SetChangesWereMade(bool value){dirty=value;}
-    void RenderDx11_Bbox(zCVob*){}
-    void RemoveVob(zCVob* vob);
 }theApp;
+struct Remover{bool groupVobRemoval=false;int groupVobRemovalCount=0;void RemoveVob(zCVob* vob);}vobRemover;
+struct Hierarchy{zCVob* globalParent=nullptr;zCVob* vobToCopy=nullptr;bool isVobParentChange=false;zCVob* GetParentVob(zCVob* vob){return vob;}}vobHierarchy;
+struct Picking{zVEC2 GetMousePosVirt(){return theApp.mouse;}int GetPickMode(){return theApp.mode;}}picking;
+struct Dx11View{bool IsActive(){return theApp.dx11;}void RenderBbox(zCVob*){}}dx11View;
+struct Changes{ void Set(bool value){theApp.dirty=value;} }worldChanges;
 }
 #include "../code/src/vobs/selection/group/MultiSelect.h"
 #include "../code/src/vobs/selection/group/MultiSelect_Transform.cpp"
 #include "../code/src/vobs/selection/group/MultiSelect.cpp"
 namespace TestEngine {
 bool MultiSelect::InputBlocked(){return groupInputBlocked;}
-void App::RemoveVob(zCVob* vob){Selector.ForgetVob(vob);game.world->live^=vob;vob->world=nullptr;}
+void Remover::RemoveVob(zCVob* vob){Selector.ForgetVob(vob);game.world->live^=vob;vob->world=nullptr;}
 }
 using namespace TestEngine;
 void require(bool condition,const char* message){if(!condition)throw std::runtime_error(message);}
@@ -241,7 +236,7 @@ struct Scene {
     zCVob camera;
     std::vector<std::unique_ptr<zCVob>> storage;
     Scene(){
-        theApp=App();keys.pressed.clear();rawKeys.clear();mouseLeft=false;input.right=false;groupInputBlocked=false;
+        theApp=App();vobRemover=Remover();vobHierarchy=Hierarchy();keys.pressed.clear();rawKeys.clear();mouseLeft=false;input.right=false;groupInputBlocked=false;
         game.world=&world;game.camera=&camera;camera.world=&world;
         theApp.options.values["vobTransSpeed"]=100000;
         Selector.Reset();
@@ -410,7 +405,7 @@ int main(){
             Selector.Translate(10,0,0);
             s.add({},parent);
             require(Selector.UndoTranslation()==-1&&equal(parent->GetPositionWorld(),{10,0,0}),"Undo rejects changed hierarchy without partial writes");
-            s.select(child);Selector.Translate(1,0,0);theApp.RemoveVob(child);
+            s.select(child);Selector.Translate(1,0,0);vobRemover.RemoveVob(child);
             require(!Selector.CanUndoTranslation()&&!theApp.SelectedVobs.HasEqual(child),"Deletion clears references and undo");
             checks+=3;
         }

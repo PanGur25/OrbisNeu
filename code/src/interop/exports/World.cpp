@@ -9,39 +9,39 @@ namespace GOTHIC_ENGINE {
 			CString path = Stack_PeekString().Upper();
 			int type = Stack_PeekInt();
 
-			theApp.LoadWorld(path, type);
+			worldFiles.LoadWorld(path, type);
 
 		}
 
 		// Reads the mods, the scripts and the world from the disk again
 		__declspec(dllexport) int Extern_ReloadWorld() {
-			return theApp.ReloadWorld();
+			return worldFiles.ReloadWorld();
 		}
 
 		__declspec(dllexport) int Extern_HasUnsavedChanges() {
-			return theApp.GetChangesWereMade();
+			return worldChanges.AreMade();
 		}
 
 		// The file which has been opened or saved last. Empty: the world has no file
 		__declspec(dllexport) void Extern_GetOpenedWorld() {
-			Stack_PushString(theApp.openedWorld);
+			Stack_PushString(worldFiles.openedWorld);
 		}
 
 		__declspec(dllexport) void Extern_LoadMesh() {
 			CString path = Stack_PeekString().Upper();
-			theApp.LoadMesh(path);
+			worldFiles.LoadMesh(path);
 			PlaySoundGame(ToStr "CS_IAI_ME_ME");
 		}
 
 		__declspec(dllexport) void Extern_MergeMesh() {
 			CString path = Stack_PeekString().Upper();
-			theApp.MergeMesh(path);
+			worldFiles.MergeMesh(path);
 			//PlaySoundGame(ToStr "CS_IAI_ME_ME");
 		}
 
 		__declspec(dllexport) void Extern_MergeZen() {
 			CString path = Stack_PeekString().Upper();
-			theApp.MergeZen(path);
+			worldFiles.MergeZen(path);
 			PlaySoundGame(ToStr "CS_IAI_ME_ME");
 		}
 
@@ -50,25 +50,25 @@ namespace GOTHIC_ENGINE {
 			int polysSort = Stack_PeekInt();
 
 			CString path = Stack_PeekString().Upper();
-			theApp.SaveWorld(path, type, polysSort);
+			worldFiles.SaveWorld(path, type, polysSort);
 			PlaySoundGame(ToStr "CS_IAI_ME_ME");
 		}
 
 		__declspec(dllexport) void Extern_SaveMesh() {
 			CString path = Stack_PeekString().Upper();
 
-			theApp.ExportWorldMesh(path);
+			worldFiles.ExportWorldMesh(path);
 			PlaySoundGame(ToStr "CS_IAI_ME_ME");
 		}
 
 		__declspec(dllexport) void Extern_SaveVobTree() {
 			CString path = Stack_PeekString().Upper();
-			theApp.SaveVobTree(path);
+			worldFiles.SaveVobTree(path);
 		}
 
 		__declspec(dllexport) void Extern_OpenVobTree(bool globalInsert, bool insertNearCamera) {
 			CString path = Stack_PeekString().Upper();
-			theApp.OpenVobTree(path, globalInsert, insertNearCamera);
+			worldFiles.OpenVobTree(path, globalInsert, insertNearCamera);
 		}
 
 		__declspec(dllexport) int Extern_IsWorldLoaded() {
@@ -82,13 +82,13 @@ namespace GOTHIC_ENGINE {
 		}
 
 		__declspec(dllexport) void Extern_CompileWorld(int mode) {
-			theApp.DoCompileWorld(mode);
+			worldCompiler.DoCompileWorld(mode);
 
 			PlaySoundGame(ToStr "CS_IAI_ME_ME");
 		}
 
 		__declspec(dllexport) void Extern_ComplileLight(int mode, int radius) {
-			theApp.DoCompileLight(mode, radius);
+			worldCompiler.DoCompileLight(mode, radius);
 
 			PlaySoundGame(ToStr "CS_IAI_ME_ME");
 		}

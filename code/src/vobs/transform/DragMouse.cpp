@@ -9,10 +9,10 @@ namespace GOTHIC_ENGINE {
 
 	void DragMouse::Start()
 	{
-		theApp.TryPickMouse();
+		picking.TryPickMouse();
 
-		x = theApp.pickTryEntry.ax;
-		y = theApp.pickTryEntry.ay;
+		x = picking.pickTryEntry.ax;
+		y = picking.pickTryEntry.ay;
 		Pause();
 	}
 

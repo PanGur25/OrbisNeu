@@ -7,7 +7,7 @@ namespace GOTHIC_ENGINE {
 
 			CString name = Stack_PeekString();
 			OutFile("Extern_CreatePFX: vob " + A name, true);
-			theApp.CreatePFX(name);
+			vobCreator.CreatePFX(name);
 		}
 
 		__declspec(dllexport) void Extern_RenderPFX() {
@@ -21,12 +21,12 @@ namespace GOTHIC_ENGINE {
 
 		__declspec(dllexport) void Extern_GetAllPfx() {
 
-			theApp.GetAllPfx();
+			pfxEditor.GetAllPfx();
 		}
 
 		__declspec(dllexport) void Extern_UpdatePFXField() {
 
-			theApp.UpdatePFXField();
+			pfxEditor.UpdatePFXField();
 		}
 
 		__declspec(dllexport) void Extern_PlacePfxNearCam()

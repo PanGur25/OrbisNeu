@@ -43,41 +43,30 @@ namespace GOTHIC_ENGINE {
 
 			zRELEASE(vob);
 		}
-		theApp.SelectObject(theApp.pickedVob);
+		vobProperties.SelectObject(theApp.pickedVob);
 		//theApp.SetSelectedVob(NULL, "SetBBoxValue");
 	}
 
 	bool IsSpacerVob(zCVob* pVob)
 	{
-		if (theApp.bboxMaxsVob == pVob
-			|| theApp.bboxMinsVob == pVob
+		if (bboxEditor.bboxMaxsVob == pVob
+			|| bboxEditor.bboxMinsVob == pVob
 			|| ogame->GetCameraVob() == pVob
-			|| theApp.currenItemRender == pVob
-			|| theApp.currentVobRender == pVob
+			|| helperVobs.currenItemRender == pVob
+			|| helperVobs.currentVobRender == pVob
 
 			|| pfxManager.testVob == pVob
 			|| pfxEditorVob == pVob
-			|| theApp.floorVob == pVob
-			|| theApp.mobInterSlotsVobs.IsInList(pVob)
-			|| theApp.pLightDx11 == pVob
+			|| helperVobs.floorVob == pVob
+			|| mobSlots.mobInterSlotsVobs.IsInList(pVob)
+			|| dx11View.pLightDx11 == pVob
 			//|| pVob->GetVobName() == "VOB_SPACER_CAMERA_START" // this vob can be selected, so remove it from here
 			)
 		{
 			return true;
 		}
 
-		if (theApp.sidesInit)
-		{
-			for (int i = 0; i < 6; i++)
-			{
-				if (theApp.sides[i] == pVob)
-				{
-					return true;
-				}
-			}
-		}
-
-		return false;
+		return bboxDecals.IsSide(pVob);
 	}
 
 	float GetBboxValue(int coord)

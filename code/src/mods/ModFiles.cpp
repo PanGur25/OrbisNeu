@@ -24,7 +24,7 @@ namespace GOTHIC_ENGINE {
 
 	static ModStream* GetStream(long handle)
 	{
-		ModLock guard(streamsLock);
+		LockGuard guard(streamsLock);
 		const auto it = streams.find(handle);
 		return it != streams.end() ? it->second : NULL;
 	}
@@ -36,13 +36,30 @@ namespace GOTHIC_ENGINE {
 
 		if (!(flags & VDF_VIRTUAL) || !mods.Find(path, place)) return false;
 
-		return !(flags & VDF_PHYSICALFIRST) || !(library.fexists(path, VDF_PHYSICAL) & VDF_PHYSICAL);
+		return place.IsLocal() || !(flags & VDF_PHYSICALFIRST) || !(library.fexists(path, VDF_PHYSICAL) & VDF_PHYSICAL);
+	}
+
+	// A compiled file which is older than its source, see CompiledFiles.h
+	static bool IsNotValid(const char* path)
+	{
+		if (!path || !*path) return false;
+		if (mods.Hides(path)) return true;
+
+		ModPlace place;
+		const bool found = mods.Find(path, place);
+
+		if (found && !place.IsLocal()) return false; // the author of the mod has compiled it
+
+		const std::string key = ToKey(path);
+
+		return compiledFiles.IsOutdated(key, found ? place.file.disk : mods.ToDisk(key));
 	}
 
 	static long __cdecl Open_Mod(const char* path, long flags)
 	{
 		ModPlace place;
 
+		if (IsNotValid(path)) return -1;
 		if (!IsTakenFromMod(path, flags, place)) return library.fopen(path, flags);
 
 		ModStream* stream = new ModStream(place);
@@ -53,7 +70,7 @@ namespace GOTHIC_ENGINE {
 			return library.fopen(path, flags);
 		}
 
-		ModLock guard(streamsLock);
+		LockGuard guard(streamsLock);
 		streams[++lastStream] = stream;
 		return lastStream;
 	}
@@ -64,7 +81,7 @@ namespace GOTHIC_ENGINE {
 
 		if (!stream) return library.fclose(handle);
 
-		ModLock guard(streamsLock);
+		LockGuard guard(streamsLock);
 		streams.erase(handle);
 		delete stream;
 		return 0;
@@ -97,6 +114,9 @@ namespace GOTHIC_ENGINE {
 	static long __cdecl Exists_Mod(const char* path, long flags)
 	{
 		ModPlace place;
+
+		if (IsNotValid(path)) return 0;
+
 		return IsTakenFromMod(path, flags, place) ? VDF_VIRTUAL : library.fexists(path, flags);
 	}
 

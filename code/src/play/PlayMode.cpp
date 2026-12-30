@@ -177,12 +177,12 @@ namespace GOTHIC_ENGINE {
 		const zVEC3 cameraDir = editorCamera->GetAtVectorWorld();
 
 		theApp.SetSelectedVob(NULL);
-		theApp.RenderDX11_RemoveAmbientLight();
+		dx11View.RemoveAmbientLight();
 
 		snapshot.Take(ogame->GetGameWorld());
 		snapshot.HideHelpers();
 		Progress::Percent(45);
-		worldWasChanged = theApp.GetChangesWereMade();
+		worldWasChanged = worldChanges.AreMade();
 		oldLight = playerLightInt;
 		oldTestMode = ogame->game_testmode;
 		ogame->GetTime(oldDay, oldHour, oldMinute);
@@ -356,7 +356,7 @@ namespace GOTHIC_ENGINE {
 		SetCollisionsFixForRayCast(true);
 
 		theApp.g_bIsPlayingGame = false;
-		theApp.SetChangesWereMade(worldWasChanged);
+		worldChanges.Set(worldWasChanged);
 
 		if (oldLight > 0)
 		{

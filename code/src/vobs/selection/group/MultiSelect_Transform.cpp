@@ -158,7 +158,7 @@ namespace GOTHIC_ENGINE {
             UpdatePfxBbox(entry.vob);
         }
         for (auto camera : cameras) camera->Refresh();
-        theApp.SetChangesWereMade(true);
+        worldChanges.Set(true);
     }
 
     int MultiSelect::Translate(float x, float y, float z, bool continuous) {
@@ -172,7 +172,7 @@ namespace GOTHIC_ENGINE {
     int MultiSelect::Transform(float x, float y, float z, bool rotationMode, bool continuous) {
         if (rotationMode ? !SpacerSelection::ValidAngles(x,y,z) : !SpacerSelection::ValidOffset(x,y,z)) return -3;
         if (!ogame || !ogame->GetWorld() || theApp.isExit || theApp.g_bIsPlayingGame
-            || theApp.camMan.cameraRun || theApp.GetPickMode() != SWM_MULTISELECT) return -1;
+            || theApp.camMan.cameraRun || picking.GetPickMode() != SWM_MULTISELECT) return -1;
         if (x == 0 && y == 0 && z == 0) return 0;
         if (!continuous || (!activeGroupMove.entries.empty() && activeGroupMove.rotationMode != rotationMode))
             EndTranslation();
@@ -227,7 +227,7 @@ namespace GOTHIC_ENGINE {
 
     int MultiSelect::UndoTranslation() {
         if (!ogame || !ogame->GetWorld() || theApp.isExit || theApp.g_bIsPlayingGame
-            || theApp.camMan.cameraRun || theApp.GetPickMode() != SWM_MULTISELECT) return -1;
+            || theApp.camMan.cameraRun || picking.GetPickMode() != SWM_MULTISELECT) return -1;
         EndTranslation();
         if (groupMoveUndo.empty()) return 0;
         if (!ValidateGroupMove(groupMoveUndo.back())) {

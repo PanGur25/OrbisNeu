@@ -7,6 +7,7 @@ namespace GOTHIC_ENGINE {
 	{
 		DWORD offset;
 		DWORD size;
+		std::string disk; // not in an archive: the whole path of the file, see LocalFolder.h
 	};
 
 	class ModArchive
@@ -15,12 +16,17 @@ namespace GOTHIC_ENGINE {
 		std::string path; // from the folder of the game: Data\ModVDF\My.mod
 		std::string name; // My.mod
 		DWORD time;       // of the archive, in the format of DOS. Of two archives the game prefers the newer one
+		bool folder;      // not an archive, but a folder with loose files
+		ULONGLONG stamp;  // of the file on the disk: another one, if the archive was replaced
 		bool packed;      // Union can pack the files inside. The game reads them, this class does not
 
 		// by the path in capital letters: \_WORK\DATA\SCRIPTS\_COMPILED\GOTHIC.DAT
 		std::unordered_map<std::string, ModFile> files;
 
 		bool Read(const std::string& gameFolder, const std::string& path);
+
+		// Time and size of a file in one number, 0: there is no such file
+		static ULONGLONG GetStamp(const std::string& disk);
 
 	private:
 		struct Head

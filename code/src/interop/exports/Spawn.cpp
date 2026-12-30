@@ -5,15 +5,15 @@ namespace GOTHIC_ENGINE {
 	{
 		__declspec(dllexport) void Extern_Spawn_ClearList()
 		{
-			theApp.ClearRespList();
+			respawnView.Clear();
 
 			
-			ogame->GetWorldTimer()->GetTime(theApp.spawnHour, theApp.spawnMinute);
+			respawnView.RememberTime();
 
 #if ENGINE == Engine_G2A
 			zCSkyControler_Outdoor* skyCtrl = dynamic_cast<zCSkyControler_Outdoor*>(ogame->GetWorld()->GetActiveSkyControler());
 
-			if (skyCtrl && theApp.IsDx11Active())
+			if (skyCtrl && dx11View.IsActive())
 			{
 				if (skyCtrl->rainFX.outdoorRainFXWeight == 0)
 				{
@@ -27,27 +27,27 @@ namespace GOTHIC_ENGINE {
 		__declspec(dllexport) void Extern_Spawn_AddInList()
 		{
 			CString funcName = Stack_PeekString();
-			theApp.AddRespListFunc(funcName);
+			respawnView.AddFunction(funcName);
 		}
 
 		__declspec(dllexport) void Extern_Spawn_Collect()
 		{
-			theApp.CollectRestList();
+			respawnView.Collect();
 
-			ogame->GetWorldTimer()->SetTime(theApp.spawnHour, theApp.spawnMinute);
+			respawnView.ReturnTime();
 
 		}
 
 		__declspec(dllexport) void Extern_Spawn_ClearFuncList()
 		{
-			theApp.ClearSpawnFuncList();
+			respawnView.ClearFunctions();
 		}
 
 		__declspec(dllexport) void Extern_Spawn_SetRadius(int radius)
 		{
-			zClamp(radius, 2000, 25000);
+			zClamp(radius, (int)RespawnView::MIN_RADIUS, (int)RespawnView::MAX_RADIUS);
 
-			theApp.showRespawnOnVobsRadius = radius;
+			respawnView.radius = radius;
 
 		}
 	}

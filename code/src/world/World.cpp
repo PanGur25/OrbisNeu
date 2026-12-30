@@ -83,7 +83,7 @@ namespace GOTHIC_ENGINE {
 
 	
 
-	void SpacerApp::RemoveBadLevelCompoVisual()
+	void WorldFiles::RemoveBadLevelCompoVisual()
 	{
 		zCVob* foundVob = NULL;
 
@@ -98,6 +98,8 @@ namespace GOTHIC_ENGINE {
 		{
 			auto vob = resultList.GetSafe(i);
 
+			missingVisuals.Forget(vob); // a missing one is removed too
+
 			if (vob && vob->visual && (vob->visual->GetVisualName().Contains(".3ds")
 				|| vob->visual->GetVisualName().Contains(".3DS")))
 			{
@@ -110,23 +112,6 @@ namespace GOTHIC_ENGINE {
 		}
 
 	}
-
-	zCVob* SpacerApp::GetParentVob(zCVob* candidate)
-	{
-		if (candidate) return candidate;
-
-		zCTree<zCVob>* tree = ogame->GetWorld()->globalVobTree.GetFirstChild();
-		while (tree)
-		{
-			if (tree->GetData() && tree->GetData()->GetVobType() == zVOB_TYPE_LEVEL_COMPONENT)
-			{
-				return tree->GetData();
-			}
-			tree = tree->GetNextChild();
-		}
-		return 0;
-	}
-
 
 	void AddChildsToList(zCTree<zCVob>* node)
 	{

@@ -150,7 +150,7 @@ namespace GOTHIC_ENGINE {
 	//=========================================================================
 	std::vector<VisualReportEntry> pListReport;
 
-	void SpacerApp::GenerateLocationReport(CString path)
+	void VisualCatalog::GenerateLocationReport(CString path)
 	{
 
 		pListReport.clear();

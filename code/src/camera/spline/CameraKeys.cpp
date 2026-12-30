@@ -36,7 +36,7 @@ namespace GOTHIC_ENGINE {
 			auto onSelect = (onSelectVob)GetProcAddress(theApp.module, "OnSelectVob");
 			onSelect((int)pKey);
 
-			theApp.SelectObject(pKey);
+			vobProperties.SelectObject(pKey);
 
 
 		}
@@ -55,7 +55,7 @@ namespace GOTHIC_ENGINE {
 			auto onSelect = (onSelectVob)GetProcAddress(theApp.module, "OnSelectVob");
 			onSelect((int)pKey);
 	
-			theApp.SelectObject(pKey);
+			vobProperties.SelectObject(pKey);
 			
 			
 		}
@@ -74,7 +74,7 @@ namespace GOTHIC_ENGINE {
 			cur_cam->RemoveCamKey(pKey);
 
 			//cmd << "try to remove cam key by index: " << index << endl;
-			theApp.RemoveVob(pKey);
+			vobRemover.RemoveVob(pKey);
 
 
 			cur_cam = tempObj;
@@ -84,7 +84,7 @@ namespace GOTHIC_ENGINE {
 			auto onSelect = (onSelectVob)GetProcAddress(theApp.module, "OnSelectVob");
 			onSelect((int)cur_cam);
 
-			theApp.SelectObject(cur_cam);
+			vobProperties.SelectObject(cur_cam);
 
 		}
 	}
@@ -102,7 +102,7 @@ namespace GOTHIC_ENGINE {
 			cur_cam->RemoveTargetKey(pKey);
 
 			//cmd << "try to remove target key by index: " << index << endl;
-			theApp.RemoveVob(pKey);
+			vobRemover.RemoveVob(pKey);
 
 
 			cur_cam = tempObj;
@@ -112,7 +112,7 @@ namespace GOTHIC_ENGINE {
 			auto onSelect = (onSelectVob)GetProcAddress(theApp.module, "OnSelectVob");
 			onSelect((int)cur_cam);
 	
-			theApp.SelectObject(cur_cam);
+			vobProperties.SelectObject(cur_cam);
 
 		}
 	}

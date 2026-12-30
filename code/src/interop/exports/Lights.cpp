@@ -10,7 +10,7 @@ namespace GOTHIC_ENGINE {
 			zCVobLightPreset* preset = zNEW(zCVobLightPreset);
 
 			preset->presetName = presetName.ToChar();
-			theApp.UpdateLightPresetData(preset->lightData);
+			lightEditor.UpdateLightPresetData(preset->lightData);
 
 			zCVobLight::lightPresetList.Insert(preset);
 		}
@@ -19,7 +19,7 @@ namespace GOTHIC_ENGINE {
 		{
 			CString presetName = Stack_PeekString();
 
-			int idx = theApp.GetLightPresetIdx(presetName);
+			int idx = lightEditor.GetLightPresetIdx(presetName);
 			zCVobLightPreset* preset = zCVobLight::lightPresetList.GetSafe(idx);
 
 			zRELEASE(preset);
@@ -36,7 +36,7 @@ namespace GOTHIC_ENGINE {
 			CString currentPresetName = Stack_PeekString();
 			CString newPresetName = Stack_PeekString();
 
-			int idx = theApp.GetLightPresetIdx(currentPresetName);
+			int idx = lightEditor.GetLightPresetIdx(currentPresetName);
 
 			zCVobLightPreset* preset = zCVobLight::lightPresetList.GetSafe(idx);
 			preset->presetName = newPresetName.ToChar();
@@ -64,42 +64,42 @@ namespace GOTHIC_ENGINE {
 
 		_declspec(dllexport) int Extern_Light_UpdatePresetFromLightVob()
 		{
-			if (!theApp.vobLightSelected)
+			if (!lightEditor.vobLightSelected)
 				return false;
 
 			CString presetName = Stack_PeekString();
-			int idx = theApp.GetLightPresetIdx(presetName);
+			int idx = lightEditor.GetLightPresetIdx(presetName);
 
 			zCVobLightPreset* preset = zCVobLight::lightPresetList.GetSafe(idx);
-			preset->lightData = theApp.vobLightSelected->lightData;
+			preset->lightData = lightEditor.vobLightSelected->lightData;
 
-			theApp.UpdateLightPresetView(preset->lightData);
+			lightEditor.UpdateLightPresetView(preset->lightData);
 
 			return true;
 		}
 
 		_declspec(dllexport) void Extern_Light_UsePresetOnLightVob()
 		{
-			if (!theApp.vobLightSelected)
+			if (!lightEditor.vobLightSelected)
 				return;
 
 			CString presetName = Stack_PeekString();
-			theApp.vobLightSelected->SetByPreset(presetName);
+			lightEditor.vobLightSelected->SetByPreset(presetName);
 
 			zCArchiver* arch = zarcFactory->CreateArchiverWrite(zARC_MODE_ASCII_PROPS, FALSE, 0);
 
 			arch->SetStringEOL(zSTRING("\n"));
-			arch->WriteObject(theApp.vobLightSelected);
+			arch->WriteObject(lightEditor.vobLightSelected);
 			zSTRING arcString;
 			arch->GetBufferString(arcString);
 
-			theApp.SetProperties(arcString, "zCVobLight");
+			vobProperties.SetProperties(arcString, "zCVobLight");
 		}
 
 		__declspec(dllexport) void Extern_Light_QueryPresetData()
 		{
 			CString presetName = Stack_PeekString();
-			int idx = theApp.GetLightPresetIdx(presetName);
+			int idx = lightEditor.GetLightPresetIdx(presetName);
 
 			zCVobLightPreset* preset = zCVobLight::lightPresetList.GetSafe(idx);
 
@@ -109,7 +109,7 @@ namespace GOTHIC_ENGINE {
 				return;
 			}
 
-			theApp.UpdateLightPresetView(preset->lightData);
+			lightEditor.UpdateLightPresetView(preset->lightData);
 		}
 
 		__declspec(dllexport) void Extern_Light_CreateVob()
@@ -117,7 +117,7 @@ namespace GOTHIC_ENGINE {
 			CString vobName = Stack_PeekString();
 			CString presetName = Stack_PeekString();
 			OutFile("Extern_Light_CreateVob: vob " + A vobName, true);
-			theApp.CreateLightVob(vobName, presetName);
+			vobCreator.CreateLightVob(vobName, presetName);
 		}
 
 		__declspec(dllexport) int Extern_Light_ApplyChanges()
@@ -125,19 +125,19 @@ namespace GOTHIC_ENGINE {
 			CString presetName = Stack_PeekString();
 			const char* newVobName = Stack_PeekString();
 
-			if (theApp.vobLightSelected)
+			if (lightEditor.vobLightSelected)
 			{
-				theApp.vobLightSelected->objectName = newVobName;
-				theApp.UpdateLightPresetData(theApp.vobLightSelected->lightData);
+				lightEditor.vobLightSelected->objectName = newVobName;
+				lightEditor.UpdateLightPresetData(lightEditor.vobLightSelected->lightData);
 
 				zCArchiver* arch = zarcFactory->CreateArchiverWrite(zARC_MODE_ASCII_PROPS, FALSE, 0);
 
 				arch->SetStringEOL(zSTRING("\n"));
-				arch->WriteObject(theApp.vobLightSelected);
+				arch->WriteObject(lightEditor.vobLightSelected);
 				zSTRING arcString;
 				arch->GetBufferString(arcString);
 
-				theApp.SetProperties(arcString, "zCVobLight");
+				vobProperties.SetProperties(arcString, "zCVobLight");
 
 				return false;
 			}
@@ -145,10 +145,10 @@ namespace GOTHIC_ENGINE {
 			if (presetName == "")
 				return false;
 
-			int idx = theApp.GetLightPresetIdx(presetName);
+			int idx = lightEditor.GetLightPresetIdx(presetName);
 			zCVobLightPreset* preset = zCVobLight::lightPresetList.GetSafe(idx);
 
-			theApp.UpdateLightPresetData(preset->lightData);
+			lightEditor.UpdateLightPresetData(preset->lightData);
 
 			return true;
 		}
@@ -162,24 +162,24 @@ namespace GOTHIC_ENGINE {
 			if (presetName == "")
 				return false;
 
-			int idx = theApp.GetLightPresetIdx(presetName);
+			int idx = lightEditor.GetLightPresetIdx(presetName);
 			zCVobLightPreset* preset = zCVobLight::lightPresetList.GetSafe(idx);
 			if (!preset)
 				return false;
 
 			cmd << "Preset update: " << presetName << endl;
 
-			theApp.UpdateLightPresetData(preset->lightData);
+			lightEditor.UpdateLightPresetData(preset->lightData);
 			return true;
 		}
 
 		__declspec(dllexport) void Extern_Light_DynamicCompile(bool toggle)
 		{
-			theApp.dynLightCompile = toggle;
+			worldCompiler.dynLightCompile = toggle;
 
-			if (theApp.dynLightCompile && theApp.vobLightSelected)
+			if (worldCompiler.dynLightCompile && lightEditor.vobLightSelected)
 			{
-				theApp.DoCompileLight(1, 15);
+				worldCompiler.DoCompileLight(1, 15);
 				PlaySoundGame(ToStr "CS_IAI_ME_ME");
 			}
 		}

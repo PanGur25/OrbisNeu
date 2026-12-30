@@ -13,6 +13,24 @@ namespace GOTHIC_ENGINE {
 		std::string archive; // the whole path of the archive on the disk
 		std::string name;    // My.mod
 		ModFile file;
+
+		bool IsLocal() const { return !file.disk.empty(); } // from the folder of the world, it goes before the game
+	};
+
+	// What works together at one moment
+	struct ModIndex
+	{
+		std::vector<std::string> switchedOn;
+		std::vector<ModArchive> archives; // the most important one is the first
+		std::vector<std::string> failed;
+		std::map<std::string, ULONGLONG> stamps; // of all archives of the list, also of the failed ones
+		std::vector<std::pair<std::string, std::string>> misspelled; // folders: what was found, what the game expects
+		std::map<std::string, std::string> folders; // of the local folder, see LocalFolder.h
+
+		// only for what the editor reads itself
+		std::unordered_map<std::string, size_t> files;                     // path -> number of the archive
+		std::unordered_map<std::string, std::vector<std::string>> byName;  // name -> paths
+		std::set<std::string> hidden;                                      // compiled files which do not fit the local source
 	};
 
 	class ModList
@@ -26,8 +44,34 @@ namespace GOTHIC_ENGINE {
 		// Is the list in the settings another one than the list which works now
 		bool IsChanged(const std::string& setting) const;
 
+		// The archives of the list which are other files on the disk now than when they were read, and their new stamps
+		std::map<std::string, ULONGLONG> GetReplaced() const;
+
+		// The list which works now, as it is written in the settings
+		std::string GetSetting() const;
+
 		// Takes the list from the settings. What the engine has read before stays in the memory, see ModSwitch.cpp
 		void Switch(const std::string& setting);
+
+		// The paths of the files which would be new, gone or from another archive with this list
+		std::vector<std::string> Compare(const std::string& setting) const;
+
+		// The world which is going to be opened. True: the resources next to it are other ones than before, see LocalFolder.h
+		bool SetWorld(const std::string& world);
+		const std::string& GetGameFolder() const { return gameFolder; }
+		const std::string& GetLocalFolder() const { return localFolder; }
+		void ReadLocalAgain();
+
+		// Between the path on the disk and the one in the game, \_WORK\DATA\...
+		bool IsLocal(const std::string& disk) const;
+		std::string ToGamePath(const std::string& disk) const;
+		std::string ToDisk(const std::string& path) const;
+
+		// A compiled file of the game or of an archive which must not be used: the folder of the world has another source
+		bool Hides(const char* path) const;
+
+		// Where the engine has to write this compiled file, or an empty text if its own place is right
+		std::string PlaceCompiled(const std::string& disk);
 
 		// Is there such a file in a mod which is on
 		bool Has(const char* path) const;
@@ -47,14 +91,9 @@ namespace GOTHIC_ENGINE {
 		std::vector<std::string> GetNames() const;
 
 	private:
-		std::string gameFolder; // with the slash at the end
-		std::vector<std::string> switchedOn;
-		std::vector<ModArchive> archives; // the most important one is the first
-		std::vector<std::string> failed;
-
-		// only for the archives which the editor reads itself
-		std::unordered_map<std::string, size_t> files;                     // path -> number of the archive
-		std::unordered_map<std::string, std::vector<std::string>> byName;  // name -> paths
+		std::string gameFolder;  // with the slash at the end
+		std::string localFolder; // without it. Empty: the world has no resources of its own
+		ModIndex now;
 
 		// what works until the end of the program
 		std::set<std::string> imported; // compressed archives
@@ -63,6 +102,7 @@ namespace GOTHIC_ENGINE {
 		mutable CRITICAL_SECTION lock; // the engine loads textures and sounds in other threads
 
 		void Read(const std::string& setting);
+		void Build(const std::string& setting, ModIndex& index) const;
 		void ImportPacked();
 		bool NeedsRestart() const;
 	};

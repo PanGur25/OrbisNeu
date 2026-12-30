@@ -119,14 +119,14 @@ namespace GOTHIC_ENGINE {
 		}
 
 
-		if (!IsDx11Active())
+		if (!dx11View.IsActive())
 		{
 			//if (zrenderer) zrenderer->Vid_SetScreenMode(zRND_SCRMODE_HIDE);
 		}
 
-		filterPickVobIndex = 0;
+		picking.filterPickVobIndex = 0;
 
-		SetExportsFuncs();
+		exports.Load(module);
 
 		//cmd << "options" << endl;
 		options.Init();
@@ -191,13 +191,10 @@ namespace GOTHIC_ENGINE {
 		*(bool*)0x008C2B50 = false;
 #endif
 
-		showRespawnOnVobsRadius = options.GetIntVal("showSpawnListRadius");
+		const int radius = options.GetIntVal("showSpawnListRadius");
+		const bool fits = radius >= RespawnView::MIN_RADIUS && radius <= RespawnView::MAX_RADIUS;
 
-
-		if (showRespawnOnVobsRadius < 2000 || showRespawnOnVobsRadius > 25000)
-		{
-			showRespawnOnVobsRadius = 7500;
-		}
+		respawnView.radius = fits ? radius : RespawnView::USUAL_RADIUS;
 
 		spacerWasInit = true;
 

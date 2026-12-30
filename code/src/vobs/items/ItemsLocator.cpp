@@ -271,7 +271,7 @@ namespace GOTHIC_ENGINE {
 
 				if (auto pItem = dynamic_cast<oCItem*>(resVobList.GetSafe(i)))
 				{
-					if (pItem == theApp.currenItemRender || pItem == theApp.currentVobRender)
+					if (pItem == helperVobs.currenItemRender || pItem == helperVobs.currentVobRender)
 					{
 						continue;
 					}

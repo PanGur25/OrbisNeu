@@ -1,8 +1,8 @@
-// Supported with union (c) 2020 Union team
-// Union SOURCE file
+// Macros: a list of commands which the editor runs one after another
 
 namespace GOTHIC_ENGINE {
-	// Add your code here . . .
+
+	Macros macros;
 
 	struct MacrosEntry
 	{
@@ -13,14 +13,14 @@ namespace GOTHIC_ENGINE {
 
 	zCArray<MacrosEntry*> pList;
 
-	void SpacerApp::Macros_Clean()
+	void Macros::Clean()
 	{
 		//cmd << "Macros_Clean" << endl;
 		pList.DeleteListDatas();
 	}
 
 
-	void SpacerApp::Macros_Run()
+	void Macros::Run()
 	{
 		cmd << "Macros_Run" << endl;
 
@@ -31,7 +31,7 @@ namespace GOTHIC_ENGINE {
 		Stack_PushString("#FF00000");
 		pointer();
 
-		int saveValue = options.GetIntVal("g1SkipLod");
+		int saveValue = theApp.options.GetIntVal("g1SkipLod");
 
 		for (int i = 0; i < pList.GetNumInList(); i++)
 		{
@@ -49,54 +49,54 @@ namespace GOTHIC_ENGINE {
 
 				switch (entry->type)
 				{
-					case MacrosType::MT_RESET: this->Reset(); break;
+					case MacrosType::MT_RESET: theApp.Reset(); break;
 
-					case MacrosType::MT_COMPILE_LIGHT_HIGH: this->DoCompileLight(3, 0); break;
-					case MacrosType::MT_COMPILE_LIGHT_MID: this->DoCompileLight(2, 0); break;
-					case MacrosType::MT_COMPILE_LIGHT_LOW: this->DoCompileLight(1, 0); break;
-					case MacrosType::MT_COMPILE_LIGHT_VERTEX: this->DoCompileLight(0, 0); break;
+					case MacrosType::MT_COMPILE_LIGHT_HIGH: worldCompiler.DoCompileLight(3, 0); break;
+					case MacrosType::MT_COMPILE_LIGHT_MID: worldCompiler.DoCompileLight(2, 0); break;
+					case MacrosType::MT_COMPILE_LIGHT_LOW: worldCompiler.DoCompileLight(1, 0); break;
+					case MacrosType::MT_COMPILE_LIGHT_VERTEX: worldCompiler.DoCompileLight(0, 0); break;
 
 					case MacrosType::MT_COMPILE_WORLD_OUTDOOR_NOLOD: 
 					{
 				
-						options.SetIntVal("g1SkipLod", 1);
-						this->DoCompileWorld(1); 
+						theApp.options.SetIntVal("g1SkipLod", 1);
+						worldCompiler.DoCompileWorld(1); 
 						break;
 					}
 					case MacrosType::MT_COMPILE_WORLD_INDOOR_NOLOD:
 					{
 
-						options.SetIntVal("g1SkipLod", 1);
-						this->DoCompileWorld(0);
+						theApp.options.SetIntVal("g1SkipLod", 1);
+						worldCompiler.DoCompileWorld(0);
 						break;
 					}
 					case MacrosType::MT_COMPILE_WORLD_OUTDOOR: 
 					{
-						options.SetIntVal("g1SkipLod", 0);
-						this->DoCompileWorld(1); 
+						theApp.options.SetIntVal("g1SkipLod", 0);
+						worldCompiler.DoCompileWorld(1); 
 						break;
 					}
 						
 					case MacrosType::MT_COMPILE_WORLD_INDOOR:
 					{
-						options.SetIntVal("g1SkipLod", 0);
-						this->DoCompileWorld(0); 
+						theApp.options.SetIntVal("g1SkipLod", 0);
+						worldCompiler.DoCompileWorld(0); 
 						break;
 					}
 
 					case MacrosType::MT_LOAD_MESH:
 					{
-						if (IsAWorldLoaded())
+						if (theApp.IsAWorldLoaded())
 						{
 							//cmd << " MergeMesh" << endl;
-							this->MergeMesh(entry->arg);
+							worldFiles.MergeMesh(entry->arg);
 						
 						}
 						else
 						{
 
 							//cmd << " LoadMesh" << endl;
-							this->LoadMesh(entry->arg);
+							worldFiles.LoadMesh(entry->arg);
 
 						}
 						break;
@@ -105,39 +105,39 @@ namespace GOTHIC_ENGINE {
 					{
 						//cmd << "Export mesh: " << entry->arg << endl;
 						//cmd << "Export raw: " << entry->raw << endl;
-						this->ExportWorldMesh(entry->arg);
+						worldFiles.ExportWorldMesh(entry->arg);
 						break;
 					}
 
 					case MacrosType::MT_SAVE_WORLD_BIN:
 					{
-						this->SaveWorld(entry->arg, SAVE_ZEN_BIN, 1);
+						worldFiles.SaveWorld(entry->arg, SAVE_ZEN_BIN, 1);
 						break;
 					}
 
 					case MacrosType::MT_SAVE_WORLD_UNCOMPILED_VOBS:
 					{
-						this->SaveWorld(entry->arg, SAVE_ZEN_UC, 1);
+						worldFiles.SaveWorld(entry->arg, SAVE_ZEN_UC, 1);
 						break;
 					}
 
 					case MacrosType::MT_SAVE_WORLD_COMPILED_ASCII:
 					{
-						this->SaveWorld(entry->arg, SAVE_ZEN, 1);
+						worldFiles.SaveWorld(entry->arg, SAVE_ZEN, 1);
 						break;
 					}
 
 					case MacrosType::MT_LOAD_WORLD: 
 					{
-						if (IsAWorldLoaded())
+						if (theApp.IsAWorldLoaded())
 						{
 							
-							this->MergeZen(entry->arg, true); break;
+							worldFiles.MergeZen(entry->arg, true); break;
 						}
 						else
 						{
 
-							this->LoadWorld(entry->arg, LOAD_ZEN_UC, true);
+							worldFiles.LoadWorld(entry->arg, LOAD_ZEN_UC, true);
 
 						}
 						break;
@@ -147,7 +147,7 @@ namespace GOTHIC_ENGINE {
 			}
 		}
 
-		options.SetIntVal("g1SkipLod", saveValue);
+		theApp.options.SetIntVal("g1SkipLod", saveValue);
 
 		if (ogame->GetWorld())
 		{
@@ -169,7 +169,7 @@ namespace GOTHIC_ENGINE {
 		pointer();
 
 		PlaySoundGame(ToStr "CS_IAI_ME_ME");
-		Macros_Clean();
+		Clean();
 
 
 		if (ogame->GetGameWorld())
@@ -181,7 +181,7 @@ namespace GOTHIC_ENGINE {
 	}
 
 
-	void SpacerApp::Macros_Add(CString command, CString raw, MacrosType type)
+	void Macros::Add(CString command, CString raw, MacrosType type)
 	{
 		//cmd << command << " " << type << " " << raw << endl;
 

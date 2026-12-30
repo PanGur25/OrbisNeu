@@ -194,7 +194,7 @@ namespace GOTHIC_ENGINE {
 
 				//cmd << "Remove: " << visual->GetVisualName() << endl;
 
-				theApp.RemoveVob(vob);
+				vobRemover.RemoveVob(vob);
 			}
 		}
 

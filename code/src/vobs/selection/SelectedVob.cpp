@@ -8,7 +8,7 @@ namespace GOTHIC_ENGINE {
 	}
 
 
-	void SpacerApp::ToggleInsertBlocked(bool toggle)
+	void VobCreator::ToggleInsertBlocked(bool toggle)
 	{
 		
 		
@@ -43,56 +43,56 @@ namespace GOTHIC_ENGINE {
 
 		if (vob == NULL)
 		{
-			HideMobInterHelpVobs();
+			mobSlots.Hide();
 		}
 
 
-		if (viewInfo) viewInfo->ClrPrintwin();
+		if (overlay.viewInfo) overlay.viewInfo->ClrPrintwin();
 
 		
 		if (!dynamic_cast<zCVobWaypoint*>(pickedVob))
 		{
-			if (theApp.pickedWaypoint) theApp.pickedWaypoint->SetDrawBBox3D(FALSE);
-			if (theApp.pickedWaypoint2nd) theApp.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
+			if (waynetEditor.pickedWaypoint) waynetEditor.pickedWaypoint->SetDrawBBox3D(FALSE);
+			if (waynetEditor.pickedWaypoint2nd) waynetEditor.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
 
 
-			pickedWaypoint = NULL;
-			pickedWaypoint2nd = NULL;
+			waynetEditor.pickedWaypoint = NULL;
+			waynetEditor.pickedWaypoint2nd = NULL;
 		}
 
-		if (!selectedWpForCreateIsBlocked)
+		if (!waynetEditor.selectedWpForCreateIsBlocked)
 		{
-			selectedWaypointForNet = dynamic_cast<zCVobWaypoint*>(vob);
+			waynetEditor.selectedWaypointForNet = dynamic_cast<zCVobWaypoint*>(vob);
 		}
 
-		if (!s_pLightSphereMesh)
+		if (!lightEditor.s_pLightSphereMesh)
 		{
 #if ENGINE >= Engine_G2
-			s_pLightSphereMesh = zCMesh::Load("SPHERE.3DS", TRUE);
+			lightEditor.s_pLightSphereMesh = zCMesh::Load("SPHERE.3DS", TRUE);
 #else
-			s_pLightSphereMesh = zCMesh::Load("SPHERE.3DS");
+			lightEditor.s_pLightSphereMesh = zCMesh::Load("SPHERE.3DS");
 #endif
 		}
 				
 
-		bool wasVobLightSelected = vobLightSelected != nullptr;
-		vobLightSelected = dynamic_cast<zCVobLight*>(pickedVob);
+		bool wasVobLightSelected = lightEditor.vobLightSelected != nullptr;
+		lightEditor.vobLightSelected = dynamic_cast<zCVobLight*>(pickedVob);
 
-		if (vobLightSelected)
+		if (lightEditor.vobLightSelected)
 		{
-			theApp.UpdateLightPresetView(vobLightSelected->lightData);
+			lightEditor.UpdateLightPresetView(lightEditor.vobLightSelected->lightData);
 
-			Stack_PushString(vobLightSelected->lightPresetInUse.ToChar());
-			Stack_PushString(vobLightSelected->objectName.ToChar());
+			Stack_PushString(lightEditor.vobLightSelected->lightPresetInUse.ToChar());
+			Stack_PushString(lightEditor.vobLightSelected->objectName.ToChar());
 			(callVoidFunc)GetProcAddress(theApp.module, "OnSelectLightVob")();
 
 			(selectMoversTab)GetProcAddress(theApp.module, "SelectLightTab")();
 
-			if (dynLightCompile)
+			if (worldCompiler.dynLightCompile)
 			{
 				int light = theApp.options.GetIntVal("lightCompileType");
 
-				theApp.DoCompileLight(light, 15);
+				worldCompiler.DoCompileLight(light, 15);
 				PlaySoundGame(ToStr "CS_IAI_ME_ME");
 			}
 		}
@@ -164,11 +164,11 @@ namespace GOTHIC_ENGINE {
 			
 		}
 
-		pickedWaypoint = dynamic_cast<zCVobWaypoint*>(pickedVob);
+		waynetEditor.pickedWaypoint = dynamic_cast<zCVobWaypoint*>(pickedVob);
 
-		moverVob = dynamic_cast<zCMover*>(vob);
-		triggerVob = dynamic_cast<zCTrigger*>(vob);
-		triggerBaseVob = dynamic_cast<zCTriggerBase*>(vob);
+		triggerEditor.moverVob = dynamic_cast<zCMover*>(vob);
+		triggerEditor.triggerVob = dynamic_cast<zCTrigger*>(vob);
+		triggerEditor.triggerBaseVob = dynamic_cast<zCTriggerBase*>(vob);
 
 
 		if (options.GetIntVal("selectVobTab") && (dynamic_cast<zCVobWaypoint*>(pickedVob) || dynamic_cast<zCWaypoint*>(pickedVob) || dynamic_cast<zCVobSpot*>(pickedVob)))
@@ -178,7 +178,7 @@ namespace GOTHIC_ENGINE {
 			(selectMoversTab)GetProcAddress(theApp.module, "SelectWPTab")();
 		}
 
-		SetMover();
+		triggerEditor.SetMover();
 
 
 		CALL_OnSelectVob(vob);
@@ -186,8 +186,10 @@ namespace GOTHIC_ENGINE {
 
 	}
 
+	MatrixUpdate matrixUpdate;
+
 	// update matrix after we change vob matrix via controls
-	void SpacerApp::UpdateMatrix::UpdateTimers()
+	void MatrixUpdate::UpdateTimers()
 	{
 		if (!active)
 		{
@@ -212,7 +214,7 @@ namespace GOTHIC_ENGINE {
 		}
 	}
 
-	void SpacerApp::UpdateMatrix::CallUpdate()
+	void MatrixUpdate::CallUpdate()
 	{
 
 		auto pVob = theApp.GetSelectedVob();
@@ -223,7 +225,7 @@ namespace GOTHIC_ENGINE {
 			return;
 		}
 
-		theApp.SelectObject(pVob, true, true);
+		vobProperties.SelectObject(pVob, true, true);
 		
 	}
 }

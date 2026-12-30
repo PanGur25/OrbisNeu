@@ -2,12 +2,14 @@
 // Union SOURCE file
 
 namespace GOTHIC_ENGINE {
+
+	VobTypeHighlight vobTypeHighlight;
 	// Add your code here . . .
 
-	void SpacerApp::VobTypeHighLight_Visual_Loop()
+	void VobTypeHighlight::VisualLoop()
 	{
 		zCWorld* world = ogame->GetWorld();
-		zCVob* pickedVob = GetSelectedVob();
+		zCVob* pickedVob = theApp.GetSelectedVob();
 		zCVob* camVob = ogame->GetCamera()->connectedVob;
 		zCCamera* cam = ogame->GetCamera();
 		zVEC3 camPos = camVob->GetPositionWorld();
@@ -55,17 +57,17 @@ namespace GOTHIC_ENGINE {
 			}
 		}
 
-		vobVisualCache.erase(currentVobRender);
-		vobVisualCache.erase(currenItemRender);
-		vobVisualCache.erase(floorVob);
-		vobVisualCache.erase(bboxMaxsVob);
-		vobVisualCache.erase(bboxMinsVob);
+		vobVisualCache.erase(helperVobs.currentVobRender);
+		vobVisualCache.erase(helperVobs.currenItemRender);
+		vobVisualCache.erase(helperVobs.floorVob);
+		vobVisualCache.erase(bboxEditor.bboxMaxsVob);
+		vobVisualCache.erase(bboxEditor.bboxMinsVob);
 		vobVisualCache.erase(pickedVob);
 		vobVisualCache.erase(ogame->GetCameraVob());
 		vobVisualCache.erase(pfxManager.testVob);
-		vobVisualCache.erase(floorVob);
+		vobVisualCache.erase(helperVobs.floorVob);
 		vobVisualCache.erase(pfxEditorVob);
-		vobVisualCache.erase(pLightDx11);
+		vobVisualCache.erase(dx11View.pLightDx11);
 
 		for (auto& it : vobVisualCache)
 		{
@@ -97,24 +99,24 @@ namespace GOTHIC_ENGINE {
 
 	}
 
-	void SpacerApp::VobTypeHighLight_Loop()
+	void VobTypeHighlight::Loop()
 	{
 		// overlap pick menu: green bbox of the candidate under the mouse
 		// (before the early returns: this loop runs during the vob render pass)
-		if (pickMenuHoverVob)
+		if (picking.pickMenuHoverVob)
 		{
-			if (pickMenuHoverVob->CastTo<zCVobLight>()
-				|| pickMenuHoverVob->CastTo<zCVobSound>()
-				|| pickMenuHoverVob->CastTo<zCVobWaypoint>()
-				|| pickMenuHoverVob->CastTo<zCVobSpot>())
+			if (picking.pickMenuHoverVob->CastTo<zCVobLight>()
+				|| picking.pickMenuHoverVob->CastTo<zCVobSound>()
+				|| picking.pickMenuHoverVob->CastTo<zCVobWaypoint>()
+				|| picking.pickMenuHoverVob->CastTo<zCVobSpot>())
 			{
 				// the light/sound/wp/fp bbox is the huge radius (or none) -
 				// draw a small manual box around its center so the
 				// highlight is visible; wp/fp share the light box
-				zVEC3 center = pickMenuHoverVob->GetPositionWorld();
+				zVEC3 center = picking.pickMenuHoverVob->GetPositionWorld();
 				zTBBox3D box;
 
-				if (pickMenuHoverVob->CastTo<zCVobSound>())
+				if (picking.pickMenuHoverVob->CastTo<zCVobSound>())
 				{
 					// the sound box: higher above the vob position and a
 					// bit taller (separate from the light box)
@@ -136,12 +138,12 @@ namespace GOTHIC_ENGINE {
 				box.Draw(GFX_GREEN);
 			}
 			else
-				pickMenuHoverVob->bbox3D.Draw(GFX_GREEN);
+				picking.pickMenuHoverVob->bbox3D.Draw(GFX_GREEN);
 		}
 
 		if (vobListVisualActive)
 		{
-			VobTypeHighLight_Visual_Loop();
+			VisualLoop();
 			return;
 		}
 
@@ -150,7 +152,7 @@ namespace GOTHIC_ENGINE {
 			return;
 		}
 
-		int type = theApp.vobListSelectedIndex;
+		int type = vobListSelectedIndex;
 
 		if (type == 0)
 		{
@@ -158,7 +160,7 @@ namespace GOTHIC_ENGINE {
 		}
 
 		zCWorld* world = ogame->GetWorld();
-		zCVob* pickedVob = GetSelectedVob();
+		zCVob* pickedVob = theApp.GetSelectedVob();
 		zCVob* camVob = ogame->GetCamera()->connectedVob;
 		zCCamera* cam = ogame->GetCamera();
 		zVEC3 camPos = camVob->GetPositionWorld();
@@ -190,11 +192,11 @@ namespace GOTHIC_ENGINE {
 
 			if (!pVob) continue;
 
-			if (pVob == theApp.currentVobRender
-				|| pVob == theApp.currenItemRender
-				|| pVob == theApp.floorVob
-				|| pVob == theApp.bboxMaxsVob
-				|| pVob == theApp.bboxMinsVob
+			if (pVob == helperVobs.currentVobRender
+				|| pVob == helperVobs.currenItemRender
+				|| pVob == helperVobs.floorVob
+				|| pVob == bboxEditor.bboxMaxsVob
+				|| pVob == bboxEditor.bboxMinsVob
 				|| IsSpacerVob(pVob)
 				|| pVob == pickedVob
 				)

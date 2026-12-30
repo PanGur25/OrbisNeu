@@ -71,7 +71,7 @@ namespace GOTHIC_ENGINE {
 		{
 			if (auto pVob = theApp.GetSelectedVob())
 			{
-				theApp.SelectObject(pVob);
+				vobProperties.SelectObject(pVob);
 			}
 		}
 
@@ -100,14 +100,14 @@ namespace GOTHIC_ENGINE {
 
 		__declspec(dllexport) void SPC_RemoveVob(zCVob* pVob)
 		{
-			theApp.RemoveVob(pVob);
+			vobRemover.RemoveVob(pVob);
 		}
 
 
 		__declspec(dllexport) void SPC_RemoveAllChilds(zCVob* pVob)
 		{
 			theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, FALSE);
-			theApp.RemoveAllChilds(pVob);
+			vobRemover.RemoveAllChilds(pVob);
 			theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, TRUE);
 		}
 
@@ -127,7 +127,7 @@ namespace GOTHIC_ENGINE {
 				auto onSelect = (onSelectVob)GetProcAddress(theApp.module, "OnSelectVob");
 				onSelect((int)pVob);
 
-				theApp.SelectObject(pVob);
+				vobProperties.SelectObject(pVob);
 
 				return theApp.GetSelectedVob() == pVob;
 			}
@@ -146,12 +146,12 @@ namespace GOTHIC_ENGINE {
 
 		__declspec(dllexport) void SPC_SetNextInsertBlocked(int value)
 		{
-			theApp.nextInsertBlocked = (bool)value;
+			vobCreator.nextInsertBlocked = (bool)value;
 		}
 
 		__declspec(dllexport) int SPC_GetNextInsertBlocked()
 		{
-			return (int)theApp.nextInsertBlocked;
+			return (int)vobCreator.nextInsertBlocked;
 		}
 
 		/*__declspec(dllexport) BOOL SPC_SelectObjects(zCArray<zCVob*>& arr_vobs)

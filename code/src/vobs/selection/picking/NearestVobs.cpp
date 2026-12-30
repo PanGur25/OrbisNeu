@@ -33,7 +33,7 @@ namespace GOTHIC_ENGINE {
 
 		zVEC3 normCamera = camVob->GetAtVectorWorld().Normalize();
 
-		int type = theApp.vobListSelectedIndex;
+		int type = vobTypeHighlight.vobListSelectedIndex;
 		zCArray<zCVob*>resVobList;
 		zCArray<zCVob*>finalResultList;
 
@@ -63,11 +63,11 @@ namespace GOTHIC_ENGINE {
 
 			if (
 				!pVob 
-				|| pVob == theApp.currentVobRender 
-				|| pVob == theApp.currenItemRender 
-				|| pVob == theApp.floorVob 
-				|| pVob == theApp.bboxMaxsVob
-				|| pVob == theApp.bboxMinsVob
+				|| pVob == helperVobs.currentVobRender 
+				|| pVob == helperVobs.currenItemRender 
+				|| pVob == helperVobs.floorVob 
+				|| pVob == bboxEditor.bboxMaxsVob
+				|| pVob == bboxEditor.bboxMinsVob
 				|| IsSpacerVob(pVob)
 				)
 			{
@@ -209,8 +209,8 @@ namespace GOTHIC_ENGINE {
 
 			if (nextVob && (nextVob->GetDistanceToVob(*ogame->GetCamera()->connectedVob) <= radius * 2) 
 				&& nextVob != ogame->GetCamera()->connectedVob
-				&& nextVob != theApp.currentVobRender 
-				&& nextVob != theApp.currenItemRender
+				&& nextVob != helperVobs.currentVobRender 
+				&& nextVob != helperVobs.currenItemRender
 				&& !IsSpacerVob(nextVob)
 				)
 			{

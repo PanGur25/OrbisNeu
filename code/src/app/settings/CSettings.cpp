@@ -168,7 +168,7 @@ namespace GOTHIC_ENGINE {
 			if (zmusic) zmusic->SetVolume((float)GetIntVal("musicVolume") / 100.0f);
 
 
-			theApp.turnWpMode = (TurnWpMode)GetIntVal("wpTurnOn");
+			vobCreator.turnWpMode = (TurnWpMode)GetIntVal("wpTurnOn");
 			SetRangeVobs();
 			SetRangeWorld();
 

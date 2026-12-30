@@ -24,7 +24,7 @@ namespace GOTHIC_ENGINE {
 
 		zCVob* pickedVob = theApp.GetSelectedVob();
 
-		auto pickMode = theApp.GetPickMode();
+		auto pickMode = picking.GetPickMode();
 
 
 		if (!zinput->GetMouseButtonPressedRight() && pickMode == SWM_MATERIALS)

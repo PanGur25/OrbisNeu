@@ -38,7 +38,7 @@ namespace GOTHIC_ENGINE {
 	void HelperMeshes::Hide(zCVob* vob)
 	{
 		// without a visual of its own: the engine hides the mesh, only the DX11 renderer does not
-		const bool drawn = vob->visual ? IsHelperMesh(vob->visual) : theApp.IsDx11Active();
+		const bool drawn = vob->visual ? IsHelperMesh(vob->visual) : dx11View.IsActive();
 
 		if (!drawn || !vob->showVisual) return;
 

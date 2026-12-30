@@ -61,7 +61,7 @@ namespace GOTHIC_ENGINE {
 		if (debugInfo) cmd << "Load3DS_Union: " << fileName;
 
 
-		dontCreateOBBOXOnLocationLoad = theApp.options.GetIntVal("bFastLoad3DSLocation") && (theApp.isMergingMeshNow || theApp.isLoadingMeshNow);
+		dontCreateOBBOXOnLocationLoad = theApp.options.GetIntVal("bFastLoad3DSLocation") && (worldFiles.isMergingMeshNow || worldFiles.isLoadingMeshNow);
 
 
 		if (dontCreateOBBOXOnLocationLoad)
@@ -177,7 +177,7 @@ namespace GOTHIC_ENGINE {
 		if (debugInfo) cmd << "Load3DS_Union: " << fileName;
 
 
-		dontCreateOBBOXOnLocationLoad = theApp.options.GetIntVal("bFastLoad3DSLocation") && (theApp.isMergingMeshNow || theApp.isLoadingMeshNow);
+		dontCreateOBBOXOnLocationLoad = theApp.options.GetIntVal("bFastLoad3DSLocation") && (worldFiles.isMergingMeshNow || worldFiles.isLoadingMeshNow);
 
 
 		if (dontCreateOBBOXOnLocationLoad)

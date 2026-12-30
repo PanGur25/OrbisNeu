@@ -2,10 +2,10 @@
 
 namespace GOTHIC_ENGINE {
 
-	void SpacerApp::CreateVobSpacerCameraStartPos()
+	void VobCreator::CreateVobSpacerCameraStartPos()
 	{
 
-		auto pickMode = theApp.GetPickMode();
+		auto pickMode = picking.GetPickMode();
 
 		if (pickMode != SWM_VOBS)
 		{
@@ -18,9 +18,9 @@ namespace GOTHIC_ENGINE {
 		if (pVob)
 		{
 
-			if (GetSelectedVob())
+			if (theApp.GetSelectedVob())
 			{
-				SetSelectedVob(NULL, "CreateVobSpacerCameraStartPos");
+				theApp.SetSelectedVob(NULL, "CreateVobSpacerCameraStartPos");
 			}
 
 
@@ -44,9 +44,9 @@ namespace GOTHIC_ENGINE {
 		}
 		else
 		{
-			if (GetSelectedVob())
+			if (theApp.GetSelectedVob())
 			{
-				SetSelectedVob(NULL, "CreateVobSpacerCameraStartPos");
+				theApp.SetSelectedVob(NULL, "CreateVobSpacerCameraStartPos");
 			}
 
 			zCVob* newvob = dynamic_cast<zCVob*>(zCObject::CreateNewInstance("zCVob"));
@@ -64,7 +64,7 @@ namespace GOTHIC_ENGINE {
 
 				InsertIntoWorld(newvob, NULL);
 
-				theApp.selectNextVobForce = true;
+				selectNextVobForce = true;
 
 
 				pos = zVEC3(0, 100, 0);

@@ -25,16 +25,16 @@ namespace GOTHIC_ENGINE {
 	BOOL  __fastcall zCVob::Render_Union(zTRenderContext& renderContext)
 	{
 		//turn off standart sphere
-		if (false && theApp.s_pLightSphereMesh != NULL && theApp.vobLightSelected == this && theApp.options.GetIntVal("showLightRadiusVob"))
+		if (false && lightEditor.s_pLightSphereMesh != NULL && lightEditor.vobLightSelected == this && theApp.options.GetIntVal("showLightRadiusVob"))
 		{
-			if (theApp.vobLightSelected->lightData.range != 0.0f)
+			if (lightEditor.vobLightSelected->lightData.range != 0.0f)
 			{
-				zREAL scaler = theApp.vobLightSelected->lightData.range / theApp.s_pLightSphereMesh->GetBBox3D().GetSphere3D().radius;
-				theApp.s_pLightSphereMesh->Scale(scaler, scaler, scaler);
+				zREAL scaler = lightEditor.vobLightSelected->lightData.range / lightEditor.s_pLightSphereMesh->GetBBox3D().GetSphere3D().radius;
+				lightEditor.s_pLightSphereMesh->Scale(scaler, scaler, scaler);
 			}
 
 			zCCamera::activeCam->SetTransform(zCAM_TRAFO_WORLD, this->trafoObjToWorld);
-			zTCam_ClipType	meshClip = zCCamera::activeCam->BBox3DInFrustum(theApp.s_pLightSphereMesh->GetBBox3D(), renderContext.clipFlags);
+			zTCam_ClipType	meshClip = zCCamera::activeCam->BBox3DInFrustum(lightEditor.s_pLightSphereMesh->GetBBox3D(), renderContext.clipFlags);
 			renderContext.distVobToCam = zCCamera::activeCam->camMatrix.GetTranslation().LengthApprox();
 			renderContext.hintLightingFullbright = TRUE;
 
@@ -50,8 +50,8 @@ namespace GOTHIC_ENGINE {
 				//zrenderer->SetAlphaBlendFunc  (zRND_ALPHA_FUNC_BLEND	 );
 				//zrenderer->SetAlphaBlendFactor(0.5F						 );
 
-				if (theApp.vobLightSelected->lightData.range != 0.0f)
-					theApp.s_pLightSphereMesh->Render(renderContext);
+				if (lightEditor.vobLightSelected->lightData.range != 0.0f)
+					lightEditor.s_pLightSphereMesh->Render(renderContext);
 
 				//zrenderer->SetAlphaBlendSource(oldBlendSrc);
 				//zrenderer->SetAlphaBlendFunc  (oldBlendFunc);
@@ -113,7 +113,7 @@ namespace GOTHIC_ENGINE {
 			}
 		}
 
-		theApp.VobTypeHighLight_Loop();
+		vobTypeHighlight.Loop();
 
 		THISCALL(ivk_zCBspTree_RenderVobList)();
 	}
@@ -126,7 +126,7 @@ namespace GOTHIC_ENGINE {
 	void __fastcall Ivk_BBox3D_Draw(zTBBox3D* _this, void* vt, const zCOLOR& col)
 	{
 		// if we need to hide usual bbox in sphere draw mod
-		if (theApp.lightSphereSettings.sphereDrawMode != DRAW_NONE)
+		if (lightEditor.lightSphereSettings.sphereDrawMode != DRAW_NONE)
 		{
 			// Get selected object
 			if (zCVob* selVob = theApp.GetSelectedVob())
@@ -158,7 +158,7 @@ namespace GOTHIC_ENGINE {
 
 	// Render help vobs visuals for DX11
 	zCVisual* __fastcall Ivk_Vob_GetClassHelperVisual(zCVob*);
-	CInvoke <zCVisual* (__thiscall*) (zCVob*)> pIvk_Vob_GetClassHelperVisual(MultiZenDef(0x005D5D60, 0x005F51D0, 0x00000000, 0x006011E0), Ivk_Vob_GetClassHelperVisual, theApp.IsDx11Active() ? IVK_AUTO : IVK_DISABLED);
+	CInvoke <zCVisual* (__thiscall*) (zCVob*)> pIvk_Vob_GetClassHelperVisual(MultiZenDef(0x005D5D60, 0x005F51D0, 0x00000000, 0x006011E0), Ivk_Vob_GetClassHelperVisual, dx11View.IsActive() ? IVK_AUTO : IVK_DISABLED);
 	zCVisual* __fastcall Ivk_Vob_GetClassHelperVisual(zCVob* _this)
 	{
 		// An item of the bag is drawn in a small world of its own, where the engine puts a camera after the item. The renderer

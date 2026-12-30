@@ -78,11 +78,27 @@ namespace GOTHIC_ENGINE {
 		if (Axis(tiltAxis).Cross(front).Dot(up) < 0.0f) tilt = -tilt;
 	}
 
+	// The angle around the axis itself: the same whatever side the camera looks from
+	float GrabMode::TurnAngle() const
+	{
+		if (number.IsActive()) return number.Get(0, 0.0f) / DEGREE;
+
+		const bool fromBehind = limit == GRAB_AXIS && Axis(axis).Dot(ogame->GetCamera()->GetVob()->GetAtVectorWorld()) < 0.0f;
+
+		return fromBehind ? -angle : angle;
+	}
+
 	void GrabMode::Turn()
 	{
 		zMAT4 trafo = startTrafo;
 
-		if (limit == GRAB_PLANE)
+		if (limit == GRAB_PLANE && number.IsActive())
+		{
+			mouse.Update(1.0f);
+
+			for (int i = 0; i < NumberCount(); i++) TurnTrafo(trafo, Axis(NumberAxis(i)), number.Get(i, 0.0f) / DEGREE);
+		}
+		else if (limit == GRAB_PLANE)
 		{
 			int sideAxis, tiltAxis;
 			float side, tilt;
@@ -94,12 +110,11 @@ namespace GOTHIC_ENGINE {
 		}
 		else
 		{
-			const zVEC3 look = ogame->GetCamera()->GetVob()->GetAtVectorWorld();
-			const zVEC3 around = limit == GRAB_AXIS ? Axis(axis) : look;
+			const zVEC3 around = limit == GRAB_AXIS ? Axis(axis) : ogame->GetCamera()->GetVob()->GetAtVectorWorld();
 
 			mouse.Update(1.0f); // the angle is slowed down, not the mouse: otherwise it could not go around
 			FollowAngle();
-			TurnTrafo(trafo, around, around.Dot(look) < 0.0f ? -angle : angle);
+			TurnTrafo(trafo, around, TurnAngle());
 		}
 
 		Apply(trafo);

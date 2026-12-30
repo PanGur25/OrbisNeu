@@ -4,7 +4,7 @@ namespace GOTHIC_ENGINE {
 
 	ModStream::ModStream(const ModPlace& place) :
 		file(CreateFileA(place.archive.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL)),
-		begin(place.file.offset), size(place.file.size), position(0), blockBegin(0), blockLength(0)
+		begin(place.file.offset), size(place.IsLocal() ? GetFileSize(file, NULL) : place.file.size), position(0), blockBegin(0), blockLength(0)
 	{
 	}
 

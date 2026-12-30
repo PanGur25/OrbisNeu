@@ -27,46 +27,7 @@ namespace GOTHIC_ENGINE {
 			CheckRamUsage();
 		}
 
-		if (mainTimer[TIMER_ID_AUTOSAVE].Await(1000))
-		{ 
-			int timeAutoSaveWhen = options.GetIntVal("autoSaveZenTime") * 60;
-			bool save = options.GetIntVal("checkBoxAutoSave");
-
-			// 1-60 minutes range
-			zClamp(timeAutoSaveWhen, 1 * 60, 60 * 60);
-
-
-			if (save && !theApp.g_bIsPlayingGame)
-			{
-				timerAutoSave += 1;
-
-				//print.PrintGreen(Z timerAutoSave + "/" + Z timeAutoSaveWhen, 1);
-
-				// showing the saving message beforehand (3 seconds)
-
-				if (timerAutoSave == timeAutoSaveWhen - 3 && CanDoAutoSaveWorld())
-				{
-					if (changesAfterAutoSaveWereMade)
-					{
-						print.PrintGreen(GetLang("WIN_INFO_SHOW_ACTION_AUTOSAVE_WORLD"), 7);
-						PrintInfoWinMessage("[>>] " + GetLang("WIN_INFO_SHOW_ACTION_AUTOSAVE_WORLD"));
-					}
-					else
-					{
-						PrintInfoWinMessage("[>>] " + GetLang("WIN_INFO_SHOW_ACTION_AUTOSAVE_WORLD_REJECT"));
-						timerAutoSave = 0;
-					}
-					
-				}
-
-				if (timerAutoSave >= timeAutoSaveWhen)
-				{
-					timerAutoSave = 0;
-
-					theApp.DoAutoSave();
-				}
-			}
-		}
+		worldChanges.AutoSaveLoop();
 
 
 		//print.PrintRed(Z(int)player);
@@ -86,6 +47,8 @@ namespace GOTHIC_ENGINE {
 		}*/
 
 
+		CheckCameraGap(); // in every frame, also without the focus
+
 		if (theApp.g_bIsPlayingGame)
 		{
 
@@ -96,9 +59,12 @@ namespace GOTHIC_ENGINE {
 
 		
 
+		ForgetIdleWheel();
+		liveFiles.Loop();
+
 		const bool grabbing = Grab.Loop(); // owns the keys and the mouse while it is on
 
-		UpdateGizmo();
+		gizmo.Update();
 
 		if (!grabbing && (GetForegroundWindow() == hWndApp || GetForegroundWindow() == theApp.mainWin || GetForegroundWindow() == theApp.vobsWin))
 		{
@@ -111,15 +77,15 @@ namespace GOTHIC_ENGINE {
 		debug.Loop();
 		RenderVobsLoop();
 
-		theApp.updateMatrix.UpdateTimers();
-		theApp.OnLevelReady();
+		matrixUpdate.UpdateTimers();
+		worldFiles.OnLevelReady();
 
 		nograss.Loop();
 
 		mm.Loop();
 		mf.Loop();
 		if (!grabbing) theApp.KeysLoop();
-		theApp.TriggerLoop();
+		triggerEditor.TriggerLoop();
 		theApp.camMan.Loop();
 		
 		pfxManager.Loop();
@@ -127,7 +93,7 @@ namespace GOTHIC_ENGINE {
 		itemsLocator.Loop();
 		Loop_PFXEditor();
 		DrawLightSphere_Loop();
-		RenderGizmo();
+		gizmo.Render();
 		Grab.Render();
 
 
@@ -135,14 +101,14 @@ namespace GOTHIC_ENGINE {
 		{
 			screen->SetFont("FONT_OLD_10_WHITE_HI.TGA");
 
-			if (theApp.showAfterWorldCompileMessage)
+			if (worldFiles.showAfterWorldCompileMessage)
 			{
 				screen->SetFontColor(zCOLOR(255, 0, 0));
 				screen->PrintCX(3000, zSTRING(GetLang("WORLD_COMPILED_PRE_WORK_WARN")));
 				screen->SetFontColor(zCOLOR(255, 255, 255));
 			}
 
-			if (theApp.showScreenInfo)
+			if (overlay.showScreenInfo)
 			{
 				zVEC3 pos = ogame->GetCamera()->activeCamPos;
 				zVEC3 rot = ogame->GetCamera()->camMatrix.zMAT4::GetEulerAngles() * DEGREE;
@@ -214,10 +180,10 @@ namespace GOTHIC_ENGINE {
 				screen->SetFontColor(zCOLOR(240, 123, 14));
 
 
-				if (theApp.pickedWaypoint && theApp.pickedWaypoint2nd)
+				if (waynetEditor.pickedWaypoint && waynetEditor.pickedWaypoint2nd)
 				{
-					PrintDebug(ToStr "WP 1: " + GetVobNameSafe(theApp.pickedWaypoint));
-					PrintDebug(ToStr "WP 2: " + GetVobNameSafe(theApp.pickedWaypoint2nd));
+					PrintDebug(ToStr "WP 1: " + GetVobNameSafe(waynetEditor.pickedWaypoint));
+					PrintDebug(ToStr "WP 2: " + GetVobNameSafe(waynetEditor.pickedWaypoint2nd));
 				}
 				else if (theApp.pickedVob)
 				{
@@ -232,11 +198,11 @@ namespace GOTHIC_ENGINE {
 
 				if (theApp.options.GetIntVal("showPortalsInfo"))
 				{
-					RenderPortals();
+					overlay.RenderPortals();
 				}
 
 
-				RenderAxis();
+				overlay.RenderAxis();
 
 				
 
@@ -300,83 +266,7 @@ namespace GOTHIC_ENGINE {
 
 
 
-				if (theApp.showRespawnOnVobs)
-				{
-
-					zTBBox3D bbox;
-					zCArray<zCVob*> found;
-					zREAL distance = theApp.showRespawnOnVobsRadius;
-
-					bbox.maxs = bbox.mins = ogame->GetCamera()->GetVob()->GetPositionWorld();
-					bbox.maxs[0] += distance; bbox.maxs[1] += distance; bbox.maxs[2] += distance;
-					bbox.mins[0] -= distance; bbox.mins[1] -= distance; bbox.mins[2] -= distance;
-					ogame->GetWorld()->CollectVobsInBBox3D(found, bbox);
-
-
-					zCVobSpot* spot = NULL;
-					zCVobWaypoint* wp = NULL;
-					zCOLOR color;
-					zPOINT3 wsPoint1, csPoint1;
-					zPOINT2 ssPoint1;
-					color = GFX_RED;
-
-					screen->SetFontColor(zCOLOR(255, 255, 255));
-
-					int distDraw = distance - 500;
-					for (int i = 0; i < found.GetNumInList(); i++)
-					{
-						auto vob = found.GetSafe(i);
-
-						if (vob)
-						{
-							spot = dynamic_cast<zCVobSpot*>(found[i]);
-							wp = dynamic_cast<zCVobWaypoint*>(found[i]);
-
-
-							if (spot || wp)
-							{
-								auto& foundPair = theApp.respawnShowList[vob->GetVobName()];
-
-								if (!foundPair.IsNull())
-								{
-									CString info = "";
-
-									for (int j = 0; j < foundPair.GetValue()->monsters.GetNumInList(); j++)
-									{
-										info += foundPair.GetValue()->monsters.GetSafe(j) + " | ";
-									}
-
-									info = info.Cut(info.Length() - 3, 3);
-
-									if (spot)
-									{
-
-										wsPoint1 = spot->GetPositionWorld() + zVEC3(0, 350, 0);
-										csPoint1 = ogame->GetCamera()->Transform(wsPoint1);
-										if (csPoint1[VZ] >= 0)	ogame->GetCamera()->Project(&csPoint1, ssPoint1[VX], ssPoint1[VY]);
-										if ((csPoint1[VZ] < distDraw) && (csPoint1[VZ] > 0))
-											screen->Print(screen->anx(ssPoint1[VX]), screen->any(ssPoint1[VY]), info);
-									};
-
-									if (wp)
-									{
-
-										wsPoint1 = wp->GetPositionWorld() + zVEC3(0, 150, 0);
-										csPoint1 = ogame->GetCamera()->Transform(wsPoint1);
-										if (csPoint1[VZ] >= 0)	ogame->GetCamera()->Project(&csPoint1, ssPoint1[VX], ssPoint1[VY]);
-										if ((csPoint1[VZ] < distDraw) && (csPoint1[VZ] > 0))
-											screen->Print(screen->anx(ssPoint1[VX]), screen->any(ssPoint1[VY]), info);
-									};
-								}
-							}
-
-
-						}
-
-
-					}
-
-				}
+				respawnView.Render();
 
 				screen->SetFontColor(zCOLOR(255, 255, 255));
 
@@ -391,30 +281,15 @@ namespace GOTHIC_ENGINE {
 						screen->SetFontColor(zCOLOR(255, 255, 255));
 					}
 				}
-				/*
-
-				if (leakPolyList)
-				{
-					for (int i = 0; i < leakPolyList->GetNumInList(); i++)
-					{
-						auto poly = leakPolyList->GetSafe(i);
-
-						if (poly)
-						{
-							poly->DrawWire(zCOLOR(255, 0, 0));
-						}
-					}
-				}
-				*/
 			}
 		}
 
 
 
-		ShowVobInfo();
+		overlay.ShowVobInfo();
 
 
-		if (mobInterSlotsVobs.GetNumInList() == 0)
+		if (mobSlots.mobInterSlotsVobs.GetNumInList() == 0)
 		{
 			for (int i = 0; i < 10; i++)
 			{
@@ -426,14 +301,14 @@ namespace GOTHIC_ENGINE {
 
 				pVobNew->SetVisual("SPACERNET_MODEL_SLOT_ANI.3DS");
 
-				theApp.nextInsertBlocked = true;
+				vobCreator.nextInsertBlocked = true;
 				ogame->GetWorld()->AddVob(pVobNew);
-				theApp.nextInsertBlocked = false;
+				vobCreator.nextInsertBlocked = false;
 
 				pVobNew->SetShowVisual(FALSE);
 				pVobNew->SetPositionWorld(zVEC3(0, 0, 0));
 
-				mobInterSlotsVobs.InsertEnd(pVobNew);
+				mobSlots.mobInterSlotsVobs.InsertEnd(pVobNew);
 			}
 		}
 
@@ -449,9 +324,9 @@ namespace GOTHIC_ENGINE {
 			if (theApp.options.GetIntVal("bShowMobInterSlots"))
 			{
 
-				HideMobInterHelpVobs();
+				mobSlots.Hide();
 
-				if (mobInterSlotsVobs.GetNumInList() == 0) return;
+				if (mobSlots.mobInterSlotsVobs.GetNumInList() == 0) return;
 
 				if (auto mob = vob->CastTo<oCMobInter>())
 				{
@@ -473,7 +348,7 @@ namespace GOTHIC_ENGINE {
 
 							auto startPos = entry->trafo.GetTranslation();
 
-							auto pVob = mobInterSlotsVobs.GetSafe(counter);
+							auto pVob = mobSlots.mobInterSlotsVobs.GetSafe(counter);
 
 							if (pVob)
 							{

@@ -269,11 +269,11 @@ namespace GOTHIC_ENGINE {
 
 			if (!oldGlow) continue;
 
-			theApp.OnRemoveVob(oldGlow);
+			vobRemover.OnRemoveVob(oldGlow);
 			if (oldGlow->homeWorld) world->RemoveVobSubtree(oldGlow);
 
 			item->InsertEffect();
-			if (item->effectVob) theApp.OnCreateVob(item->effectVob, false);
+			if (item->effectVob) vobCreator.OnCreateVob(item->effectVob, false);
 		}
 #endif
 	}

@@ -126,6 +126,20 @@ namespace GOTHIC_ENGINE {
 
 	}
 
+	// A default which has become another one: who had the old one gets the new one, once
+	static void TakeNewDefaults()
+	{
+		CString done, value;
+
+		theApp.spcOpt.Read(done, "KEYS", "VOB_SCALE_MOVED", "0");
+		if (done == "1") return;
+
+		theApp.spcOpt.Read(value, "KEYS", "VOB_SCALE", "0_33"); // a missing key is written with this value
+		if (value == "4_31") theApp.spcOpt.Write(CString("0_33"), "KEYS", "VOB_SCALE"); // Alt gave the focus to the menu
+
+		theApp.spcOpt.Write(CString("1"), "KEYS", "VOB_SCALE_MOVED");
+	}
+
 	void KeysManager::InitValues()
 	{
 		cmd << "KeysManager: InitValues" << endl;
@@ -207,6 +221,7 @@ namespace GOTHIC_ENGINE {
 		defaultValues.Insert("TOGGLE_GIZMO", "0_20");//T
 		defaultValues.Insert("VOB_GRAB", "0_34");//G
 		defaultValues.Insert("VOB_TURN", "0_19");//R
+		defaultValues.Insert("VOB_SCALE", "0_33");//F
 		defaultValues.Insert("VOB_GRAB_X", "0_45");//X
 		defaultValues.Insert("VOB_GRAB_Y", "0_21");//Y
 		defaultValues.Insert("VOB_GRAB_Z", "0_44");//Z
@@ -216,6 +231,8 @@ namespace GOTHIC_ENGINE {
 		defaultValues.Insert("FASTKEY_OPEN_MESH", "2_50");//CTRL+M
 		
 		
+		TakeNewDefaults();
+
 		auto arr = defaultValues.GetArray();
 
 		CString value = "";

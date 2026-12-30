@@ -5,86 +5,86 @@ namespace GOTHIC_ENGINE {
 	{
 		__declspec(dllexport) void Extern_CollectTriggerSources() {
 
-			theApp.CollectSourcerTriggerList();
+			triggerEditor.CollectSourcerTriggerList();
 		}
 
 		__declspec(dllexport) void Extern_SetToKeyPos(int key) {
-			theApp.SetCurrentKey(key);
-			theApp.SetToKeyPos();
+			triggerEditor.SetCurrentKey(key);
+			triggerEditor.SetToKeyPos();
 		}
 
 		__declspec(dllexport) void Extern_OnKeyRemove() {
-			theApp.OnKeyRemove();
+			triggerEditor.OnKeyRemove();
 		}
 
 		__declspec(dllexport) void Extern_RemoveAllMoverKeysWithSavePosition() {
-			theApp.RemoveAllMoverKeysWithSavePosition();
+			triggerEditor.RemoveAllMoverKeysWithSavePosition();
 		}
 
 		__declspec(dllexport) void Extern_RemoveAllMoverKeysWithSetZero() {
-			theApp.RemoveAllMoverKeysWithSetZero();
+			triggerEditor.RemoveAllMoverKeysWithSetZero();
 		}
 
 		__declspec(dllexport) void Extern_OnAddKey(int mode) {
-			return theApp.OnAddMoverKey(mode);
+			return triggerEditor.OnAddMoverKey(mode);
 		}
 
 		__declspec(dllexport) void Extern_SetCollTrigger(int type, int value) {
 
-			if (theApp.moverVob)
+			if (triggerEditor.moverVob)
 			{
 				if (type == 0)
 				{
-					theApp.moverVob->SetCollDetDyn(value);
+					triggerEditor.moverVob->SetCollDetDyn(value);
 				}
 
 				if (type == 1)
 				{
-					theApp.moverVob->SetCollDetStat(value);
+					triggerEditor.moverVob->SetCollDetStat(value);
 				}
 			}
-			else if (theApp.triggerVob)
+			else if (triggerEditor.triggerVob)
 			{
 				if (type == 0)
 				{
-					theApp.triggerVob->SetCollDetDyn(value);
+					triggerEditor.triggerVob->SetCollDetDyn(value);
 				}
 
 				if (type == 1)
 				{
-					theApp.triggerVob->SetCollDetStat(value);
+					triggerEditor.triggerVob->SetCollDetStat(value);
 				}
 			}
-			else if (theApp.triggerBaseVob)
+			else if (triggerEditor.triggerBaseVob)
 			{
 				if (type == 0)
 				{
-					theApp.triggerBaseVob->SetCollDetDyn(value);
+					triggerEditor.triggerBaseVob->SetCollDetDyn(value);
 				}
 
 				if (type == 1)
 				{
-					theApp.triggerBaseVob->SetCollDetStat(value);
+					triggerEditor.triggerBaseVob->SetCollDetStat(value);
 				}
 			}
 		}
 
 		__declspec(dllexport) void Extern_SendTrigger(int index) {
-			theApp.SendTrigger(index);
+			triggerEditor.SendTrigger(index);
 		}
 
 		__declspec(dllexport) void Extern_SetMoverToKey() {
 			
 			int index = Stack_PeekInt();
 
-			theApp.SetTriggerToKey(index);
+			triggerEditor.SetTriggerToKey(index);
 		}
 
 		__declspec(dllexport) int Extern_GetCurrentKey() {
 
-			if (theApp.moverVob)
+			if (triggerEditor.moverVob)
 			{
-				return theApp.moverVob->GetActKeyframe();
+				return triggerEditor.moverVob->GetActKeyframe();
 			}
 			else
 			{
@@ -94,9 +94,9 @@ namespace GOTHIC_ENGINE {
 
 		__declspec(dllexport) int Extern_GetMaxKey() {
 
-			if (theApp.moverVob)
+			if (triggerEditor.moverVob)
 			{
-				return theApp.moverVob->keyframeList.GetNumInList();
+				return triggerEditor.moverVob->keyframeList.GetNumInList();
 			}
 			return 0;
 		}

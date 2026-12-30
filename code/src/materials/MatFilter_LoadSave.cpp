@@ -278,7 +278,7 @@ namespace GOTHIC_ENGINE {
 
 		cmd << "Saving Matlib.ini" << endl;
 
-		theApp.SetChangesWereMade(true);
+		worldChanges.Set(true);
 
 		zoptions->ChangeDir(DIR_TOOLS_DATA);
 

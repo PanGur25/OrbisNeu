@@ -113,7 +113,7 @@ namespace GOTHIC_ENGINE {
 			auto onSelect = (onSelectVob)GetProcAddress(theApp.module, "OnSelectVob");
 			onSelect((int)tempCam);
 
-			theApp.SelectObject(tempCam);
+			vobProperties.SelectObject(tempCam);
 		}
 
 		
@@ -129,7 +129,7 @@ namespace GOTHIC_ENGINE {
 
 		auto parent = theApp.GetSelectedVob();
 
-		if (theApp.globalParent) parent = theApp.globalParent;
+		if (vobHierarchy.globalParent) parent = vobHierarchy.globalParent;
 
 		if (parent && parent->IsPFX())
 		{

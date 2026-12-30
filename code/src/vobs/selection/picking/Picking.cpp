@@ -2,20 +2,22 @@
 
 namespace GOTHIC_ENGINE {
 
+	Picking picking;
+
     bool MultiSelect::InputBlocked() {
         // Main-window focus also includes edit controls, so ask the actual interface.
         auto blocked = (int(__cdecl*)())GetProcAddress(theApp.module, "IsMultiSelectionInputBlocked");
         return !blocked || blocked() != 0;
     }
 
-	SpacerWorkMode SpacerApp::GetPickMode()
+	SpacerWorkMode Picking::GetPickMode()
 	{
 		return (SpacerWorkMode)theApp.options.GetIntVal("bToggleWorkMode");
 	}
 
-	void SpacerApp::PickMaterial()
+	void Picking::PickMaterial()
 	{
-		if (!theApp.TryPickMouse() || camMan.cameraRun || GetSelectedTool() == TM_BBOXEDIT)
+		if (!TryPickMouse() || theApp.camMan.cameraRun || GetSelectedTool() == TM_BBOXEDIT)
 		{
 			return;
 		}
@@ -23,7 +25,7 @@ namespace GOTHIC_ENGINE {
 		mm.OnPick(pickTryEntry.ax, pickTryEntry.ay);
 	}
 
-	zVEC2 SpacerApp::GetMousePosVirt()
+	zVEC2 Picking::GetMousePosVirt()
 	{
 		POINT  cur;
 		_GetCursorPos(&cur);
@@ -54,7 +56,7 @@ namespace GOTHIC_ENGINE {
 	}
 
 	// Mouse try pick on scene
-	bool SpacerApp::TryPickMouse()
+	bool Picking::TryPickMouse()
 	{
 		POINT  cur;
 		_GetCursorPos(&cur);
@@ -96,7 +98,7 @@ namespace GOTHIC_ENGINE {
 		zVEC3 interPos;
 	};
 
-	zBOOL SpacerApp::PickSceneNew(zCCamera& cam, int xscr, int yscr, zREAL rayLength)
+	zBOOL Picking::PickSceneNew(zCCamera& cam, int xscr, int yscr, zREAL rayLength)
 	{
 		zCWorld* wld = ogame->GetWorld();
 
@@ -161,7 +163,7 @@ namespace GOTHIC_ENGINE {
 					&& ! dynamic_cast<zCVobLevelCompo*>(vob)
 					&& ! dynamic_cast<zCZone*>(vob)
 					&& ! (vob->GetVisual() && (vob->GetVisual()->GetVisualName().Contains(".pfx") || vob->GetVisual()->GetVisualName().Contains(".PFX")))
-					&& vob != theApp.currentVobRender
+					&& vob != helperVobs.currentVobRender
 					&& vob != pfxManager.testVob
 				)
 			)
@@ -248,7 +250,7 @@ namespace GOTHIC_ENGINE {
 		return true;
 	}
 
-	void SpacerApp::PickVobNew(bool ctrlUsed)
+	void Picking::PickVobNew(bool ctrlUsed)
 	{
 		auto cam = ogame->GetCamera();
 		float rayLength = -1;
@@ -291,6 +293,7 @@ namespace GOTHIC_ENGINE {
 		//world->traceRayIgnoreVobFlag = FALSE;
 
 		zCArray<zCVob*> ignoreList;
+		EffectPick effects(ray00, ray);
 
 		//cmd << "KeyCtrl: " << ctrlUsed << endl;
 		
@@ -324,9 +327,9 @@ namespace GOTHIC_ENGINE {
 
 				// ignore there vobs
 				if (pFoundVob == pfxManager.testVob 
-					|| pFoundVob == currentVobRender 
-					|| pFoundVob == currenItemRender
-					|| pFoundVob == bboxMaxsVob || pFoundVob == bboxMinsVob || pFoundVob == floorVob || pFoundVob == ogame->GetCameraVob() || IsSpacerVob(pFoundVob))
+					|| pFoundVob == helperVobs.currentVobRender 
+					|| pFoundVob == helperVobs.currenItemRender
+					|| pFoundVob == bboxEditor.bboxMaxsVob || pFoundVob == bboxEditor.bboxMinsVob || pFoundVob == helperVobs.floorVob || pFoundVob == ogame->GetCameraVob() || IsSpacerVob(pFoundVob))
 				{
 					/*
 					cmd << "protect vob" << endl;
@@ -352,6 +355,12 @@ namespace GOTHIC_ENGINE {
 					continue;
 						
 				}
+
+				if (effects.Take(pFoundVob))
+				{
+					ignoreList.InsertEnd(pFoundVob);
+					continue;
+				}
 				
 				
 				if (ctrlUsed)
@@ -375,6 +384,12 @@ namespace GOTHIC_ENGINE {
 
 		}
 
+
+		if (zCVob* effect = effects.GetInFront(world->traceRayReport))
+		{
+			pFoundVob = effect;
+			world->traceRayReport.foundVob = effect;
+		}
 
 		if (!pFoundVob && ctrlUsed)
 		{
@@ -403,12 +418,12 @@ namespace GOTHIC_ENGINE {
 		//cmd << "========" << endl;
 	}
 
-	void SpacerApp::PickVob()
+	void Picking::PickVob()
 	{
 
 		//cmd << "Error 0" << endl;
 
-		if (!theApp.TryPickMouse() || !zCVob::s_renderVobs || camMan.cameraRun || GetSelectedTool() == TM_BBOXEDIT)
+		if (!TryPickMouse() || !zCVob::s_renderVobs || theApp.camMan.cameraRun || GetSelectedTool() == TM_BBOXEDIT)
 		{
 			//print.PrintRed("Error: 1");
 			return;
@@ -498,7 +513,7 @@ namespace GOTHIC_ENGINE {
 		if (zinput->KeyPressed(KEY_LSHIFT))
 		{
 			//print.PrintRed("Selected second waypoint");
-			pickedWaypoint2nd = dynamic_cast<zCVobWaypoint*>(foundVob);
+			waynetEditor.pickedWaypoint2nd = dynamic_cast<zCVobWaypoint*>(foundVob);
 		}
 		else
 		{
@@ -519,22 +534,22 @@ namespace GOTHIC_ENGINE {
 
 	// Selection part of a completed pick; also used by the overlap menu
 	// (Extern_SelectVobFromMenu) when the user chooses a candidate vob
-	void SpacerApp::ApplyPickSelection(zCVob* foundVob)
+	void Picking::ApplyPickSelection(zCVob* foundVob)
 	{
-		if ((pickedVob != foundVob && pickedVob != NULL))
+		if ((theApp.pickedVob != foundVob && theApp.pickedVob != NULL))
 		{
-			pickedVob->drawBBox3D = false;
+			theApp.pickedVob->drawBBox3D = false;
 		}
 
-		SetSelectedVob(foundVob, "PickSingle");
+		theApp.SetSelectedVob(foundVob, "PickSingle");
 
-		if (pickedVob)
+		if (theApp.pickedVob)
 		{
-			std::cout << "Union: OnSelectVob " << GetVobName(pickedVob) << " Parent: " << pickedVob->GetParent() << std::endl;
+			std::cout << "Union: OnSelectVob " << GetVobName(theApp.pickedVob) << " Parent: " << theApp.pickedVob->GetParent() << std::endl;
 
 			auto onSelect = (onSelectVob)GetProcAddress(theApp.module, "OnSelectVob");
-			onSelect((int)pickedVob);
+			onSelect((int)theApp.pickedVob);
 		}
-		SelectObject(pickedVob, false);
+		vobProperties.SelectObject(theApp.pickedVob, false);
 	}
 }

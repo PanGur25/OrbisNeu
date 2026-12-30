@@ -22,7 +22,7 @@ namespace GOTHIC_ENGINE {
 
 	}
 
-	int SpacerApp::SearchFillVobClass(bool derived, bool hasChildren, int type, int selectedCount, int fastSearchTypeMask, int matchNames, int searchOCItem, int radius)
+	int VobSearch::FillVobClass(bool derived, bool hasChildren, int type, int selectedCount, int fastSearchTypeMask, int matchNames, int searchOCItem, int radius)
 	{
 		static auto callFuncOnEnd = (callVoidFunc)GetProcAddress(theApp.module, "OnSearchResultEnd");
 
@@ -41,7 +41,7 @@ namespace GOTHIC_ENGINE {
 
 		zCVob* curTempVob = NULL;
 
-		curTempVob = search.cur_vob;
+		curTempVob = cur_vob;
 
 		if (!curTempVob)
 		{
@@ -53,7 +53,7 @@ namespace GOTHIC_ENGINE {
 		}
 
 
-		exports.toggleUIElement(UIElementType::UI_LIST_SEARCH_RESULT, FALSE);
+		theApp.exports.toggleUIElement(UIElementType::UI_LIST_SEARCH_RESULT, FALSE);
 
 		//cmd << "Search: " << curTempVob->GetClassDef()->className << endl;
 
@@ -153,13 +153,13 @@ namespace GOTHIC_ENGINE {
 				{
 					if (result[i]->HasChildren())
 					{
-						SearchHandleVob(result[i], selectedCount, fastSearchTypeMask);
+						HandleVob(result[i], selectedCount, fastSearchTypeMask);
 						
 					}
 				}
 				else
 				{
-					SearchHandleVob(result[i], selectedCount, fastSearchTypeMask);
+					HandleVob(result[i], selectedCount, fastSearchTypeMask);
 				}
 				
 			}
@@ -193,7 +193,7 @@ namespace GOTHIC_ENGINE {
 
 			ogame->GetWorld()->SearchVobListByClass(oCMobContainer::classDef, pListMobCont, 0);
 
-			zSTRING itemNameSearch = theApp.search.searchVobNameGlobal.Upper();
+			zSTRING itemNameSearch = vobSearch.searchVobNameGlobal.Upper();
 
 			if (itemNameSearch.Length() > 0)
 			{
@@ -251,17 +251,17 @@ namespace GOTHIC_ENGINE {
 		}
 
 		// final found count (for the "vobs to process" report in the UI)
-		theApp.search.lastFoundCount = resultFound.GetNum();
+		vobSearch.lastFoundCount = resultFound.GetNum();
 
 		switch (searchType)
 		{
-		case SearchVobType::Search: resultCount = SearchShowFound(radius, searchOCItem); break;
-		case SearchVobType::SearchSingleWP: resultCount = SearchShowSingleWaypoints(radius); break;
-		case SearchVobType::Convert: resultCount = SearchConvertFound(radius, selectedCount); break;
-		case SearchVobType::ReplaceVobTree: resultCount = SearchReplaceFound(radius); break;
-		case SearchVobType::Remove: resultCount = SearchRemoveFound(radius); break;
-		case SearchVobType::DynColl: resultCount = SearchToggleDynColl(radius); break;
-		case SearchVobType::Rename: resultCount = SearchRenameFound(radius); break;
+		case SearchVobType::Search: resultCount = ShowFound(radius, searchOCItem); break;
+		case SearchVobType::SearchSingleWP: resultCount = ShowSingleWaypoints(radius); break;
+		case SearchVobType::Convert: resultCount = ConvertFound(radius, selectedCount); break;
+		case SearchVobType::ReplaceVobTree: resultCount = ReplaceFound(radius); break;
+		case SearchVobType::Remove: resultCount = RemoveFound(radius); break;
+		case SearchVobType::DynColl: resultCount = ToggleDynColl(radius); break;
+		case SearchVobType::Rename: resultCount = RenameFound(radius); break;
 		}
 
 
@@ -276,7 +276,7 @@ namespace GOTHIC_ENGINE {
 		if (debug)
 			cmd << "[REMOVE] post callFuncOnEnd" << endl;
 
-		exports.toggleUIElement(UIElementType::UI_LIST_SEARCH_RESULT, TRUE);
+		theApp.exports.toggleUIElement(UIElementType::UI_LIST_SEARCH_RESULT, TRUE);
 
 		if (debug)
 			cmd << "[REMOVE] SearchFillVobClass end, resultCount=" << resultCount << endl;

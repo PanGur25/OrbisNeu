@@ -25,7 +25,7 @@ namespace GOTHIC_ENGINE {
 			cmd << "[REMOVE] AddSubtreeToProcessed: added=" << added << endl;
 	}
 
-	int SpacerApp::SearchReplaceFound(int radius)
+	int VobSearch::ReplaceFound(int radius)
 	{
 		auto camPos = ogame->GetCameraVob()->GetPositionWorld();
 		int resultCount = 0;
@@ -33,7 +33,7 @@ namespace GOTHIC_ENGINE {
 
 		theApp.SetSelectedVob(NULL);
 
-		zSTRING path = theApp.search.replaceZenPath;
+		zSTRING path = vobSearch.replaceZenPath;
 		theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, FALSE);
 
 		for (int i = 0; i < resultFound.GetNum(); i++)
@@ -89,7 +89,7 @@ namespace GOTHIC_ENGINE {
 						AddSubtreeToProcessed(vob->globalVobTreeNode, arr);
 					}
 
-					RemoveVob(vob);
+					vobRemover.RemoveVob(vob);
 					vob = NULL;
 					resultCount++;
 				}
@@ -102,7 +102,7 @@ namespace GOTHIC_ENGINE {
 		return resultCount;
 	}
 
-	int SpacerApp::SearchRemoveFound(int radius)
+	int VobSearch::RemoveFound(int radius)
 	{
 		auto camPos = ogame->GetCameraVob()->GetPositionWorld();
 		int resultCount = 0;
@@ -154,7 +154,7 @@ namespace GOTHIC_ENGINE {
 				if (debug)
 					cmd << "[REMOVE] loop i=" << i << " -> RemoveVob vob=" << (int)vob << endl;
 
-				RemoveVob(vob);
+				vobRemover.RemoveVob(vob);
 				//vob->RemoveVobSubtreeFromWorld();
 
 				if (debug)

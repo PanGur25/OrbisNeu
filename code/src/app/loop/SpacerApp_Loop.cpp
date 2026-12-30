@@ -23,12 +23,11 @@ namespace GOTHIC_ENGINE {
 	}
 	void SpacerApp::Loop()
 	{
-
 		if (ogame && ogame->GetWorld() && ogame->GetCamera() && !isExit && !g_bIsPlayingGame)
 		{
 			
 
-            if (GetPickMode() == SWM_MULTISELECT) {
+            if (picking.GetPickMode() == SWM_MULTISELECT) {
                 if (GetSelectedVob()) SetSelectedVob(NULL);
                 if (GameFocused() && !Selector.InputBlocked()) CameraMoving();
                 Selector.ManageKeys();
@@ -40,7 +39,7 @@ namespace GOTHIC_ENGINE {
 				{
 					if (zinput->GetMouseButtonPressedLeft())
 					{
-						auto pickMode = theApp.GetPickMode();
+						auto pickMode = picking.GetPickMode();
 
 						if (pickMode == SWM_VOBS)
 						{
@@ -51,13 +50,13 @@ namespace GOTHIC_ENGINE {
 								//(callVoidFunc)GetProcAddress(theApp.module, "CleanPropWindow")();
 							}
 
-							theApp.PickVob();
+							picking.PickVob();
 							zinput->ClearKey(MOUSE_LEFT);
 							ClearLMB();
 						}
 						else if (pickMode == SWM_MATERIALS)
 						{
-							theApp.PickMaterial();
+							picking.PickMaterial();
 							zinput->ClearKey(MOUSE_LEFT);
 							ClearLMB();
 						}
@@ -71,7 +70,7 @@ namespace GOTHIC_ENGINE {
 					BoxMoving();
 	
 					
-					if (!AreMoveKeysBlocked()) VobMoving();
+					if (!gizmo.AreMoveKeysBlocked()) VobMoving();
 					
 				}
 
@@ -86,41 +85,7 @@ namespace GOTHIC_ENGINE {
 	void SpacerApp::PreRender()
 	{
 
-		if (mainTimer[TIMER_ID_CHECK_NOSAVE_TIME].Await(1000))
-		{
-			if (options.GetIntVal("warnLastSaveMsg") && GetChangesWereMade())
-			{
-
-
-				timeNotSaved += 1;
-
-				int INTERVAL_MINUTES = options.GetIntVal("remindSaveTime");
-				zClamp(INTERVAL_MINUTES, 1, 60);
-
-				const int TICKS_PER_MINUTE = 60;
-
-				if (timeNotSaved % (INTERVAL_MINUTES * TICKS_PER_MINUTE) == 0)
-				{
-
-					//cmd << "###############" << endl;
-
-					auto textOriginal = GetLang("MSG_NOT_SAVED_WARN");
-					int minutes = timeNotSaved / TICKS_PER_MINUTE;
-
-					std::string textInsert = textOriginal.ToChar();
-
-					size_t pos = textInsert.find("{0}");
-					if (pos != std::string::npos) {
-						textInsert.replace(pos, 3, std::to_string(minutes));
-					}
-
-					CString textFinal = textInsert.c_str();
-
-					print.PrintRed(textFinal, 10);
-					PrintInfoWinMessage(textFinal);
-				}
-			}
-		}
+		worldChanges.RemindLoop();
 
 
 		if (g_bIsPlayingGame)
@@ -129,7 +94,7 @@ namespace GOTHIC_ENGINE {
 		}
 
 
-		if (pickedWaypoint2nd && !IsDx11Active())
+		if (waynetEditor.pickedWaypoint2nd && !dx11View.IsActive())
 		{
 			//print.PrintRed("pickedWaypoint2nd");
 			static bool		blinkDrawIt = true;
@@ -142,11 +107,11 @@ namespace GOTHIC_ENGINE {
 				lastBlinkToggle = now;
 			}
 
-			pickedWaypoint2nd->SetDrawBBox3D(blinkDrawIt);
+			waynetEditor.pickedWaypoint2nd->SetDrawBBox3D(blinkDrawIt);
 		}
 
 
-		pickedVobBBoxMode = pickedVob && pickedVob->drawBBox3D;
+		dx11View.pickedVobBBoxMode = pickedVob && pickedVob->drawBBox3D;
 
 		if (pickedVob)
 		{
@@ -163,16 +128,16 @@ namespace GOTHIC_ENGINE {
 
 		
 
-		ClearBboxDecal();
-		BBoxDecal_Render();
+		bboxDecals.Clear();
+		bboxDecals.Render();
 
-		if (IsDx11Active())
+		if (dx11View.IsActive())
 		{
-			VobTypeHighLight_Loop();
+			vobTypeHighlight.Loop();
 		}
 
 		
-		RenderSelectedVobBbox();
+		dx11View.RenderSelectedVobBbox();
 
 
 
@@ -185,14 +150,14 @@ namespace GOTHIC_ENGINE {
 			return;
 		}
 
-		if (pickedVob) pickedVob->SetDrawBBox3D(pickedVobBBoxMode);
-		if (pickedWaypoint2nd) pickedWaypoint2nd->SetDrawBBox3D(FALSE);
+		if (pickedVob) pickedVob->SetDrawBBox3D(dx11View.pickedVobBBoxMode);
+		if (waynetEditor.pickedWaypoint2nd) waynetEditor.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
 
 
 		zCVob*			refVob = 0;
 		zCList<zCVob>*	vobList = 0;
 		// Targets
-		vobList = &targetVobList;
+		vobList = &triggerEditor.targetVobList;
 		refVob = pickedVob;
 		if (vobList && refVob)
 		{
@@ -203,7 +168,7 @@ namespace GOTHIC_ENGINE {
 			}
 		}
 		// Sources
-		vobList = &sourceVobList;
+		vobList = &triggerEditor.sourceVobList;
 		refVob = pickedVob;
 		if (vobList && refVob)
 		{

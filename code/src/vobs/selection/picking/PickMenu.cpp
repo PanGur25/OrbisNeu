@@ -15,62 +15,6 @@ namespace GOTHIC_ENGINE {
 		dst[i] = 0;
 	}
 
-	// Vob Selection filter (VobList window) predicate — the same semantics
-	// as the PickVobFilter chain; the pick menu reuses it for candidates
-	static bool MatchesPickFilter(zCVob* vob, int filterIndex)
-	{
-		if (filterIndex == 1)
-			return (bool)vob->CastTo<oCItem>();
-
-		if (filterIndex == 2)
-			return (bool)vob->CastTo<zCVobSpot>() || (bool)vob->CastTo<zCVobWaypoint>();
-
-		if (filterIndex == 3)
-			return (bool)vob->CastTo<zCVobWaypoint>();
-
-		if (filterIndex == 4)
-			return (bool)vob->CastTo<zCVobSpot>();
-
-		if (filterIndex == 5)
-			return (bool)vob->CastTo<oCMOB>();
-
-		if (filterIndex == 6)
-			return (bool)vob->GetCollDetDyn();
-
-		if (filterIndex == 7)
-			return (bool)vob->CastTo<oCMobInter>();
-
-		if (filterIndex == 8)
-			return (bool)vob->CastTo<zCVobLight>();
-
-		if (filterIndex == 9)
-			return (bool)vob->CastTo<zCVobSound>();
-
-		if (filterIndex == 10)
-		{
-			zCVisual* visual = vob->GetVisual();
-			return !(visual && (visual->GetVisualName().Search(".PFX", 1) != -1 || visual->GetVisualName().Search(".pfx", 1) != -1));
-		}
-
-		// invisible only: same definition as PickVobInvisible
-		if (filterIndex == 11)
-			return vob->GetVisual() && !vob->GetShowVisual();
-
-		if (filterIndex == 12)
-		{
-			zCVisual* visual = vob->GetVisual();
-			return !(visual && visual->CastTo<zCDecal>());
-		}
-
-		if (filterIndex == 13)
-		{
-			zCVisual* visual = vob->GetVisual();
-			return !(visual && (visual->CastTo<zCDecal>() || visual->GetVisualName().Search(".PFX", 1) != -1 || visual->GetVisualName().Search(".pfx", 1) != -1));
-		}
-
-		return true; // 0 (none) and any other index
-	}
-
 	// Overlap pick menu. Two sources share the click:
 	//  1) vobs with real hittable geometry - the mesh chain (nearest-hit
 	//     traces with an ever growing ignoreList); they never enter the menu
@@ -82,14 +26,14 @@ namespace GOTHIC_ENGINE {
 	//     appears for such non-geometry overlaps.
 	// Exceptions in case 2: vobs behind the camera are dropped,
 	// zCVobLevelCompo is dropped, lights are collected by radius (50 sphere
-	// around the center - no visual, huge radius bbox), pfx needs its center
-	// within 50 of the ray, vobs without a visual are editor junk (the zones
+	// around the center - no visual, huge radius bbox), pfx needs its particles
+	// under the mouse (EffectPick), vobs without a visual are editor junk (the zones
 	// land here) and skipped.
 	// When several candidates share the click, hand the list to the UI instead
 	// of auto-selecting the nearest hit. Returns false when the normal
 	// selection should proceed; normalHit is restored into the trace report in
 	// that case (the chain traces overwrite it).
-	bool SpacerApp::TryShowPickMenu(zCVob* normalHit)
+	bool Picking::TryShowPickMenu(zCVob* normalHit)
 	{
 		bool debug = false; // TEMP: trace until the menu is verified in game
 
@@ -123,6 +67,7 @@ namespace GOTHIC_ENGINE {
 		zCArray<zCVob*> ignoreList;
 		std::vector<zCVob*> candidates;
 		zVEC3 rayV(ray.n[0], ray.n[1], ray.n[2]);
+		const EffectPick effects(ray00, ray);
 
 		// fx visuals: particles and sprite effects (.PFX/.TGA - fire,
 		// flares, ...) have no collision mesh, the chain can never hit
@@ -157,13 +102,14 @@ namespace GOTHIC_ENGINE {
 			bool candidate = !(vob == ogame->GetCamera()->connectedVob
 				|| vob == camVob
 				|| vob == pfxManager.testVob
-				|| vob == currentVobRender
-				|| vob == currenItemRender
-				|| vob == bboxMaxsVob
-				|| vob == bboxMinsVob
-				|| vob == floorVob
-				|| vob == GetSelectedVob()
+				|| vob == helperVobs.currentVobRender
+				|| vob == helperVobs.currenItemRender
+				|| vob == bboxEditor.bboxMaxsVob
+				|| vob == bboxEditor.bboxMinsVob
+				|| vob == helperVobs.floorVob
+				|| vob == theApp.GetSelectedVob()
 				|| IsSpacerVob(vob)
+				|| EffectPick::IsEffect(vob) // only its box was hit, see case 2
 				|| vob->CastTo<zCVobSound>()
 				|| vob->CastTo<zCVobLight>()
 				|| vob->CastTo<zCVobLevelCompo>()
@@ -234,12 +180,12 @@ namespace GOTHIC_ENGINE {
 				if (vob == ogame->GetCamera()->connectedVob
 					|| vob == camVob
 					|| vob == pfxManager.testVob
-					|| vob == currentVobRender
-					|| vob == currenItemRender
-					|| vob == bboxMaxsVob
-					|| vob == bboxMinsVob
-					|| vob == floorVob
-					|| vob == GetSelectedVob()
+					|| vob == helperVobs.currentVobRender
+					|| vob == helperVobs.currenItemRender
+					|| vob == bboxEditor.bboxMaxsVob
+					|| vob == bboxEditor.bboxMinsVob
+					|| vob == helperVobs.floorVob
+					|| vob == theApp.GetSelectedVob()
 					|| IsSpacerVob(vob)
 					|| vob->CastTo<zCVobLevelCompo>()
 					|| !MatchesPickFilter(vob, filterPickVobIndex))
@@ -288,7 +234,8 @@ namespace GOTHIC_ENGINE {
 				if (debug)
 					cmd << "[PICK] mesh direct pick, hiddenMesh empty" << endl;
 
-				wld->traceRayReport.foundVob = candidates[0];
+				// a flame in front of the mesh was chosen before
+				wld->traceRayReport.foundVob = normalHit && EffectPick::IsEffect(normalHit) ? normalHit : candidates[0];
 				return false;
 			}
 
@@ -334,12 +281,12 @@ namespace GOTHIC_ENGINE {
 			if (vob == ogame->GetCamera()->connectedVob
 				|| vob == camVob
 				|| vob == pfxManager.testVob
-				|| vob == currentVobRender
-				|| vob == currenItemRender
-				|| vob == bboxMaxsVob
-				|| vob == bboxMinsVob
-				|| vob == floorVob
-				|| vob == GetSelectedVob()
+				|| vob == helperVobs.currentVobRender
+				|| vob == helperVobs.currenItemRender
+				|| vob == bboxEditor.bboxMaxsVob
+				|| vob == bboxEditor.bboxMinsVob
+				|| vob == helperVobs.floorVob
+				|| vob == theApp.GetSelectedVob()
 				|| IsSpacerVob(vob)
 				|| vob->CastTo<zCVobLevelCompo>()
 				|| !MatchesPickFilter(vob, filterPickVobIndex))
@@ -398,7 +345,18 @@ namespace GOTHIC_ENGINE {
 			if (!visual)
 				continue;
 
-			// pfx / fx sprites: center within 50 of the ray
+			// pfx: its particles or its middle
+			if (EffectPick::IsEffect(vob))
+			{
+				float distance;
+
+				if (effects.Meets(vob, distance) && (wallDist < 0 || distance <= wallDist))
+					candidates.push_back(vob);
+
+				continue;
+			}
+
+			// fx sprites: center within 50 of the ray
 			if (isFxVisual(vob))
 			{
 				if (IsSphIntersect(camPos, vob->GetPositionWorld(), rayV, PFX_RAY_SIZE) != NULL)
@@ -451,12 +409,12 @@ namespace GOTHIC_ENGINE {
 			if (vob == ogame->GetCamera()->connectedVob
 				|| vob == camVob
 				|| vob == pfxManager.testVob
-				|| vob == currentVobRender
-				|| vob == currenItemRender
-				|| vob == bboxMaxsVob
-				|| vob == bboxMinsVob
-				|| vob == floorVob
-				|| vob == GetSelectedVob()
+				|| vob == helperVobs.currentVobRender
+				|| vob == helperVobs.currenItemRender
+				|| vob == bboxEditor.bboxMaxsVob
+				|| vob == bboxEditor.bboxMinsVob
+				|| vob == helperVobs.floorVob
+				|| vob == theApp.GetSelectedVob()
 				|| IsSpacerVob(vob)
 				|| !MatchesPickFilter(vob, filterPickVobIndex))
 				continue;

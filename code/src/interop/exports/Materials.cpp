@@ -53,7 +53,7 @@ namespace GOTHIC_ENGINE {
 					zSTRING arcString;
 					arch->GetBufferString(arcString);
 
-					theApp.SetProperties(arcString, "zCMaterial");
+					vobProperties.SetProperties(arcString, "zCMaterial");
 					arch->Close();
 					zRELEASE(arch);
 
@@ -88,7 +88,7 @@ namespace GOTHIC_ENGINE {
 			{
 				theApp.SetSelectedVob(NULL);
 
-				auto pickMode = theApp.GetPickMode();
+				auto pickMode = picking.GetPickMode();
 
 				if (pickMode != SWM_MATERIALS)
 				{
@@ -191,10 +191,10 @@ namespace GOTHIC_ENGINE {
 			if (theApp.filterMatWindowActive)
 			{
 				if (theApp.pickedVob) theApp.pickedVob->SetDrawBBox3D(FALSE);
-				if (theApp.pickedWaypoint2nd) theApp.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
+				if (waynetEditor.pickedWaypoint2nd) waynetEditor.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
 
 				theApp.SetSelectedVob(NULL);
-				theApp.pickedWaypoint2nd = NULL;
+				waynetEditor.pickedWaypoint2nd = NULL;
 
 				mm.CleanSelection();
 				(callVoidFunc)GetProcAddress(theApp.module, "CleanPropWindow")();
@@ -211,12 +211,12 @@ namespace GOTHIC_ENGINE {
 		__declspec(dllexport) void Extern_OnExitPolySelectMod()
 		{
 			if (theApp.pickedVob) theApp.pickedVob->SetDrawBBox3D(FALSE);
-			if (theApp.pickedWaypoint2nd) theApp.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
+			if (waynetEditor.pickedWaypoint2nd) waynetEditor.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
 
 			theApp.SetSelectedVob(NULL);
-			theApp.pickedWaypoint2nd = NULL;
+			waynetEditor.pickedWaypoint2nd = NULL;
 
-			theApp.current_object = NULL;
+			vobProperties.current_object = NULL;
 
 			mm.CleanSelection();
 			(callVoidFunc)GetProcAddress(theApp.module, "CleanPropWindow")();

@@ -5,7 +5,7 @@ namespace GOTHIC_ENGINE {
 	{
 		__declspec(dllexport) void Extern_GetClassFields(bool isNew) {
 
-			theApp.SearchFillVobClass(Stack_PeekString(), isNew);
+			vobSearch.FillVobClass(Stack_PeekString(), isNew);
 
 		}
 
@@ -13,22 +13,22 @@ namespace GOTHIC_ENGINE {
 
 			// final found count of the last search (resultFound size), used by the
 			// UI to report "vobs to process" before the conversion result
-			return theApp.search.lastFoundCount;
+			return vobSearch.lastFoundCount;
 		}
 
 		__declspec(dllexport) void Extern_ClearConvertTarget() {
 
 			// "Old" radio: the conversion target must be NULL so the search/convert
 			// button acts as a plain search (SearchDoConvert exits on NULL target)
-			if (theApp.search.cur_vob_convert)
+			if (vobSearch.cur_vob_convert)
 			{
-				zRELEASE(theApp.search.cur_vob_convert);
-				theApp.search.cur_vob_convert = NULL;
+				zRELEASE(vobSearch.cur_vob_convert);
+				vobSearch.cur_vob_convert = NULL;
 			}
 		}
 
 		__declspec(dllexport) void Extern_PrepareSearchEntry(int regExOn) {
-			theApp.PrepareSearchEntries(regExOn);
+			vobSearch.PrepareSearchEntries(regExOn);
 		}
 
 		__declspec(dllexport) void Extern_AddSearchEntry() {
@@ -42,7 +42,7 @@ namespace GOTHIC_ENGINE {
 			CString groupName = Stack_PeekString();
 			CString fieldName = Stack_PeekString();
 
-			theApp.AddSearchEntry(fieldName, groupName, type, value, numberType, checkMoreThanZero);
+			vobSearch.AddSearchEntry(fieldName, groupName, type, value, numberType, checkMoreThanZero);
 
 		}
 
@@ -55,7 +55,7 @@ namespace GOTHIC_ENGINE {
 
 			bool debug = false; // debug output to console
 
-			int result = theApp.SearchFillVobClass(derived, hasChildren, type, selectedCount, fastSearchTypeMask, matchNames, searchOCItem, radius);
+			int result = vobSearch.FillVobClass(derived, hasChildren, type, selectedCount, fastSearchTypeMask, matchNames, searchOCItem, radius);
 
 			if (debug)
 				cmd << "[REMOVE] Extern_SearchVobs end, result=" << result << endl;
@@ -66,24 +66,24 @@ namespace GOTHIC_ENGINE {
 
 		__declspec(dllexport) void Extern_GetConvertSubClasses() {
 
-			theApp.SearchGetSubClasses(Stack_PeekString());
+			vobSearch.GetSubClasses(Stack_PeekString());
 
 		}
 
 		__declspec(dllexport) void Extern_AddConvertVob() {
 
-			theApp.SearchDoConvert(Stack_PeekString());
+			vobSearch.DoConvert(Stack_PeekString());
 
 		}
 
 		__declspec(dllexport) void Extern_GetInstanceProps() {
 
-			theApp.GetPFXInstanceProps(Stack_PeekString());
+			pfxEditor.GetPFXInstanceProps(Stack_PeekString());
 		}
 
 		__declspec(dllexport) void Extern_SetVobListType(int type) {
 
-			theApp.vobListSelectedIndex = type;
+			vobTypeHighlight.vobListSelectedIndex = type;
 		}
 
 		__declspec(dllexport) void Extern_SearchVobList() {
@@ -96,8 +96,8 @@ namespace GOTHIC_ENGINE {
 			CString name = Stack_PeekString();
 			
 			
-			theApp.search.searchVobNameGlobal = name;
-			theApp.search.replaceZenPath = replaceZenPath;
+			vobSearch.searchVobNameGlobal = name;
+			vobSearch.replaceZenPath = replaceZenPath;
 			
 		}
 
@@ -109,7 +109,7 @@ namespace GOTHIC_ENGINE {
 
 		__declspec(dllexport) void Extern_SetVobPickFilter(int index)
 		{
-			theApp.filterPickVobIndex = index;
+			picking.filterPickVobIndex = index;
 
 			//print.PrintRed(Z theApp.filterPickVobIndex);
 		}

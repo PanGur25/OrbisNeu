@@ -64,7 +64,7 @@ namespace GOTHIC_ENGINE {
 				return;
 			}
 
-			if (theApp.treeIsReady && !theApp.nextInsertBlocked)
+			if (worldFiles.treeIsReady && !vobCreator.nextInsertBlocked)
 			{
 				//cmd << "AddVob_Hook: " << (int)vob << endl;
 
@@ -93,14 +93,14 @@ namespace GOTHIC_ENGINE {
 				{
 					//OutFile("zCBspTree::AddVob: (" + AHEX32((uint)vob) + ") Parent: " + AHEX32(vob->GetParent()) + " NodesCount: " + A(ogame->GetWorld()->globalVobTree.CountNodes() - 1), false);
 					
-					if (theApp.selectNextVobForce)
+					if (vobCreator.selectNextVobForce)
 					{
-						theApp.selectNextVob = true;
-						theApp.selectNextVobForce = false;
+						vobCreator.selectNextVob = true;
+						vobCreator.selectNextVobForce = false;
 					}
 
-					theApp.OnCreateVob(vob, theApp.selectNextVob);
-					theApp.selectNextVob = false;
+					vobCreator.OnCreateVob(vob, vobCreator.selectNextVob);
+					vobCreator.selectNextVob = false;
 					
 				}
 

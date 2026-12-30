@@ -2,7 +2,9 @@
 
 namespace GOTHIC_ENGINE {
 
-	int SpacerApp::IsVisualInVDF(CString visualName, CString vdfName)
+	VisualCatalog visualCatalog;
+
+	int VisualCatalog::IsVisualInVDF(CString visualName, CString vdfName)
 	{
 		visualName = visualName.Upper();
 		vdfName = vdfName.Upper();

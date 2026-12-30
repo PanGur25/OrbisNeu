@@ -17,7 +17,7 @@ namespace GOTHIC_ENGINE {
 							// чем меньше kSpeed, тем круглей окружности или сфера
 
 		// для орбитальной сферы - свои параметры
-		if (theApp.lightSphereSettings.sphereDrawMode == eSphereDrawMode::DRAW_ONLY_ORBITS)
+		if (lightEditor.lightSphereSettings.sphereDrawMode == eSphereDrawMode::DRAW_ONLY_ORBITS)
 		{
 			minSeg = 4.0f;
 			maxSeg = 360.0f;
@@ -326,7 +326,7 @@ namespace GOTHIC_ENGINE {
 		static zCFont* pFontRadius = zfontman->GetFont(zfontman->Load("Font_Default.tga"));
 
 		// формируем текстовое значение радиуса, с учётом формата вывода строки "radiusTextFmt"
-		zSTRING txt = string::Combine(theApp.lightSphereSettings.radiusTextFmt.ToChar(), string(radius, 0));
+		zSTRING txt = string::Combine(lightEditor.lightSphereSettings.radiusTextFmt.ToChar(), string(radius, 0));
 
 		// запоминаем текущий шрифт и цвет текста вьюпорта
 		// (для последующего восстановления)
@@ -363,11 +363,11 @@ namespace GOTHIC_ENGINE {
 	// В цикле обработки источников света
 	void DrawLightSphere_Loop()
 	{
-		theApp.lightSphereSettings.bDrawRadiusValue = theApp.options.GetIntVal("bDrawRadiusValue");
-		theApp.lightSphereSettings.sphereWireColor.r = theApp.options.GetIntVal("sphereWireColorR");
-		theApp.lightSphereSettings.sphereWireColor.g = theApp.options.GetIntVal("sphereWireColorG");
-		theApp.lightSphereSettings.sphereWireColor.b = theApp.options.GetIntVal("sphereWireColorB");
-		theApp.lightSphereSettings.sphereDrawMode = (eSphereDrawMode)theApp.options.GetIntVal("sphereDrawMode");
+		lightEditor.lightSphereSettings.bDrawRadiusValue = theApp.options.GetIntVal("bDrawRadiusValue");
+		lightEditor.lightSphereSettings.sphereWireColor.r = theApp.options.GetIntVal("sphereWireColorR");
+		lightEditor.lightSphereSettings.sphereWireColor.g = theApp.options.GetIntVal("sphereWireColorG");
+		lightEditor.lightSphereSettings.sphereWireColor.b = theApp.options.GetIntVal("sphereWireColorB");
+		lightEditor.lightSphereSettings.sphereDrawMode = (eSphereDrawMode)theApp.options.GetIntVal("sphereDrawMode");
 
 
 		// иначе, получаем выделенный объект и пытаемся преобразовать его в источник света
@@ -390,7 +390,7 @@ namespace GOTHIC_ENGINE {
 		//  Значение радиуса сферы
 		/***************************/
 		// если нужно вывести радиус сферы
-		if (theApp.lightSphereSettings.bDrawRadiusValue == TRUE)
+		if (lightEditor.lightSphereSettings.bDrawRadiusValue == TRUE)
 		{
 
 			int x, y;
@@ -408,7 +408,7 @@ namespace GOTHIC_ENGINE {
 
 
 		// если отрисовка сетки выключена
-		if (theApp.lightSphereSettings.sphereDrawMode == eSphereDrawMode::DRAW_NONE)
+		if (lightEditor.lightSphereSettings.sphereDrawMode == eSphereDrawMode::DRAW_NONE)
 			// выходим
 			return;
 
@@ -417,19 +417,19 @@ namespace GOTHIC_ENGINE {
 		// матрица трансформаций для сетки сферы;
 		// либо есть, либо её нет, в зависимости от флага "bUseSphereTrafo";
 		// если есть, то сетка сферы будет также вращаться вместе с источником;
-		zMAT4* sphere_trafo = theApp.lightSphereSettings.bUseSphereTrafo ? &pLight->trafoObjToWorld : NULL;
+		zMAT4* sphere_trafo = lightEditor.lightSphereSettings.bUseSphereTrafo ? &pLight->trafoObjToWorld : NULL;
 
 
 		/**********************************************/
 		//  Сетка источника (орбиты или полная сфера)
 		/**********************************************/
 		// в режиме отображения орбит
-		if (theApp.lightSphereSettings.sphereDrawMode == eSphereDrawMode::DRAW_ONLY_ORBITS)
+		if (lightEditor.lightSphereSettings.sphereDrawMode == eSphereDrawMode::DRAW_ONLY_ORBITS)
 			// рисуем только орбиты
-			DrawSphereOrbits(s, theApp.lightSphereSettings.sphereWireColor, sphere_trafo);
+			DrawSphereOrbits(s, lightEditor.lightSphereSettings.sphereWireColor, sphere_trafo);
 		else // в режиме отображения полной сетки сферы,
 			// рисуем всю сетку сферы
-			DrawWireSphere(s, theApp.lightSphereSettings.sphereWireColor, sphere_trafo);
+			DrawWireSphere(s, lightEditor.lightSphereSettings.sphereWireColor, sphere_trafo);
 
 
 		/***************************/
@@ -458,7 +458,7 @@ namespace GOTHIC_ENGINE {
 		}
 
 		// рисуем линию, соединяющую вершину и дно сферы
-		zlineCache->Line3D(pt1, pt2, theApp.lightSphereSettings.sphereWireColor, 1);
+		zlineCache->Line3D(pt1, pt2, lightEditor.lightSphereSettings.sphereWireColor, 1);
 
 
 	}

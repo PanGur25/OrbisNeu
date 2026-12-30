@@ -168,7 +168,7 @@ namespace GOTHIC_ENGINE {
 
 							if (mapValues.find(visualNameCheck.ToChar()) != mapValues.end())
 							{
-								RemoveVob(pVob);
+								vobRemover.RemoveVob(pVob);
 								countRemoved++;
 							}
 						}

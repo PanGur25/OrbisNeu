@@ -2,7 +2,7 @@
 
 namespace GOTHIC_ENGINE {
 
-	void SpacerApp::PickVobInvisible(zVEC3 start, zVEC3 ray)
+	void Picking::PickVobInvisible(zVEC3 start, zVEC3 ray)
 	{
 		//cmd << start.ToString() << " ; " << ray.ToString() << endl;
 
@@ -39,12 +39,12 @@ namespace GOTHIC_ENGINE {
 				&& vob != camVob
 				&& vob->GetVisual()
 				&& !vob->GetShowVisual()
-				&& vob != currentVobRender
+				&& vob != helperVobs.currentVobRender
 				&& vob != pfxManager.testVob
-				&& vob != currenItemRender
-				&& vob != bboxMaxsVob
-				&& vob != bboxMinsVob
-				&& vob != floorVob
+				&& vob != helperVobs.currenItemRender
+				&& vob != bboxEditor.bboxMaxsVob
+				&& vob != bboxEditor.bboxMinsVob
+				&& vob != helperVobs.floorVob
 				&& !dynamic_cast<zCVobLight*>(vob)
 				&& !dynamic_cast<zCVobLevelCompo*>(vob)
 				&& !dynamic_cast<zCZone*>(vob)
@@ -87,7 +87,7 @@ namespace GOTHIC_ENGINE {
 		ogame->GetWorld()->traceRayReport.foundHit = TRUE;
 	}
 
-	zCVob* SpacerApp::TrySpherePick()
+	zCVob* Picking::TrySpherePick()
 	{
 		zCVob* pFoundVob = NULL;
 
@@ -137,12 +137,12 @@ namespace GOTHIC_ENGINE {
 				&& vob->GetVisual()
 				&& vob->GetVisual()->GetVisualName().Search(".PFX", 1) == -1
 				&& vob->GetVisual()->GetVisualName().Search(".pfx", 1) == -1
-				&& vob != currentVobRender
+				&& vob != helperVobs.currentVobRender
 				&& vob != pfxManager.testVob
-				&& vob != currenItemRender	
-				&& vob != bboxMaxsVob
-				&& vob != bboxMinsVob
-				&& vob != floorVob
+				&& vob != helperVobs.currenItemRender	
+				&& vob != bboxEditor.bboxMaxsVob
+				&& vob != bboxEditor.bboxMinsVob
+				&& vob != helperVobs.floorVob
 				&& !IsSpacerVob(vob)
 				)
 			{

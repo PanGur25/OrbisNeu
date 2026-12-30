@@ -410,8 +410,8 @@ namespace GOTHIC_ENGINE {
 	void HandleVobRotation(zCVob* pickedVob, int type, float angle)
 	{
 
-		theApp.updateMatrix.OnUpdateMatrix(pickedVob);
-		theApp.SetChangesWereMade(true);
+		matrixUpdate.OnUpdateMatrix(pickedVob);
+		worldChanges.Set(true);
 
 		if (IsVobMover(pickedVob))
 		{
@@ -546,10 +546,10 @@ namespace GOTHIC_ENGINE {
 
 	void HandleVobTranslation(zCVob* pickedVob, zVEC3 pos)
 	{
-		theApp.SetChangesWereMade(true);
+		worldChanges.Set(true);
 		//bool parentAlone = theApp.options.GetIntVal("translateParentAlone");
 
-		theApp.updateMatrix.OnUpdateMatrix(pickedVob);
+		matrixUpdate.OnUpdateMatrix(pickedVob);
 
 		//collision check for mover
 		if (IsVobMover(pickedVob))

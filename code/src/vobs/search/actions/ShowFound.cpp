@@ -2,7 +2,7 @@
 
 namespace GOTHIC_ENGINE {
 
-	int SpacerApp::SearchShowFound(int radius, int searchOCItem)
+	int VobSearch::ShowFound(int radius, int searchOCItem)
 	{
 		static auto callFunc = (addToVobList)GetProcAddress(theApp.module, "AddSearchVobResult");
 		auto camPos = ogame->GetCameraVob()->GetPositionWorld();
@@ -53,7 +53,7 @@ namespace GOTHIC_ENGINE {
 				{
 					if (auto pCont = vob->CastTo<oCMobContainer>())
 					{
-						std::string itemNameSearch = theApp.search.searchVobNameGlobal.Upper().ToChar();
+						std::string itemNameSearch = vobSearch.searchVobNameGlobal.Upper().ToChar();
 
 						if (itemNameSearch.length() > 0)
 						{
@@ -76,7 +76,7 @@ namespace GOTHIC_ENGINE {
 	}
 
 	// waypoints without connections
-	int SpacerApp::SearchShowSingleWaypoints(int radius)
+	int VobSearch::ShowSingleWaypoints(int radius)
 	{
 		static auto callFunc = (addToVobList)GetProcAddress(theApp.module, "AddSearchVobResult");
 		auto camPos = ogame->GetCameraVob()->GetPositionWorld();

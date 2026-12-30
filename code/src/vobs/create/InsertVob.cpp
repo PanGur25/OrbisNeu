@@ -8,7 +8,7 @@ namespace GOTHIC_ENGINE {
 	{
 		//OutFile("\n================\nInsertIntoWorld: NodesCount (pre-insert): " + A(ogame->GetWorld()->globalVobTree.CountNodes() - 1), false);
 
-		theApp.SetChangesWereMade(true);
+		worldChanges.Set(true);
 
 		if (dynamic_cast<zCVobWaypoint*>(newVob))
 		{
@@ -119,7 +119,7 @@ namespace GOTHIC_ENGINE {
 		}
 
 		OutFile("InsertIntoWorld: NodesCount (after-insert): " + A(ogame->GetWorld()->globalVobTree.CountNodes() - 1) + "\n================", false);
-		theApp.selectNextVob = selectVob;
+		vobCreator.selectNextVob = selectVob;
 
 
 		// remove preview model from screen

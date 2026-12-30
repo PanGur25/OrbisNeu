@@ -6,7 +6,7 @@ namespace GOTHIC_ENGINE {
 	void zCMesh::SortPolysByList_Hook(zCPolygon** list, int listLength)
 	{
 		// no sorting polys for saving ZEN, much less time
-		if (!theApp.useSortPolys)
+		if (!worldFiles.useSortPolys)
 		{
 			cmd << "Saving no sort polys" << endl;
 			return;

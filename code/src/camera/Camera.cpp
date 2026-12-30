@@ -13,6 +13,10 @@ namespace GOTHIC_ENGINE {
 		// спрятан ли курсор
 		bool hideCursor;
 
+		// the camera was handled in this frame; not so in the one before
+		bool handled;
+		bool interrupted;
+
 		float lastFrameTime;
 
 
@@ -21,6 +25,8 @@ namespace GOTHIC_ENGINE {
 			yaw = 90.0f;
 			pitch = 0.0f;
 			hideCursor = false;
+			handled = false;
+			interrupted = false;
 			lastFrameTime = 0.0f;
 		}
 
@@ -70,6 +76,38 @@ namespace GOTHIC_ENGINE {
 	}
 
 
+	// Turns of the wheel since the last call: 1 forward, -1 back. The engine keeps a turn until somebody takes it
+	static int TakeWheel()
+	{
+#if ENGINE == Engine_G1
+		const int key = theApp.mouseWheelKeyCodeG1;
+
+		theApp.mouseWheelKeyCodeG1 = 0;
+		return (key == zMOUSE_SCROLL_UP) - (key == zMOUSE_SCROLL_DOWN);
+#else
+		const bool forward = KeyClick(MOUSE_WHEELUP) != 0;
+		const bool back = KeyClick(MOUSE_WHEELDOWN) != 0;
+
+		return forward - back;
+#endif
+	}
+
+	// The wheel moves the camera only while it turns. A turn made in a list or over the scene has to be forgotten,
+	// otherwise the camera jumps when the right button is pressed later.
+	void ForgetIdleWheel()
+	{
+		if (!theApp.GameFocused() || !zinput->GetMouseButtonPressedRight()) TakeWheel();
+	}
+
+	// While another window has the focus, the camera does not see the mouse and the release of the button. A turn after such
+	// a gap starts anew, otherwise the whole way of the cursor since then would turn the camera at once.
+	void CheckCameraGap()
+	{
+		if (!camMov.handled) camMov.interrupted = true;
+
+		camMov.handled = false;
+	}
+
 	float		now;
 	float		time_corr;
 
@@ -82,6 +120,10 @@ namespace GOTHIC_ENGINE {
 		}
 
 		zCVob* movvob = ogame->GetCamera()->connectedVob;
+		const bool afterGap = camMov.interrupted;
+
+		camMov.handled = true;
+		camMov.interrupted = false;
 
 
 
@@ -105,11 +147,16 @@ namespace GOTHIC_ENGINE {
 			}
 
 
+			if (!camMov.hideCursor || afterGap)
+			{
+				TakeCameraAngles(movvob);
+				camMov.mousePrev = mouse;
+				TakeWheel(); // turned before the button was pressed
+			}
+
 			if (!camMov.hideCursor)
 			{
 				camMov.hideCursor = true;
-				TakeCameraAngles(movvob);
-				camMov.mousePrev = mouse;
 				while (ShowCursor(FALSE) >= 0);
 
 
@@ -125,10 +172,6 @@ namespace GOTHIC_ENGINE {
 		}
 		else
 		{
-
-#if ENGINE == Engine_G1
-			theApp.mouseWheelKeyCodeG1 = 0;
-#endif
 			if (camMov.hideCursor)
 			{
 				camMov.hideCursor = false;
@@ -201,36 +244,10 @@ namespace GOTHIC_ENGINE {
 		}
 
 
-#if ENGINE == Engine_G1
+		// very fast movement on the map in the direction of view
+		const int wheel = TakeWheel();
 
-
-
-		if (theApp.mouseWheelKeyCodeG1 == zMOUSE_SCROLL_UP)
-		{
-			newVec = unit * 2000;
-		}
-
-		if (theApp.mouseWheelKeyCodeG1 == zMOUSE_SCROLL_DOWN)
-		{
-			newVec = unit.Minus() * 2000;
-		}
-
-
-		theApp.mouseWheelKeyCodeG1 = 0;
-
-#else
-
-// very fast movement on the map in the direction of view
-if (KeyClick(MOUSE_WHEELUP))
-{
-	newVec = unit * 2000;
-}
-
-if (KeyClick(MOUSE_WHEELDOWN))
-{
-	newVec = unit.Minus() * 2000;
-}
-#endif
+		if (wheel) newVec = unit * (float)(2000 * wheel);
 		
 
 		movvob->SetPositionWorld(pos + newVec);
