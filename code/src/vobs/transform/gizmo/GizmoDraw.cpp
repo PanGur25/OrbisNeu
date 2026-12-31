@@ -2,23 +2,22 @@
 
 namespace GOTHIC_ENGINE {
 
-	static void GizmoDrawText(const winzigizmo_vec2& p, const char* utf8, const winzigizmo_color& color)
+	static void GizmoDrawText(const winzigizmo_vec2& p, const char* text, const winzigizmo_color& color)
 	{
-		// The only non-ASCII character is the degree sign: C2 B0 in UTF-8, B0 in the game fonts
-		char text[48];
-		int n = 0;
-
-		for (const char* s = utf8; *s && n < (int)sizeof text - 1; s++)
-		{
-			if ((unsigned char)*s != 0xC2) text[n++] = *s;
-		}
-
-		text[n] = 0;
-
 		screen->SetFont("FONT_OLD_10_WHITE_HI.TGA");
 		screen->SetFontColor(OverlayColor(color, 1.0f));
 		screen->Print(screen->anx((int)p.x), screen->any((int)p.y), text);
 		screen->SetFontColor(zCOLOR(255, 255, 255));
+	}
+
+	// The only non-ASCII character is the degree sign: C2 B0 in UTF-8, B0 in the game fonts
+	static std::string GizmoLabel(const char* utf8)
+	{
+		std::string text = utf8;
+
+		text.erase(std::remove(text.begin(), text.end(), '\xC2'), text.end());
+
+		return HumanAxes::Label(text.c_str());
 	}
 
 	void Gizmo::Render()
@@ -36,7 +35,7 @@ namespace GOTHIC_ENGINE {
 			{
 			case WINZIGIZMO_CMD_POLYGON: DrawOverlayPolygon(p, cmd.count, cmd.antialias != 0, cmd.color); break;
 			case WINZIGIZMO_CMD_POLYLINE: DrawOverlayLine(p, cmd.count, cmd.closed != 0, cmd.color, cmd.thickness); break;
-			case WINZIGIZMO_CMD_TEXT: GizmoDrawText(*p, cmd.text, cmd.color); break;
+			case WINZIGIZMO_CMD_TEXT: GizmoDrawText(*p, GizmoLabel(cmd.text).c_str(), cmd.color); break;
 			}
 		}
 	}

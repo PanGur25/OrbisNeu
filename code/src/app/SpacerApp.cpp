@@ -28,7 +28,9 @@ namespace GOTHIC_ENGINE {
 		
 		this->restorator.Init();
 
+#if ENGINE == Engine_G1
 		this->mouseWheelKeyCodeG1 = 0;
+#endif
 
 		this->isNewBalanceMod = false;
 	}
@@ -77,7 +79,10 @@ namespace GOTHIC_ENGINE {
 
 	void SpacerApp::Reset()
 	{
-		Selector.Reset();
+		vobGroup.Clear();
+		vobHiding.Clear();
+		groupEdit.Forget();
+		selectBox.Cancel();
 		bboxDecals.sidesInit = false;
 
 		if (g_bIsPlayingGame)

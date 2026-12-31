@@ -7,10 +7,6 @@ namespace GOTHIC_ENGINE {
 	//rx_remove rx_onremove
 	void VobRemover::OnRemoveVob(zCVob* vob)
 	{
-        Selector.ForgetVob(vob);
-
-		
-
 		if (vob)
 		{
 			worldChanges.Set(true);

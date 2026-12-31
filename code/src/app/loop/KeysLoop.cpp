@@ -24,7 +24,7 @@ namespace GOTHIC_ENGINE {
 
 
 		// a letter without Ctrl or Shift: it must not work while the user types in a window of the editor
-		if (IsAWorldLoaded() && !gizmo.IsCaptured() && !Selector.InputBlocked() && keys.KeyPressed("TOGGLE_GIZMO", true))
+		if (IsAWorldLoaded() && !gizmo.IsCaptured() && !picking.IsInputBlocked() && keys.KeyPressed("TOGGLE_GIZMO", true))
 		{
 			gizmo.Toggle();
 		}

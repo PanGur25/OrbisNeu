@@ -17,9 +17,13 @@
 
 
 // gothic api for Gothic Sequel v1.12f (bin)
+// The game was built with fields aligned to 4 bytes. With the usual 8 the classes which hold 64-bit numbers
+// (files, the renderer, progress bars) would get gaps which the game does not have
 #define ENGINE Engine_G1A
+#pragma pack(push, 4)
 #include "Gothic_I_Addon/API/zEngine.h"
 #include "Gothic_I_Addon/VFTable_G1A.h"
+#pragma pack(pop)
 
 
 // gothic api for Gothic II classic v1.30

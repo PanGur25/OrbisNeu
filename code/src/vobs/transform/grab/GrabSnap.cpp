@@ -10,16 +10,6 @@ namespace GOTHIC_ENGINE {
 		return vob->GetPositionWorld()[VY] - vob->GetBBox3DWorld().mins[VY];
 	}
 
-	static bool IsPartOf(zCVob* child, zCVob* parent)
-	{
-		for (; child; child = child->GetParentVob())
-		{
-			if (child == parent) return true;
-		}
-
-		return false;
-	}
-
 	bool GrabMode::TraceSurface(const GrabRay& ray, zVEC3& point, zVEC3& normal) const
 	{
 		const float REACH = 60000.0f;
@@ -32,7 +22,7 @@ namespace GOTHIC_ENGINE {
 		{
 			const zTTraceRayReport& report = world->traceRayReport;
 
-			if (report.foundVob && (IsPartOf(report.foundVob, vob) || IsSpacerVob(report.foundVob)))
+			if (report.foundVob && (move.Has(report.foundVob) || IsSpacerVob(report.foundVob)))
 			{
 				ignored.InsertEnd(report.foundVob);
 				continue;
@@ -56,10 +46,11 @@ namespace GOTHIC_ENGINE {
 		return false;
 	}
 
-	// Waypoints and freepoints show a direction, lights and sounds have no bottom: they keep their rotation
+	// Waypoints and freepoints show a direction, lights and sounds have no bottom: they keep their rotation.
+	// A group stands on the surface as it is
 	bool GrabMode::CanTurn() const
 	{
-		return vob->GetVisual() && !vob->CastTo<zCVobWaypoint>() && !vob->CastTo<zCVobSpot>()
+		return !vobGroup.IsActive() && vob->GetVisual() && !vob->CastTo<zCVobWaypoint>() && !vob->CastTo<zCVobSpot>()
 			&& !vob->CastTo<zCVobLight>() && !vob->CastTo<zCVobSound>();
 	}
 

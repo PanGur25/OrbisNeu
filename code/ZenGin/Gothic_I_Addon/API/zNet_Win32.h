@@ -5,17 +5,18 @@
 
 namespace Gothic_I_Addon {
 
-  // sizeof 10h
+#pragma pack(push, 2)
+  // sizeof 0Eh
   struct zTNetAddress {
     unsigned short Protocol; // sizeof 02h    offset 00h
     union {
-      // sizeof 08h
+      // sizeof 06h
       struct zTNetAddressDummy0 {
         unsigned short Port; // sizeof 02h    offset 00h
-        unsigned long IP;    // sizeof 04h    offset 04h
+        unsigned long IP;    // sizeof 04h    offset 02h
       };
 
-      // sizeof 08h
+      // sizeof 0Ch
       struct zTNetAddressDummy1 {
         unsigned char Net[4];  // sizeof 04h    offset 00h
         unsigned char Node[6]; // sizeof 06h    offset 04h
@@ -31,6 +32,7 @@ namespace Gothic_I_Addon {
     // user API
     #include "zTNetAddress.inl"
   };
+#pragma pack(pop)
 
   // sizeof 08h
   struct zTNetBufferInfo {
@@ -45,7 +47,7 @@ namespace Gothic_I_Addon {
 
   // sizeof 18h
   struct zTNetPacket {
-    zTNetAddress From;       // sizeof 10h    offset 00h
+    zTNetAddress From;       // sizeof 0Eh    offset 00h
     unsigned long timestamp; // sizeof 04h    offset 10h
     unsigned long size;      // sizeof 04h    offset 14h
     unsigned char Data[];    // sizeof 04h    offset 18h

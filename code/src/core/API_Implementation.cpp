@@ -108,33 +108,43 @@ namespace GOTHIC_ENGINE {
 		this->ClearKey(MOUSE_BUTTONLEFT);
 	}
 
+	// Which keys are pressed, by their codes
+	bool* GetKeyEvents()
+	{
+#if ENGINE == Engine_G1
+		return (bool*)0x0086CCC8;
+#elif ENGINE == Engine_G1A
+		return (bool*)0x008B27C0;
+#elif ENGINE == Engine_G2
+		return (bool*)0x008C3020;
+#elif ENGINE == Engine_G2A
+		return (bool*)0x008D1678;
+#endif
+	}
+
 	void zCInput::ClearKey(int key)
 	{
 		
 
 #if ENGINE == Engine_G1
-		static bool* keyevent = (bool*)0x0086CCC8;
 		static bool* keytoggle = (bool*)0x0086CED0;
 		static bool* keyRepeatEnabled = (bool*)0x0086D0D8;
 		static zCArray<int>& keybuffer = *(zCArray<int>*)0x0086D2DC;
 
 		constexpr int KEY_EVENT_TABLE_SIZE = (MAX_KEYS_AND_CODES + 1);
 #elif ENGINE == Engine_G1A
-		static bool* keyevent = (bool*)0x008B27C0;
 		static bool* keytoggle = (bool*)0x008B29D4;
 		static bool* keyRepeatEnabled = (bool*)0x008B2BE8;
 		static zCArray<int>& keybuffer = *(zCArray<int>*)0x008B2E00;
 
 		constexpr int KEY_EVENT_TABLE_SIZE = (MOUSE_XBUTTON5 + 1);
 #elif ENGINE == Engine_G2
-		static bool* keyevent = (bool*)0x008C3020;
 		static bool* keytoggle = (bool*)0x008C3260;
 		static bool* keyRepeatEnabled = (bool*)0x008C34B0;
 		static zCArray<int>& keybuffer = *(zCArray<int>*)0x008C36F0;
 
 		constexpr int KEY_EVENT_TABLE_SIZE = (JOY_BUTTON_32 + 1);
 #elif ENGINE == Engine_G2A
-		static bool* keyevent = (bool*)0x008D1678;
 		static bool* keytoggle = (bool*)0x008D18B8;
 		static bool* keyRepeatEnabled = (bool*)0x008D1B10;
 		static zCArray<int>& keybuffer = *(zCArray<int>*)0x008D1D50;
@@ -145,7 +155,7 @@ namespace GOTHIC_ENGINE {
 		if (key < 0 || key > KEY_EVENT_TABLE_SIZE)
 			return;
 
-		keyevent[key] = 0;
+		GetKeyEvents()[key] = 0;
 		keytoggle[key] = 0;
 		keyRepeatEnabled[key] = 1;
 

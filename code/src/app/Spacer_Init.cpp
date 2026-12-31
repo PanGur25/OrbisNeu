@@ -31,12 +31,27 @@ namespace GOTHIC_ENGINE {
 		{
 			foundExecutable = GOTHIC2A_EXECUTABLE;
 		}
+		else
+		{
+			// The Sequel is known by its entry point, as in the launcher
+			const DWORD SEQUEL_ENTRY = 0x003BE698;
+			const DWORD header = baseAddr + *reinterpret_cast<DWORD*>(baseAddr + 0x3C);
+
+			if (*reinterpret_cast<DWORD*>(header + 0x28) == SEQUEL_ENTRY) foundExecutable = GOTHIC1A_EXECUTABLE;
+		}
 		//cmd << foundExecutable << endl;
 
 #if ENGINE == Engine_G1
 		if (foundExecutable != GOTHIC1_EXECUTABLE)
 		{
 			MessageBox(0, "Bad Gothic 1 EXE version! Use only 1.08k (mod)!", 0, 0);
+			exit(0);
+		}
+
+#elif ENGINE == Engine_G1A
+		if (foundExecutable != GOTHIC1A_EXECUTABLE)
+		{
+			MessageBox(0, "Bad Gothic Sequel EXE version! Use only 1.12f!", 0, 0);
 			exit(0);
 		}
 

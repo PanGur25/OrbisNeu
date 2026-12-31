@@ -113,6 +113,11 @@ namespace GOTHIC_ENGINE {
 		}
 
 		this->SetIntVal("bToggleWorkMode", 0);
+
+#if ENGINE <= Engine_G1A
+		// Older versions began the grass tool with a model of Gothic 2
+		if (GetVal("grassModelName") == "NW_NATURE_GRASSGROUP_01.3DS") SetStringVal("grassModelName", PlantModels::USUAL);
+#endif
 	}
 
 	void CSettings::Save()

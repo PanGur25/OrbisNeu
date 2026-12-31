@@ -4,7 +4,7 @@ namespace GOTHIC_ENGINE {
 
 	struct AxisArm
 	{
-		int axis;
+		int axis;    // of the engine
 		float side;  // 1 the arrow, -1 the back end
 		float x, y;  // where it points on the screen, 1 is the whole length
 		float depth; // away from the camera
@@ -89,8 +89,9 @@ namespace GOTHIC_ENGINE {
 	static void DrawAxisArm(const AxisArm& arm, const winzigizmo_vec2& center, float length, float scale)
 	{
 		static const winzigizmo_color colors[3] = { { 0.78f, 0.22f, 0.15f, 1.0f }, { 0.47f, 0.66f, 0.24f, 1.0f }, { 0.33f, 0.50f, 0.80f, 1.0f } };
-		static const char* letters[3] = { "X", "Y", "Z" };
 
+		const winzigizmo_color& tint = colors[HumanAxes::FromEngine(arm.axis)];
+		const zSTRING letter(HumanAxes::Letter(arm.axis));
 		const float light = 0.85f - 0.3f * arm.depth; // the near ones are brighter
 		const float flat = sqrtf(arm.x * arm.x + arm.y * arm.y);
 		const winzigizmo_vec2 end = AxisPoint(center, arm.x * length, arm.y * length);
@@ -98,20 +99,20 @@ namespace GOTHIC_ENGINE {
 		if (arm.side < 0.0f)
 		{
 			const winzigizmo_vec2 line[2] = { center, end };
-			const winzigizmo_color dim = AxisTint(colors[arm.axis], light * 0.6f, 0.55f);
+			const winzigizmo_color dim = AxisTint(tint, light * 0.6f, 0.55f);
 
 			DrawOverlayLine(line, 2, false, dim, 1.3f * scale);
 			DrawAxisDot(end, 2.2f * scale, dim);
 			return;
 		}
 
-		const winzigizmo_color color = AxisTint(colors[arm.axis], light, 1.0f);
+		const winzigizmo_color color = AxisTint(tint, light, 1.0f);
 
 		// it points at the camera or away from it: there is nothing to draw but its end
 		if (flat < 0.12f)
 		{
 			DrawAxisDot(center, 5.0f * scale, color);
-			DrawAxisLetter(AxisPoint(center, 0.0f, -14.0f * scale), letters[arm.axis], color);
+			DrawAxisLetter(AxisPoint(center, 0.0f, -14.0f * scale), letter, color);
 			return;
 		}
 
@@ -126,7 +127,7 @@ namespace GOTHIC_ENGINE {
 		DrawOverlayLine(line, 2, false, color, 2.4f * scale);
 		DrawOverlayPolygon(left, 3, true, AxisTint(color, dy - dx > 0.0f ? 1.2f : 0.7f, 1.0f)); // two sides of a tip
 		DrawOverlayPolygon(right, 3, true, AxisTint(color, dy - dx > 0.0f ? 0.7f : 1.2f, 1.0f));
-		DrawAxisLetter(AxisPoint(end, dx * 11.0f * scale, dy * 11.0f * scale), letters[arm.axis], AxisTint(color, 1.25f, 1.0f));
+		DrawAxisLetter(AxisPoint(end, dx * 11.0f * scale, dy * 11.0f * scale), letter, AxisTint(color, 1.25f, 1.0f));
 	}
 
 	void Overlay::RenderAxis()

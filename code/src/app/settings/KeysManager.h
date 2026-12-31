@@ -31,6 +31,11 @@ namespace GOTHIC_ENGINE {
 		// Moving and turning of the vob: the key or the second one, with any modifiers
 		bool VobKeyHeld(CString key);
 
+		int GetCode(const CString& key); // the place of the key on the keyboard, 0 if there is none
+
+		// Every frame, right after the keyboard is read and before the commands of the windows
+		void ReadWindowCommands();
+
 		void InitValues();
 
 		void UpdateKey(CString keyType, int code, int mod);
@@ -38,5 +43,14 @@ namespace GOTHIC_ENGINE {
 		CString GetIniValue(CString key);
 
 		void ResetDefault();
+
+		void UseSet(KeySet set); // over the keys of the user
+
+	private:
+
+		int commandKey = 0; // the letter of such a command: it moves nothing until it is released
+
+		int GetHeldCommand();
+		bool IsMoveKeyHeld(const CString& key);
 	};
 }

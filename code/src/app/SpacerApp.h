@@ -22,7 +22,6 @@ namespace GOTHIC_ENGINE {
 		bool holdTime;
 
 		zCVob* pickedVob; // the selected vob
-		Array<zCVob*> SelectedVobs;
 		zEVobMotionHeading rotMod;
 		bool cameraMoveWithVobActive;
 
@@ -32,7 +31,9 @@ namespace GOTHIC_ENGINE {
 		bool isNewBalanceMod;
 
 		int mouseClicksBlockedTime;
+#if ENGINE == Engine_G1
 		int mouseWheelKeyCodeG1;
+#endif
 
 		int zSpyLevel;
 		bool zSpyActive;

@@ -3,6 +3,78 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the numbers follow
 [Semantic Versioning](https://semver.org/). The list covers both repositories, OrbisNeu_Union and OrbisNeu_Interface.
 
+## [2.5.0] - 2026-12-31 - TIMELINE
+
+### Added
+
+- Two prepared sets of keys, with a button for each in the window of the keys: `Old control` and `Alternative control`. A button
+  writes its keys over the present ones, and each of them can be changed afterwards. It touches only the keys which differ in
+  the two sets, undo and redo stay as they are.
+- `R` shows a ring around the object with the angle, and a line from the object to the cursor.
+- A new selection of several objects, without a mode to be switched on. Pull a box with the left button: `Shift` adds, `Alt`
+  takes out, `Ctrl` also takes what is covered by walls or other objects. `Shift` + click adds one object or takes it out.
+  `G`, `R`, the gizmo, the keys, duplicating, copying, cutting and removing work with the whole group, and each is one step of
+  `Ctrl` + `Z`.
+- The menu `Group` and keys: select all of the same kind (`Shift` + `L`), select with the children (`Ctrl` + `L`), hide the
+  selection (`H`), show everything (`Ctrl` + `H`), align the group along an axis.
+- The window of properties works with the whole group: it shows what all the selected objects have, `<different>` stands where
+  their values are not the same, and `Apply` writes what has been changed into all of them. The rest of each object stays its
+  own. A new place moves the group as one. It is one step of `Ctrl` + `Z`.
+- Settings of the vobs, section `Selection box`: which kinds of objects the box takes, and what has to be inside of it. The
+  model itself counts, not the box around it.
+- `Ctrl` + `S` saves the world into the open file, in its own format, without questions and windows.
+
+### Changed
+
+- The old control is the usual one again: `Delete` removes, `W`, `A`, `S`, `D`, `Q`, `E`, `Space` and `X` move and turn, `F`
+  changes the size. The number pad moves and turns as well, `Shift` + `C` duplicates, `Ctrl` + `K` cuts. The keys of 2.4.0
+  are the alternative control. A key which the user has chosen stays.
+- `Z` looks up and `Y` lies along the ground, as in Blender: for the keys after `G`, `R` and `S`, typed numbers, labels, the
+  gizmo, the compass and the lines on the selected object. `X` is red, `Y` green, `Z` blue, and a
+  positive angle goes counterclockwise when one looks from above. The worlds and the coordinates in the properties are still
+  those of the engine, where `Y` is the height.
+- A click goes by what is really drawn. Through a wide gap between leaves or a hole of a grate it takes a thing which stands
+  close behind. If the ground, the sky, a rock or a wall is there, or the leaves are close to the cursor, it takes the plant
+  itself. A wall is not chosen from its invisible side. Trunks and leaves without collision
+  and animated models with a skin, which a click went through, can be chosen now. `Ctrl` + click still takes by the box
+  around an object.
+
+### Fixed
+
+- `Ctrl` + `Z` and `Ctrl` + `Y` worked only once while `Ctrl` was held.
+- Turning with `R` or a ring of the gizmo felt broken after the cursor had gone through the edge of the scene. The cursor
+  leads the object from its new place now, the direction and the speed stay as expected, and close to the object the turn
+  does not jump.
+- The coloured sides of the last selected zone, sound or trigger, the frames of a group and other helpers of the editor
+  stayed visible in the game inside the editor. After the game the same object is selected again.
+- Changed keys were written into `orbisneu.ini` only when the editor was closed, so a crash lost them.
+- Saving an uncompiled copy of the world changed the name of the open file.
+- The dark theme left light parts: the tabs and their frame, the arrows of lists and number fields, check boxes, sliders, the
+  frames of text fields, some labels and the icon of the gizmo. Messages in the information window were black on black. The
+  theme changes at once, without a restart, and leaves nothing dark when it is switched off.
+- `G`, `R` and `S` did not follow the mouse while the object was behind the camera.
+- A held key was forgotten after an object had been selected: `Shift`, `Ctrl`, `Alt` and the keys which move the camera or the
+  object had to be pressed again.
+- With the classic renderer an object whose place was typed in the properties jumped back when its parent was moved afterwards.
+- Gothic Sequel was treated as Gothic 2 in several places:
+  - The editor of effects ended with the error `Value is not TINT` as soon as an effect was chosen.
+  - `No LOD` was missing in the window for compiling the world, though the Sequel has levels of detail like Gothic 1.
+  - The catalog and the grass tool offered fields which only Gothic 2 has: `visualAniMode`, its strength and
+    `vobFarClipZScale`. The grass tool hides them in Gothic 1 as well.
+  - The check of texture coordinates skips both transparent textures of the Sequel.
+- Hiding grass and bushes in Gothic 1 and the Sequel knew almost only the models of Gothic 2. Both have a list of their own
+  plants now, and the grass tool starts with one of them. A saved name of the old Gothic 2 model is replaced.
+- Saving a world erased the names of the presets its objects were made from (`presetName`): the engine reads
+  them and forgets them at once. The editor keeps them now.
+- The editor starts only with version 1.12f of Gothic Sequel and says so with any other.
+- Several classes of the engine of Gothic Sequel (files, renderer, progress bar, network, movement) had a wrong size or
+  order in the memory. They were compared with the program and corrected.
+
+### Removed
+
+- The old group mode: its button, its window with the filter and the numbers, and the selection of several lines in the tree of
+  the objects. To give a group another parent, cut it with `Ctrl` + `K` and insert it with `Ctrl` + `V` on the new parent.
+
 ## [2.4.0] - 2026-12-30
 
 ### Added

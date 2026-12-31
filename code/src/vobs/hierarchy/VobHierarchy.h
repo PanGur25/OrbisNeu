@@ -21,6 +21,7 @@ namespace GOTHIC_ENGINE {
 		bool isVobParentChange = false;
 		zCVob* vobToCopy = NULL;
 		bool copyInPlace = false; // a duplicate: exactly where the vob is, not in front of the camera
+		bool copyInGroup = false; // the ways of the waypoints are copied afterwards, see GroupEdit
 		zCTree<zCVob>* treeToCopy = NULL;
 	};
 

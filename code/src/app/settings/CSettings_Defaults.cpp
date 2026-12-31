@@ -219,12 +219,17 @@ namespace GOTHIC_ENGINE {
 
 		set = new CSetting(TYPE_INT, "SPACER", "bToggleWorkMode", "0");
 		list.Insert("bToggleWorkMode", set);
-        set = new CSetting(TYPE_INT, "SPACER", "multiSelectionFilter", "0");
-        list.Insert("multiSelectionFilter", set);
-        set = new CSetting(TYPE_INT, "SPACER", "multiSelectionTransformMode", "0");
-        list.Insert("multiSelectionTransformMode", set);
-        set = new CSetting(TYPE_INT, "SPACER", "multiSelectionThroughWalls", "0");
-        list.Insert("multiSelectionThroughWalls", set);
+		// what the selection box takes
+		static const char* boxTakes[] = { "boxTakesObjects", "boxTakesItems", "boxTakesMobs", "boxTakesMovers", "boxTakesTriggers", "boxTakesZones",
+			"boxTakesLights", "boxTakesSounds", "boxTakesWaypoints", "boxTakesFreepoints", "boxTakesEffects", "boxTakesDecals" };
+
+		for (const char* name : boxTakes) list.Insert(name, new CSetting(TYPE_INT, "SPACER", name, "1"));
+
+		set = new CSetting(TYPE_INT, "SPACER", "boxRule", "0");
+		list.Insert("boxRule", set);
+
+		set = new CSetting(TYPE_INT, "SPACER", "boxThroughWalls", "0");
+		list.Insert("boxThroughWalls", set);
 
 		set = new CSetting(TYPE_INT, "SPACER", "bAddPlayerForPlugins", "0");
 		list.Insert("bAddPlayerForPlugins", set);
@@ -333,8 +338,10 @@ namespace GOTHIC_ENGINE {
 		set = new CSetting(TYPE_INT, "SPACER", "grassToolAutoHeightEnable", "0");
 		list.Insert("grassToolAutoHeightEnable", set);
 
+#if ENGINE == Engine_G2A
 		set = new CSetting(TYPE_INT, "SPACER", "bSkipConvertToNPolys", "0");
 		list.Insert("bSkipConvertToNPolys", set);
+#endif
 
 		set = new CSetting(TYPE_INT, "SPACER", "renderOnlySelectedVobType", "0");
 		list.Insert("renderOnlySelectedVobType", set);
@@ -440,7 +447,7 @@ namespace GOTHIC_ENGINE {
 		list.Insert("grassMinDist", set);
 
 		
-		set = new CSetting(TYPE_STRING, "GRASS", "grassModelName", "NW_NATURE_GRASSGROUP_01.3DS");
+		set = new CSetting(TYPE_STRING, "GRASS", "grassModelName", PlantModels::USUAL);
 		list.Insert("grassModelName", set);
 
 

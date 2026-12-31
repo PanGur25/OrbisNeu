@@ -17,15 +17,15 @@ namespace Gothic_I_Addon {
     #include "zTProgressRange.inl"
   };
 
-  // sizeof 130h
+  // sizeof 128h
   class zCViewProgressBar : public zCView {
   public:
     zCView* bar;                       // sizeof 04h    offset FCh
     int minStep;                       // sizeof 04h    offset 100h
     int percent;                       // sizeof 04h    offset 104h
     zSTRING text;                      // sizeof 14h    offset 108h
-    time_t start_time;                 // sizeof 08h    offset 120h
-    zCList<zTProgressRange> rangeList; // sizeof 08h    offset 128h
+    long start_time;                   // sizeof 04h    offset 11Ch
+    zCList<zTProgressRange> rangeList; // sizeof 08h    offset 120h
 
     zCViewProgressBar() {}
     void zCViewProgressBar_OnInit( int, int, int, int, zTviewID )    zCall( 0x00471830 );

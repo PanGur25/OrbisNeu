@@ -73,19 +73,7 @@ namespace GOTHIC_ENGINE {
 
 
 
-			auto pair = defaultValues[key];
-
-
-			if (!pair.IsNull())
-			{
-
-				theApp.spcOpt.Read(value, "KEYS", pair.GetKey(), pair.GetValue());
-			}
-			else
-			{
-
-				theApp.spcOpt.Read(value, "KEYS", key, "");
-			}
+			value = GetIniValue(key);
 			
 
 			//cmd << "Read ini for: " << key << " " << value << endl;
@@ -174,37 +162,70 @@ namespace GOTHIC_ENGINE {
 	{
 		static const char* scale[][3] = { { "VOB_SCALE", "4_31", "0_33" } }; // Alt gave the focus to the menu
 
-		// as in Blender: S, X and Shift+D belong to the size, the removal and the copy, the vob moves with the number pad
-		static const char* blender[][3] =
-		{
-			{ "VOB_CUT", "2_44", "2_37" },
-			{ "MULTI_PARENT_CUT", "2_45", "2_37" },
-			{ "CAMERA_TRANS_UP", "0_57", "0_18" },
-			{ "CAMERA_TRANS_DOWN", "0_45", "0_16" },
-			{ "VOB_SCALE", "0_33", "0_31" },
-			{ "VOB_DELETE", "0_211", "0_45" },
-			{ "VOB_TRANS_FORWARD", "0_17", "0_72" },
-			{ "VOB_TRANS_BACKWARD", "0_31", "0_80" },
-			{ "VOB_TRANS_LEFT", "0_30", "0_75" },
-			{ "VOB_TRANS_RIGHT", "0_32", "0_77" },
-			{ "VOB_TRANS_UP", "0_57", "0_18" },
-			{ "VOB_TRANS_DOWN", "0_45", "0_16" },
-			{ "VOB_ROT_VERT_LEFT", "0_16", "0_71" },
-			{ "VOB_ROT_VERT_RIGHT", "0_18", "0_73" },
-			{ "VOB_ROT_FORWARD", "0_17", "0_75" },
-			{ "VOB_ROT_BACK", "0_31", "0_77" },
-			{ "VOB_ROT_LEFT", "0_30", "0_72" },
-			{ "VOB_ROT_RIGHT", "0_32", "0_80" }
-		};
+		// Ctrl+Z is undo. The flag has the name which 2.4.0 gave it, who has it has got these keys already
+		static const char* cut[][3] = { { "VOB_CUT", "2_44", "2_37" } };
 
 		MoveDefaults("VOB_SCALE_MOVED", scale, _countof(scale));
-		MoveDefaults("BLENDER_KEYS_MOVED", blender, _countof(blender));
+		MoveDefaults("BLENDER_KEYS_MOVED", cut, _countof(cut));
+
+		// 2.4.0 had only the keys of the alternative set, the old ones are the usual ones again
+		int count = 0;
+		const KeySetEntry* entries = KeySets::GetEntries(count);
+		std::vector<const char*> old;
+
+		for (int i = 0; i < count; i++)
+		{
+			old.push_back(entries[i].key);
+			old.push_back(entries[i].value[KEYS_ALTERNATIVE]);
+			old.push_back(entries[i].value[KEYS_OLD]);
+		}
+
+		MoveDefaults("OLD_KEYS_RETURNED", (const char* (*)[3])&old[0], count);
 	}
 
 	// The moves and turns of a vob, but not up and down, have two sets of keys: not every keyboard has a number pad
 	bool KeysManager::VobKeyHeld(CString key)
 	{
-		return KeyPressed(key, false, true) || KeyPressed(key + "_2", false, true);
+		return IsMoveKeyHeld(key) || IsMoveKeyHeld(key + "_2");
+	}
+
+	int KeysManager::GetCode(const CString& key)
+	{
+		KeyPressed(key, false, true); // reads the key from the ini if nobody has asked for it yet
+
+		auto& entry = keysMap[key];
+
+		return entry.IsNull() ? 0 : PlaceOfKey(entry.GetValue()->keyCode);
+	}
+
+	bool KeysManager::IsMoveKeyHeld(const CString& key)
+	{
+		if (!KeyPressed(key, false, true)) return false;
+
+		const int code = PlaceOfKey(keysMap[key].GetValue()->keyCode);
+
+		return code != commandKey && code != GetHeldCommand();
+	}
+
+	// Ctrl+S saves the world, and S alone moves the vob
+	int KeysManager::GetHeldCommand()
+	{
+		static const char* commands[] = { "FASTKEY_SAVE_ZEN", "FASTKEY_OPEN_ZEN", "FASTKEY_OPEN_MESH" };
+
+		for (const char* command : commands)
+		{
+			if (KeyPressed(command)) return PlaceOfKey(keysMap[command].GetValue()->keyCode);
+		}
+
+		return 0;
+	}
+
+	void KeysManager::ReadWindowCommands()
+	{
+		if (commandKey && !zinput->KeyPressed(commandKey)) commandKey = 0;
+
+		const int held = GetHeldCommand();
+		if (held) commandKey = held;
 	}
 
 	void KeysManager::InitValues()
@@ -215,26 +236,12 @@ namespace GOTHIC_ENGINE {
 		defaultValues.Insert("CAMERA_TRANS_BACKWARD", "0_31");
 		defaultValues.Insert("CAMERA_TRANS_RIGHT", "0_32");
 		defaultValues.Insert("CAMERA_TRANS_LEFT", "0_30");
-		defaultValues.Insert("CAMERA_TRANS_UP", "0_18");
-		defaultValues.Insert("CAMERA_TRANS_DOWN", "0_16");
 		defaultValues.Insert("VOB_COPY", "2_46");
 		defaultValues.Insert("VOB_INSERT", "2_47");
 		defaultValues.Insert("VOB_CUT", "2_37");//CTRL+K
 		defaultValues.Insert("UNDO", "2_44");//CTRL+Z
 		defaultValues.Insert("REDO", "2_21");//CTRL+Y
-		defaultValues.Insert("VOB_DUPLICATE", "8_32");//SHIFT+D
 
-		// the second set, the keys over the arrows: Home, End, Delete, Page Down; Insert and Page Up turn
-		defaultValues.Insert("VOB_TRANS_FORWARD_2", "0_199");
-		defaultValues.Insert("VOB_TRANS_BACKWARD_2", "0_207");
-		defaultValues.Insert("VOB_TRANS_LEFT_2", "0_211");
-		defaultValues.Insert("VOB_TRANS_RIGHT_2", "0_209");
-		defaultValues.Insert("VOB_ROT_VERT_LEFT_2", "0_210");
-		defaultValues.Insert("VOB_ROT_VERT_RIGHT_2", "0_201");
-		defaultValues.Insert("VOB_ROT_FORWARD_2", "0_211");
-		defaultValues.Insert("VOB_ROT_BACK_2", "0_209");
-		defaultValues.Insert("VOB_ROT_LEFT_2", "0_199");
-		defaultValues.Insert("VOB_ROT_RIGHT_2", "0_207");
 
 		defaultValues.Insert("VOB_SET_ZERO_PARENT", "8_44");
 		defaultValues.Insert("VOB_NEAR_CAM", "0_6");
@@ -247,24 +254,10 @@ namespace GOTHIC_ENGINE {
 		defaultValues.Insert("VOB_FLOOR_IGNORE_BBOX", "2_33");
 		defaultValues.Insert("VOB_ALIGN_TO_GROUND", "4_33");
 		defaultValues.Insert("VOB_RESET_AXIS", "8_19");
-        defaultValues.Insert("MULTI_PARENT_CUT", "2_37");
-		defaultValues.Insert("VOB_TRANS_FORWARD", "0_72");
-		defaultValues.Insert("VOB_TRANS_BACKWARD", "0_80");
-		defaultValues.Insert("VOB_TRANS_LEFT", "0_75");
-		defaultValues.Insert("VOB_TRANS_RIGHT", "0_77");
-		defaultValues.Insert("VOB_TRANS_UP", "0_18");
-		defaultValues.Insert("VOB_TRANS_DOWN", "0_16");
 		defaultValues.Insert("CAM_SPEED_X10", "8_1");
 		defaultValues.Insert("CAM_SPEED_MINUS_10", "2_1");
 		defaultValues.Insert("VOB_SPEED_X10", "8_1");
 		defaultValues.Insert("VOB_SPEED_MINUS_10", "2_1");
-		defaultValues.Insert("VOB_DELETE", "0_45");
-		defaultValues.Insert("VOB_ROT_VERT_RIGHT", "0_73");
-		defaultValues.Insert("VOB_ROT_VERT_LEFT", "0_71");
-		defaultValues.Insert("VOB_ROT_FORWARD", "0_75");
-		defaultValues.Insert("VOB_ROT_BACK", "0_77");
-		defaultValues.Insert("VOB_ROT_RIGHT", "0_80");
-		defaultValues.Insert("VOB_ROT_LEFT", "0_72");
 		defaultValues.Insert("VOBLIST_COLLECT", "0_59");
 		defaultValues.Insert("WP_CREATEFAST", "0_60");
 		defaultValues.Insert("WIN_HIDEALL", "0_61");
@@ -303,7 +296,6 @@ namespace GOTHIC_ENGINE {
 		defaultValues.Insert("TOGGLE_GIZMO", "0_20");//T
 		defaultValues.Insert("VOB_GRAB", "0_34");//G
 		defaultValues.Insert("VOB_TURN", "0_19");//R
-		defaultValues.Insert("VOB_SCALE", "0_31");//S
 		defaultValues.Insert("VOB_GRAB_X", "0_45");//X
 		defaultValues.Insert("VOB_GRAB_Y", "0_21");//Y
 		defaultValues.Insert("VOB_GRAB_Z", "0_44");//Z
@@ -311,6 +303,15 @@ namespace GOTHIC_ENGINE {
 
 		defaultValues.Insert("FASTKEY_OPEN_ZEN", "2_24");//CTRL+O
 		defaultValues.Insert("FASTKEY_OPEN_MESH", "2_50");//CTRL+M
+		defaultValues.Insert("FASTKEY_SAVE_ZEN", "2_31");//CTRL+S
+
+		defaultValues.Insert("GROUP_SAME", "8_38");//SHIFT+L
+		defaultValues.Insert("GROUP_CHILDREN", "2_38");//CTRL+L
+		defaultValues.Insert("GROUP_HIDE", "0_35");//H
+		defaultValues.Insert("GROUP_SHOW", "2_35");//CTRL+H
+		defaultValues.Insert("GROUP_ALIGN_X", "0_0"); // no key, they are in the menu
+		defaultValues.Insert("GROUP_ALIGN_Y", "0_0");
+		defaultValues.Insert("GROUP_ALIGN_Z", "0_0");
 		
 		
 		TakeNewDefaults();
@@ -358,6 +359,7 @@ namespace GOTHIC_ENGINE {
 		CString value = CString(mod) + "_" + CString(code);
 
 		theApp.spcOpt.Write(value, "KEYS", keyType);
+		theApp.spcOpt.SaveAll(); // at once, not only when the editor closes
 
 		//cmd << "Union: Update keys ok: " << keyType << endl;
 
@@ -369,9 +371,13 @@ namespace GOTHIC_ENGINE {
 		CString value = "";
 
 
-		auto pair = defaultValues[key];
+		auto& pair = defaultValues[key]; // a copy of the empty one would crash
 
-		if (!pair.IsNull())
+		if (const char* ofSet = KeySets::GetDefault(key))
+		{
+			theApp.spcOpt.Read(value, "KEYS", key, ofSet);
+		}
+		else if (!pair.IsNull())
 		{
 			theApp.spcOpt.Read(value, "KEYS", pair.GetKey(), pair.GetValue());
 		}
@@ -404,6 +410,15 @@ namespace GOTHIC_ENGINE {
 
 		}
 
+		KeySets::WriteToIni(KEYS_OLD);
+		theApp.spcOpt.SaveAll();
+	}
+
+	void KeysManager::UseSet(KeySet set)
+	{
+		DeleteAndClearMap(keysMap); // they are read from the ini again
+		KeySets::WriteToIni(set);
+		theApp.spcOpt.SaveAll();
 	}
 
 }

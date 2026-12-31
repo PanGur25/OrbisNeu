@@ -46,9 +46,9 @@ namespace GOTHIC_ENGINE {
 
 		zVEC3 pos = vob->GetPositionWorld() + zVEC3(0, 0, 0);
 		int 	size = 50;
-		static zCOLOR colUp = zCOLOR(229, 223, 45); //255 255 255
-		static zCOLOR colAt = zCOLOR(255, 0, 0);
-		static zCOLOR colRight = zCOLOR(0, 255, 0);
+		const zCOLOR colUp = HumanAxes::LineColor(VY);
+		const zCOLOR colAt = HumanAxes::LineColor(VZ);
+		const zCOLOR colRight = HumanAxes::LineColor(VX);
 
 
 		zlineCache->Line3D(pos, pos + vob->GetUpVectorWorld()	* size, colUp, FALSE);
@@ -58,10 +58,9 @@ namespace GOTHIC_ENGINE {
 
 	void Dx11View::RenderBbox(zCVob* vob)
 	{
-		static zCOLOR colUp = zCOLOR(229, 223, 45);
-		static zCOLOR colUpFP = zCOLOR(0, 57, 229);
-		static zCOLOR colAt = zCOLOR(255, 0, 0);
-		static zCOLOR colRight = zCOLOR(0, 255, 0);
+		const zCOLOR colUp = HumanAxes::LineColor(VY);
+		const zCOLOR colAt = HumanAxes::LineColor(VZ);
+		const zCOLOR colRight = HumanAxes::LineColor(VX);
 		zREAL size = 0.0f;
 
 		if (!vob) return;
@@ -137,7 +136,7 @@ namespace GOTHIC_ENGINE {
 			zlineCache->Line3D(pos, pos + vob->GetRightVectorWorld()* size, colRight, 1);
 
 
-			zlineCache->Line3D(pos + zVEC3(1, 0, 0), pos + vob->GetUpVectorWorld()	* size, colUpFP, 1);
+			zlineCache->Line3D(pos + zVEC3(1, 0, 0), pos + vob->GetUpVectorWorld()	* size, colUp, 1);
 			zlineCache->Line3D(pos + zVEC3(0, 1, 0), pos + vob->GetAtVectorWorld()	* size, colAt, 1);
 			zlineCache->Line3D(pos + zVEC3(0, 1, 0), pos + vob->GetRightVectorWorld()* size, colRight, 1);
 
@@ -262,6 +261,11 @@ namespace GOTHIC_ENGINE {
 		
 		auto vob = theApp.GetSelectedVob();
 
+		for (zCVob* member : vobGroup.GetMembers())
+		{
+			if (member != vob) RenderBbox(member);
+		}
+
 		RenderBbox(vob);
 		RenderPivot(vob);
 		AddAmbientLight();
@@ -305,6 +309,7 @@ namespace GOTHIC_ENGINE {
 
 				if (vob &&
 					(vob != ogame->GetCameraVob()
+						&& !vobHiding.IsHidden(vob)
 						&& !vob->GetShowVisual() && vob->GetVisual()
 						&& !dynamic_cast<zCVobLight*>(vob)
 						&& !dynamic_cast<zCVobLevelCompo*>(vob)

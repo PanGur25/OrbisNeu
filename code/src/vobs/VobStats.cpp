@@ -66,6 +66,14 @@ namespace GOTHIC_ENGINE {
 			itemsLoc.DeleteListDatas();
 
 			
+#if ENGINE == Engine_G1A
+			// Valuables of the Sequel: it has no gold and no dishes of Gothic 2
+			itemsLoc.Insert(new EntryFoundItem("ItMi_Coin"));
+			itemsLoc.Insert(new EntryFoundItem("ItMi_Silver"));
+			itemsLoc.Insert(new EntryFoundItem("ItMi_OreNugget"));
+			itemsLoc.Insert(new EntryFoundItem("ItMi_DarkOreNugget"));
+			itemsLoc.Insert(new EntryFoundItem("ItMi_BloodOreNugget"));
+#else
 			itemsLoc.Insert(new EntryFoundItem("ItMi_Gold"));
 			itemsLoc.Insert(new EntryFoundItem("ItMi_OldCoin"));
 			itemsLoc.Insert(new EntryFoundItem("ItMi_HolderGoldCandle"));
@@ -84,8 +92,7 @@ namespace GOTHIC_ENGINE {
 			itemsLoc.Insert(new EntryFoundItem("ItMi_ChaliceGold"));
 			itemsLoc.Insert(new EntryFoundItem("ItMi_ChestGold"));
 			itemsLoc.Insert(new EntryFoundItem("ItMi_JeweleryChest"));
-
-
+#endif
 
 			/*
 			itemsLoc.Insert(new EntryFoundItem("ITPO_PERM_HEALTH"));

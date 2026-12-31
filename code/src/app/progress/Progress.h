@@ -2,6 +2,7 @@
 // to the interface and has a thread of its own, so it moves while the engine is busy.
 //
 //   Progress progress("PROGRESS_LOAD_WORLD");  // the window with this title is open until the end of the block
+//   Progress progress(NULL);                   // no window, but the other windows of the editor stay alive
 //
 // The static functions do nothing when no window is open, so hooks of the engine can always call them.
 

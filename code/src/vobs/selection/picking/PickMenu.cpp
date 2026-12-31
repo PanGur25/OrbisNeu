@@ -65,9 +65,12 @@ namespace GOTHIC_ENGINE {
 			traceFlags |= zTRACERAY_VOB_TEST_HELPER_VISUALS;
 
 		zCArray<zCVob*> ignoreList;
+		vobHiding.AddTo(ignoreList);
 		std::vector<zCVob*> candidates;
 		zVEC3 rayV(ray.n[0], ray.n[1], ray.n[2]);
 		const EffectPick effects(ray00, ray);
+		const ShapePick shapes(ray00, ray);
+		float part;
 
 		// fx visuals: particles and sprite effects (.PFX/.TGA - fire,
 		// flares, ...) have no collision mesh, the chain can never hit
@@ -110,6 +113,7 @@ namespace GOTHIC_ENGINE {
 				|| vob == theApp.GetSelectedVob()
 				|| IsSpacerVob(vob)
 				|| EffectPick::IsEffect(vob) // only its box was hit, see case 2
+				|| ShapePick::IsMine(vob) && !shapes.Meets(vob, part) // the same
 				|| vob->CastTo<zCVobSound>()
 				|| vob->CastTo<zCVobLight>()
 				|| vob->CastTo<zCVobLevelCompo>()
@@ -152,6 +156,9 @@ namespace GOTHIC_ENGINE {
 		// they join the candidates and the menu lets the user choose.
 		// Exception: WP/FP point vobs in the candidates - the user picks
 		// among the overlapping points via the menu, no direct pick
+		if (normalHit && ShapePick::IsMine(normalHit) && normalHit != theApp.GetSelectedVob()
+			&& std::find(candidates.begin(), candidates.end(), normalHit) == candidates.end()) candidates.insert(candidates.begin(), normalHit);
+
 		bool meshHit = !candidates.empty();
 		bool hasWpFp = false;
 
@@ -235,7 +242,7 @@ namespace GOTHIC_ENGINE {
 					cmd << "[PICK] mesh direct pick, hiddenMesh empty" << endl;
 
 				// a flame in front of the mesh was chosen before
-				wld->traceRayReport.foundVob = normalHit && EffectPick::IsEffect(normalHit) ? normalHit : candidates[0];
+				wld->traceRayReport.foundVob = normalHit && (EffectPick::IsEffect(normalHit) || ShapePick::IsMine(normalHit)) ? normalHit : candidates[0];
 				return false;
 			}
 

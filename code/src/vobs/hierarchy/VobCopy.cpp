@@ -130,7 +130,7 @@ namespace GOTHIC_ENGINE {
 					SetOnFloor(newVob);
 				}
 
-				if (waypoint)
+				if (waypoint && !vobHierarchy.copyInGroup)
 				{
 					if (newVob)
 					{
@@ -277,6 +277,17 @@ namespace GOTHIC_ENGINE {
 		}
 	}
 
+	// A copy at the same place. NULL: it can't be copied
+	zCVob* CopyVobInPlace(zCVob* vob, zCVob* parent)
+	{
+		baseSelectVob = NULL;
+		vobHierarchy.copyInPlace = true;
+		Tranverse_OnCopyInsert(vob->globalVobTreeNode, parent, true, theApp.options.GetIntVal("vobInsertHierarchy") != 0, vob->HasChildren() != 0);
+		vobHierarchy.copyInPlace = false;
+
+		return baseSelectVob;
+	}
+
 	// A copy at the same place and under the same parent, which becomes the selected vob
 	bool DuplicateVob(zCVob* vob)
 	{
@@ -288,18 +299,15 @@ namespace GOTHIC_ENGINE {
 
 		theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, FALSE);
 		vob->SetDrawBBox3D(FALSE);
-		baseSelectVob = NULL;
-		vobHierarchy.copyInPlace = true;
-		Tranverse_OnCopyInsert(vob->globalVobTreeNode, vob->GetParentVob(), true, theApp.options.GetIntVal("vobInsertHierarchy") != 0, vob->HasChildren() != 0);
-		vobHierarchy.copyInPlace = false;
+		zCVob* const copy = CopyVobInPlace(vob, vob->GetParentVob());
 		theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, TRUE);
 
-		if (!baseSelectVob) return false;
+		if (!copy) return false;
 
 		worldChanges.Set(true);
-		theApp.SetSelectedVob(baseSelectVob, "Duplicate");
-		((onSelectNode)GetProcAddress(theApp.module, "SelectNode"))((uint32)baseSelectVob);
-		history.JoinNextEdit(baseSelectVob); // the copy and its first move are one step
+		theApp.SetSelectedVob(copy, "Duplicate");
+		((onSelectNode)GetProcAddress(theApp.module, "SelectNode"))((uint32)copy);
+		history.JoinNextEdit({ copy }); // the copy and its first move are one step
 		print.PrintGreen(GetLang("VOB_DUPLICATED"));
 
 		return true;

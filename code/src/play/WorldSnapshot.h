@@ -11,7 +11,8 @@ namespace GOTHIC_ENGINE {
 		void Restore(oCWorld* world);
 
 		// Waypoints, freepoints, lights, triggers: they have no look of their own, only a helper mesh of the editor. The DX11
-		// renderer draws these meshes no matter what the settings say
+		// renderer draws these meshes no matter what the settings say. Also the frames of the selected vobs and the vobs which
+		// the editor has put into the world for itself: the sides of a zone, previews, the corners of a box
 		void HideHelpers() const;
 
 	private:

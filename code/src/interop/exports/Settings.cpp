@@ -81,6 +81,11 @@ namespace GOTHIC_ENGINE {
 
 		}
 
+		// Writes a prepared set over the keys of the user. 0 the old control, 1 the alternative one: KeySets.h
+		__declspec(dllexport) void Extern_UseKeySet(int set) {
+			keys.UseSet(set ? KEYS_ALTERNATIVE : KEYS_OLD);
+		}
+
 		__declspec(dllexport) void Extern_ClearMacrosCmd() {
 
 			macros.Clean();

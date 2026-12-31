@@ -7,7 +7,15 @@ namespace GOTHIC_ENGINE {
 	
 		if (pVob && theApp.options.GetIntVal("checkBoxBlockComplexVob"))
 		{
-			if (pVob->HasChildren())
+			bool hasChildren = pVob->HasChildren() != 0;
+
+			// the group moves with its active vob
+			if (pVob == theApp.GetSelectedVob())
+			{
+				for (zCVob* member : vobGroup.GetMembers()) hasChildren = hasChildren || member->HasChildren();
+			}
+
+			if (hasChildren)
 			{
 				print.PrintRed(GetLang("VOB_CHANGE_POS_BLOCKED"));
 				return true;
@@ -40,27 +48,6 @@ namespace GOTHIC_ENGINE {
 
 			return;
 		}
-
-		if (pickMode == SWM_MULTISELECT)
-		{
-			if (theApp.GetSelectedVob())
-			{
-				theApp.SetSelectedVob(NULL);
-			}
-
-			Selector.ManageKeys();
-
-			return;
-		
-		}
-
-		if (pickMode != SWM_MULTISELECT)
-		{
-			Selector.ClearSelection();
-		}
-		
-
-		
 
 		if (GetSelectedTool() == TM_NONE)
 		{
@@ -208,7 +195,10 @@ namespace GOTHIC_ENGINE {
 		{
 			overlay.wasCopiedPressed = true;
 
-			if (pickMode == SWM_VOBS)
+			groupEdit.Forget();
+
+			if (pickMode == SWM_VOBS && vobGroup.IsActive()) groupEdit.Copy(false);
+			else if (pickMode == SWM_VOBS)
 			{
 				if (!dynamic_cast<zCVobLevelCompo*>(theApp.pickedVob))
 				{
@@ -282,9 +272,15 @@ namespace GOTHIC_ENGINE {
 
 		if (keys.KeyPressed("VOB_CUT", true))
 		{
-			print.PrintRed(GetLang("VOB_CUT_OK"));
-			vobHierarchy.vobToCopy = theApp.pickedVob;
-			vobHierarchy.isVobParentChange = true;
+			groupEdit.Forget();
+
+			if (vobGroup.IsActive()) groupEdit.Copy(true);
+			else
+			{
+				print.PrintRed(GetLang("VOB_CUT_OK"));
+				vobHierarchy.vobToCopy = theApp.pickedVob;
+				vobHierarchy.isVobParentChange = true;
+			}
 			//cmd << "CUT: " << (int)theApp.vobToCopy << endl;
 
 		}
@@ -296,7 +292,8 @@ namespace GOTHIC_ENGINE {
 				print.PrintRed(GetLang("CANT_INSERT_EMPTY_VOB"));
 				return;
 			}
-			if (pickMode == SWM_VOBS)
+			if (pickMode == SWM_VOBS && groupEdit.HasCopied()) groupEdit.Paste();
+			else if (pickMode == SWM_VOBS)
 			{
 				
 				theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, FALSE);
@@ -361,7 +358,8 @@ namespace GOTHIC_ENGINE {
 				return;
 			}
 
-			if (theApp.pickedVob)
+			if (vobGroup.IsActive()) groupEdit.PutNearCamera();
+			else if (theApp.pickedVob)
 			{
 				if (ogame->GetCamera() && ogame->GetCamera()->connectedVob)
 				{
@@ -415,8 +413,12 @@ namespace GOTHIC_ENGINE {
 					return;
 				}
 
-				print.PrintRed(GetLang("TOOL_FLOOR"));
-				SetOnFloor_impl(pickedVob, false);
+				if (vobGroup.IsActive()) groupEdit.PutOnFloor(false);
+				else
+				{
+					print.PrintRed(GetLang("TOOL_FLOOR"));
+					SetOnFloor_impl(pickedVob, false);
+				}
 			}
 
 			if (keys.KeyPressed("VOB_FLOOR_IGNORE_BBOX", true))
@@ -426,8 +428,12 @@ namespace GOTHIC_ENGINE {
 					return;
 				}
 
-				print.PrintRed(GetLang("TOOL_FLOOR_IGNORE_BBOX"));
-				SetOnFloor_impl(pickedVob, true);
+				if (vobGroup.IsActive()) groupEdit.PutOnFloor(true);
+				else
+				{
+					print.PrintRed(GetLang("TOOL_FLOOR_IGNORE_BBOX"));
+					SetOnFloor_impl(pickedVob, true);
+				}
 			}
 			if (keys.KeyPressed("VOB_ALIGN_TO_GROUND", true))
 			{
@@ -438,7 +444,8 @@ namespace GOTHIC_ENGINE {
 						return;
 					}
 
-					if (AlignVobToGround(pickedVob))
+					if (vobGroup.IsActive()) groupEdit.AlignToGround();
+					else if (AlignVobToGround(pickedVob))
 					{
 						print.PrintGreen(GetLang("VOB_ALIGNED_TO_GROUND"));
 					}
@@ -450,17 +457,18 @@ namespace GOTHIC_ENGINE {
 			}
 
 			// letters: with the right button they belong to the camera, in a field of a window to the text
-			const bool lettersAreFree = !zinput->GetMouseButtonPressedRight() && !Selector.InputBlocked();
+			const bool lettersAreFree = !zinput->GetMouseButtonPressedRight() && !picking.IsInputBlocked();
 
 			if (pickMode == SWM_VOBS && lettersAreFree && keys.KeyPressed("VOB_DUPLICATE", true))
 			{
-				if (DuplicateVob(pickedVob)) Grab.Start(GRAB_MOVE);
+				if (vobGroup.IsActive() ? groupEdit.Duplicate() : DuplicateVob(pickedVob)) Grab.Start(GRAB_MOVE);
 				return;
 			}
 
 			if (lettersAreFree && keys.KeyPressed("VOB_DELETE", true))
 			{
-				if (pickedVob->HasChildren())
+				if (vobGroup.IsActive()) groupEdit.Remove();
+				else if (pickedVob->HasChildren())
 				{
 					Stack_PushString("WIN_MSG_CONFIRM_REMOVEVOB");
 

@@ -195,14 +195,14 @@ namespace GOTHIC_ENGINE {
 		treeIsReady = true;
 	}
 
-	void WorldFiles::SaveWorld(zSTRING worldName, int type, int polysSort)
+	void WorldFiles::SaveWorld(zSTRING worldName, int type, int polysSort, bool quiet)
 	{
 		if (!ogame->GetWorld() || !ogame->world->globalVobTree.GetFirstChild())
 		{
 			return;
 		}
 
-		Progress progress("PROGRESS_SAVE_WORLD");
+		Progress progress(quiet ? NULL : "PROGRESS_SAVE_WORLD");
 		Progress::ExpectObjects(ogame->GetWorld()->globalVobTree.CountNodes());
 
 		useSortPolys = polysSort;

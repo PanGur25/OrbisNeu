@@ -140,6 +140,12 @@ namespace GOTHIC_ENGINE {
 			vobProperties.ApplyProps(props, currentName, visual, posChanged);
 		}
 
+		// Lines "name=value" for all the selected vobs
+		__declspec(dllexport) void Extern_ApplyGroupProps() {
+
+			groupProperties.Apply(std::string(Stack_PeekString()));
+		}
+
 		__declspec(dllexport) int Extern_VobNameExist(bool isWaypoint) {
 
 			CString name = Stack_PeekString();

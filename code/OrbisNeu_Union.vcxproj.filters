@@ -4668,6 +4668,9 @@
     <Filter Include="Plugin\camera\spline">
       <UniqueIdentifier>{ff2d12a9-f1a4-421b-b36d-1d19662ac9ab}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Plugin\core\axes">
+      <UniqueIdentifier>{6b0f1a52-3c0e-4a57-9d1e-7a2f5be0c3a1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Plugin\core\utils">
       <UniqueIdentifier>{7b019449-e486-46cb-a10d-558561934037}</UniqueIdentifier>
     </Filter>
@@ -4686,8 +4689,17 @@
     <Filter Include="Plugin\vobs\selection\group">
       <UniqueIdentifier>{e82392c8-f803-4bce-9ff6-345ba3f4af6c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Plugin\vobs\selection\box">
+      <UniqueIdentifier>{5c1b7a30-2f6e-4d0c-9a51-7e2b40c6d911}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\vobs\selection\hiding">
+      <UniqueIdentifier>{5c1b7a31-2f6e-4d0c-9a51-7e2b40c6d911}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Plugin\vobs\selection\picking">
       <UniqueIdentifier>{ed402a96-5926-422d-bb5d-c3844f3bf43a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Plugin\vobs\selection\shape">
+      <UniqueIdentifier>{203698a5-eddd-423b-8129-f29e9e321328}</UniqueIdentifier>
     </Filter>
     <Filter Include="Plugin\vobs\transform\input">
       <UniqueIdentifier>{6969585a-23cd-4fc8-85a0-1a70ff18873d}</UniqueIdentifier>
@@ -4818,6 +4830,15 @@
       <Filter>Plugin\vobs\selection\picking</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\selection\picking\EffectPick.h">
+      <Filter>Plugin\vobs\selection\picking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\shape\VobShape.h">
+      <Filter>Plugin\vobs\selection\shape</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\shape\TextureHoles.h">
+      <Filter>Plugin\vobs\selection\shape</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\picking\ShapePick.h">
       <Filter>Plugin\vobs\selection\picking</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\create\VobCreator.h">
@@ -4985,6 +5006,9 @@
     <ClInclude Include="src\app\hooks\VisualHooks.cpp">
       <Filter>Plugin\app\hooks</Filter>
     </ClInclude>
+    <ClInclude Include="src\app\hooks\PresetNameHooks.cpp">
+      <Filter>Plugin\app\hooks</Filter>
+    </ClInclude>
     <ClInclude Include="src\app\hooks\VobHooks.cpp">
       <Filter>Plugin\app\hooks</Filter>
     </ClInclude>
@@ -5015,10 +5039,22 @@
     <ClInclude Include="src\app\settings\CSettings_Defaults.cpp">
       <Filter>Plugin\app\settings</Filter>
     </ClInclude>
+    <ClInclude Include="src\app\settings\KeySets.cpp">
+      <Filter>Plugin\app\settings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\settings\KeySets.h">
+      <Filter>Plugin\app\settings</Filter>
+    </ClInclude>
     <ClInclude Include="src\app\settings\KeysManager.cpp">
       <Filter>Plugin\app\settings</Filter>
     </ClInclude>
+    <ClInclude Include="src\app\settings\HeldKeys.cpp">
+      <Filter>Plugin\app\settings</Filter>
+    </ClInclude>
     <ClInclude Include="src\app\settings\KeysManager.h">
+      <Filter>Plugin\app\settings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\settings\HeldKeys.h">
       <Filter>Plugin\app\settings</Filter>
     </ClInclude>
     <ClInclude Include="src\camera\Camera.cpp">
@@ -5053,6 +5089,12 @@
     </ClInclude>
     <ClInclude Include="src\core\Math.cpp">
       <Filter>Plugin\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\axes\HumanAxes.cpp">
+      <Filter>Plugin\core\axes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\axes\HumanAxes.h">
+      <Filter>Plugin\core\axes</Filter>
     </ClInclude>
     <ClInclude Include="src\core\Sort.cpp">
       <Filter>Plugin\core</Filter>
@@ -5477,17 +5519,71 @@
     <ClInclude Include="src\vobs\selection\SelectedVob.cpp">
       <Filter>Plugin\vobs\selection</Filter>
     </ClInclude>
-    <ClInclude Include="src\vobs\selection\group\MultiSelect.cpp">
+    <ClInclude Include="src\vobs\selection\group\VobGroup.cpp">
       <Filter>Plugin\vobs\selection\group</Filter>
     </ClInclude>
-    <ClInclude Include="src\vobs\selection\group\MultiSelect.h">
+    <ClInclude Include="src\vobs\selection\group\VobGroup.h">
       <Filter>Plugin\vobs\selection\group</Filter>
     </ClInclude>
-    <ClInclude Include="src\vobs\selection\group\MultiSelect_Transform.cpp">
+    <ClInclude Include="src\vobs\selection\group\GroupMove.cpp">
       <Filter>Plugin\vobs\selection\group</Filter>
     </ClInclude>
-    <ClInclude Include="src\vobs\selection\group\MultiSelectionRules.hpp">
+    <ClInclude Include="src\vobs\selection\group\GroupMove.h">
       <Filter>Plugin\vobs\selection\group</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\group\GroupEdit.cpp">
+      <Filter>Plugin\vobs\selection\group</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\group\GroupProperties.cpp">
+      <Filter>Plugin\vobs\selection\group</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\group\GroupEdit.h">
+      <Filter>Plugin\vobs\selection\group</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\group\GroupProperties.h">
+      <Filter>Plugin\vobs\selection\group</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\group\GroupActions.cpp">
+      <Filter>Plugin\vobs\selection\group</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\group\GroupActions.h">
+      <Filter>Plugin\vobs\selection\group</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\hiding\VobHiding.cpp">
+      <Filter>Plugin\vobs\selection\hiding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\hiding\VobHiding.h">
+      <Filter>Plugin\vobs\selection\hiding</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\box\BoxShape.cpp">
+      <Filter>Plugin\vobs\selection\box</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\box\BoxCovers.cpp">
+      <Filter>Plugin\vobs\selection\box</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\box\BoxView.cpp">
+      <Filter>Plugin\vobs\selection\box</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\box\BoxShape.h">
+      <Filter>Plugin\vobs\selection\box</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\box\BoxCovers.h">
+      <Filter>Plugin\vobs\selection\box</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\box\BoxView.h">
+      <Filter>Plugin\vobs\selection\box</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\box\BoxFilter.cpp">
+      <Filter>Plugin\vobs\selection\box</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\box\BoxFilter.h">
+      <Filter>Plugin\vobs\selection\box</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\box\SelectBox.cpp">
+      <Filter>Plugin\vobs\selection\box</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\box\SelectBox.h">
+      <Filter>Plugin\vobs\selection\box</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\selection\picking\NearestVobs.cpp">
       <Filter>Plugin\vobs\selection\picking</Filter>
@@ -5505,6 +5601,15 @@
       <Filter>Plugin\vobs\selection\picking</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\selection\picking\EffectPick.cpp">
+      <Filter>Plugin\vobs\selection\picking</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\shape\VobShape.cpp">
+      <Filter>Plugin\vobs\selection\shape</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\shape\TextureHoles.cpp">
+      <Filter>Plugin\vobs\selection\shape</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\selection\picking\ShapePick.cpp">
       <Filter>Plugin\vobs\selection\picking</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\transform\ActionRestore.cpp">
@@ -5550,6 +5655,9 @@
       <Filter>Plugin\vobs\transform\grab</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\transform\grab\GrabSnap.cpp">
+      <Filter>Plugin\vobs\transform\grab</Filter>
+    </ClInclude>
+    <ClInclude Include="src\vobs\transform\grab\TurnDraw.cpp">
       <Filter>Plugin\vobs\transform\grab</Filter>
     </ClInclude>
     <ClInclude Include="src\vobs\transform\grab\GrabDraw.cpp">
@@ -5624,6 +5732,12 @@
     <ClInclude Include="src\world\grass\GrassPlacer.h">
       <Filter>Plugin\world\grass</Filter>
     </ClInclude>
+    <ClInclude Include="src\world\grass\PlantModels.cpp">
+      <Filter>Plugin\world\grass</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\grass\PlantModels.h">
+      <Filter>Plugin\world\grass</Filter>
+    </ClInclude>
     <ClInclude Include="src\world\import3ds\Load3DS_FastBbox.cpp">
       <Filter>Plugin\world\import3ds</Filter>
     </ClInclude>
@@ -5637,6 +5751,9 @@
       <Filter>Plugin\world\io</Filter>
     </ClInclude>
     <ClInclude Include="src\world\io\WorldSave.cpp">
+      <Filter>Plugin\world\io</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world\io\WorldQuickSave.cpp">
       <Filter>Plugin\world\io</Filter>
     </ClInclude>
     <ClInclude Include="src\world\io\ExactCorners.cpp">

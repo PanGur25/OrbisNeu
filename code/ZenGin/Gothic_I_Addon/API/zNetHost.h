@@ -8,15 +8,15 @@
 
 namespace Gothic_I_Addon {
 
-  // sizeof 44h
+  // sizeof 40h
   class zCNetHost {
   public:
     unsigned char id;            // sizeof 01h    offset 04h
     zSTRING hostName;            // sizeof 14h    offset 08h
-    zTNetAddress hostStreamAddr; // sizeof 10h    offset 1Ch
-    zTNetAddress hostPacketAddr; // sizeof 10h    offset 2Ch
-    int valid;                   // sizeof 04h    offset 3Ch
-    void* stream_handle;         // sizeof 04h    offset 40h
+    zTNetAddress hostStreamAddr; // sizeof 0Eh    offset 1Ch
+    zTNetAddress hostPacketAddr; // sizeof 0Eh    offset 2Ah
+    int valid;                   // sizeof 04h    offset 38h
+    void* stream_handle;         // sizeof 04h    offset 3Ch
 
     zCNetHost() {}
     void zCNetHost_OnInit( void* )                  zCall( 0x0045C4C0 );

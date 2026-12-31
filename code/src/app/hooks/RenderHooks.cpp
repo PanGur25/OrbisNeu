@@ -95,13 +95,19 @@ namespace GOTHIC_ENGINE {
 	void zCBspTree::RenderVobList_Hook()
 	{
 
+		if (theApp.g_bIsPlayingGame)
+		{
+			THISCALL(ivk_zCBspTree_RenderVobList)();
+			return;
+		}
+
 		if (theApp.options.GetIntVal("showInvisibleVobs"))
 		{
 			for (int i = 0; i < this->renderVobList.GetNum(); i++)
 			{
 				zCVob* vob = this->renderVobList[i];
 
-				if (vob && !vob->GetShowVisual() && vob->GetVisual() && ogame->GetCamera())
+				if (vob && !vobHiding.IsHidden(vob) && !vob->GetShowVisual() && vob->GetVisual() && ogame->GetCamera())
 				{
 					int dist = ogame->GetCamera()->GetVob()->GetPositionWorld().Distance(vob->GetPositionWorld());
 
@@ -166,6 +172,7 @@ namespace GOTHIC_ENGINE {
 		// An item of the bag is drawn in a small world of its own, where the engine puts a camera after the item. The renderer
 		// draws only the last vob with a mesh there, so the camera must not have one
 		if (ogame && ogame->GetWorld() && _this->homeWorld && _this->homeWorld != ogame->GetWorld()) return NULL;
+		if (vobHiding.IsHidden(_this)) return NULL;
 
 		zCVisual* vis = pIvk_Vob_GetClassHelperVisual(_this);
 

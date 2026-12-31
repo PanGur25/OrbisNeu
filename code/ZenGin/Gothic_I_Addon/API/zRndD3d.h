@@ -65,7 +65,21 @@ namespace Gothic_I_Addon {
     #include "zD3D_alphaPoly.inl"
   };
 
-  // sizeof 80E58h
+  // DDDEVICEIDENTIFIER2, but without the gap which 8-byte alignment leaves at its end
+  // sizeof 42Ch
+  struct zD3D_DeviceIdentifier {
+    char szDriver[512];            // sizeof 200h   offset 00h
+    char szDescription[512];       // sizeof 200h   offset 200h
+    LARGE_INTEGER liDriverVersion; // sizeof 08h    offset 400h
+    DWORD dwVendorId;              // sizeof 04h    offset 408h
+    DWORD dwDeviceId;              // sizeof 04h    offset 40Ch
+    DWORD dwSubSysId;              // sizeof 04h    offset 410h
+    DWORD dwRevision;              // sizeof 04h    offset 414h
+    GUID guidDeviceIdentifier;     // sizeof 10h    offset 418h
+    DWORD dwWHQLLevel;             // sizeof 04h    offset 428h
+  };
+
+  // sizeof 80E50h
   class zCRnd_D3D : public zCRenderer {
   public:
     // sizeof 7Ch
@@ -134,54 +148,54 @@ namespace Gothic_I_Addon {
     unsigned long xd3d_actTexStageState[MAXTEXTURESTAGES][zRND_TSS_COUNT]; // sizeof 180h   offset 2B4h
     zD3D_Status xd3d_actStatus;                                            // sizeof 7Ch    offset 434h
     zD3D_Caps xd3d_Capabilities;                                           // sizeof 50h    offset 4B0h
-    DDDEVICEIDENTIFIER2 xd3d_deviceIdentifier;                             // sizeof 430h   offset 500h
-    unsigned int xd3d_numLightmapsUsedThisFrame;                           // sizeof 04h    offset 930h
-    int xd3d_wBuffer;                                                      // sizeof 04h    offset 934h
-    zTRnd_DepthBufferLevel xd3d_zwBufferLevel;                             // sizeof 04h    offset 938h
-    int xd3d_alphaTest;                                                    // sizeof 04h    offset 93Ch
-    int xd3d_alphaBlendImmed;                                              // sizeof 04h    offset 940h
-    int xd3d_backlocked;                                                   // sizeof 04h    offset 944h
-    IDirectDrawSurface7* xd3d_pfrontBuffer;                                // sizeof 04h    offset 948h
-    IDirectDrawSurface7* xd3d_pbackBuffer;                                 // sizeof 04h    offset 94Ch
-    IDirectDrawSurface7* xd3d_pzBuffer;                                    // sizeof 04h    offset 950h
-    IDirectDrawClipper* xd3d_pclipper;                                     // sizeof 04h    offset 954h
-    IDirectDrawGammaControl* xd3d_pgammacontrol;                           // sizeof 04h    offset 958h
-    DDPIXELFORMAT xd3d_pixelformat;                                        // sizeof 20h    offset 95Ch
-    int xd3d_deviceChange;                                                 // sizeof 04h    offset 97Ch
-    zTRnd_ScreenMode xd3d_scrMode;                                         // sizeof 04h    offset 980h
-    int xd3d_scrStatus;                                                    // sizeof 04h    offset 984h
-    int xd3d_scrWidth;                                                     // sizeof 04h    offset 988h
-    int xd3d_scrHeight;                                                    // sizeof 04h    offset 98Ch
-    int xd3d_scrBpp;                                                       // sizeof 04h    offset 990h
-    int xd3d_num;                                                          // sizeof 04h    offset 994h
-    zTRnd_ScreenMode xd3d_mode;                                            // sizeof 04h    offset 998h
-    int xd3d_x;                                                            // sizeof 04h    offset 99Ch
-    int xd3d_y;                                                            // sizeof 04h    offset 9A0h
-    int xd3d_bpp;                                                          // sizeof 04h    offset 9A4h
-    float xd3d_zMAX_from_Engine;                                           // sizeof 04h    offset 9A8h
-    float xd3d_zMIN_from_Engine;                                           // sizeof 04h    offset 9ACh
-    float xd3d_scale_A;                                                    // sizeof 04h    offset 9B0h
-    float xd3d_scale_B;                                                    // sizeof 04h    offset 9B4h
-    float xd3d_scale_C;                                                    // sizeof 04h    offset 9B8h
-    zCMaterial* xd3d_pactivematerial;                                      // sizeof 04h    offset 9BCh
-    zTMaterial xd3d_actmaterial;                                           // sizeof 20h    offset 9C0h
-    zTRnd_Stats xd3d_statistics;                                           // sizeof 24h    offset 9E0h
-    HWND xd3d_newWinHandle;                                                // sizeof 04h    offset A04h
-    HWND xd3d_winHandle;                                                   // sizeof 04h    offset A08h
-    zTRnd_RenderMode xd3d_renderMode;                                      // sizeof 04h    offset A0Ch
-    int xd3d_tryDevnum;                                                    // sizeof 04h    offset A10h
-    int xd3d_inScene;                                                      // sizeof 04h    offset A14h
-    int xd3d_disableFog;                                                   // sizeof 04h    offset A18h
-    zD3D_alphaPoly xd3d_alphaPolyPool[MAXALPHAPOLYS];                      // sizeof 80000h offset A1Ch
-    int xd3d_numAlphaPolys;                                                // sizeof 04h    offset 80A1Ch
-    zCRndAlphaSortObject* xd3d_alphaSortBucket[MAXBUCKETS];                // sizeof 400h   offset 80A20h
-    float xd3d_bucketSize;                                                 // sizeof 04h    offset 80E20h
-    int xd3d_vbclipping;                                                   // sizeof 04h    offset 80E24h
-    unsigned long xd3d_texturefactor;                                      // sizeof 04h    offset 80E28h
-    zCTex_D3D* xd3d_ptexture[MAXTEXTURESTAGES];                            // sizeof 10h    offset 80E2Ch
-    IDirectDrawSurface7* xd3d_pd3dtexture[MAXTEXTURESTAGES];               // sizeof 10h    offset 80E3Ch
-    unsigned int xd3d_numTexturesUsedThisFrame;                            // sizeof 04h    offset 80E4Ch
-    zD3D_savedTexture* xd3d_savedTexture;                                  // sizeof 04h    offset 80E50h
+    zD3D_DeviceIdentifier xd3d_deviceIdentifier;                           // sizeof 42Ch   offset 500h
+    unsigned int xd3d_numLightmapsUsedThisFrame;                           // sizeof 04h    offset 92Ch
+    int xd3d_wBuffer;                                                      // sizeof 04h    offset 930h
+    zTRnd_DepthBufferLevel xd3d_zwBufferLevel;                             // sizeof 04h    offset 934h
+    int xd3d_alphaTest;                                                    // sizeof 04h    offset 938h
+    int xd3d_alphaBlendImmed;                                              // sizeof 04h    offset 93Ch
+    int xd3d_backlocked;                                                   // sizeof 04h    offset 940h
+    IDirectDrawSurface7* xd3d_pfrontBuffer;                                // sizeof 04h    offset 944h
+    IDirectDrawSurface7* xd3d_pbackBuffer;                                 // sizeof 04h    offset 948h
+    IDirectDrawSurface7* xd3d_pzBuffer;                                    // sizeof 04h    offset 94Ch
+    IDirectDrawClipper* xd3d_pclipper;                                     // sizeof 04h    offset 950h
+    IDirectDrawGammaControl* xd3d_pgammacontrol;                           // sizeof 04h    offset 954h
+    DDPIXELFORMAT xd3d_pixelformat;                                        // sizeof 20h    offset 958h
+    int xd3d_deviceChange;                                                 // sizeof 04h    offset 978h
+    zTRnd_ScreenMode xd3d_scrMode;                                         // sizeof 04h    offset 97Ch
+    int xd3d_scrStatus;                                                    // sizeof 04h    offset 980h
+    int xd3d_scrWidth;                                                     // sizeof 04h    offset 984h
+    int xd3d_scrHeight;                                                    // sizeof 04h    offset 988h
+    int xd3d_scrBpp;                                                       // sizeof 04h    offset 98Ch
+    int xd3d_num;                                                          // sizeof 04h    offset 990h
+    zTRnd_ScreenMode xd3d_mode;                                            // sizeof 04h    offset 994h
+    int xd3d_x;                                                            // sizeof 04h    offset 998h
+    int xd3d_y;                                                            // sizeof 04h    offset 99Ch
+    int xd3d_bpp;                                                          // sizeof 04h    offset 9A0h
+    float xd3d_zMAX_from_Engine;                                           // sizeof 04h    offset 9A4h
+    float xd3d_zMIN_from_Engine;                                           // sizeof 04h    offset 9A8h
+    float xd3d_scale_A;                                                    // sizeof 04h    offset 9ACh
+    float xd3d_scale_B;                                                    // sizeof 04h    offset 9B0h
+    float xd3d_scale_C;                                                    // sizeof 04h    offset 9B4h
+    zCMaterial* xd3d_pactivematerial;                                      // sizeof 04h    offset 9B8h
+    zTMaterial xd3d_actmaterial;                                           // sizeof 20h    offset 9BCh
+    zTRnd_Stats xd3d_statistics;                                           // sizeof 24h    offset 9DCh
+    HWND xd3d_newWinHandle;                                                // sizeof 04h    offset A00h
+    HWND xd3d_winHandle;                                                   // sizeof 04h    offset A04h
+    zTRnd_RenderMode xd3d_renderMode;                                      // sizeof 04h    offset A08h
+    int xd3d_tryDevnum;                                                    // sizeof 04h    offset A0Ch
+    int xd3d_inScene;                                                      // sizeof 04h    offset A10h
+    int xd3d_disableFog;                                                   // sizeof 04h    offset A14h
+    zD3D_alphaPoly xd3d_alphaPolyPool[MAXALPHAPOLYS];                      // sizeof 80000h offset A18h
+    int xd3d_numAlphaPolys;                                                // sizeof 04h    offset 80A18h
+    zCRndAlphaSortObject* xd3d_alphaSortBucket[MAXBUCKETS];                // sizeof 400h   offset 80A1Ch
+    float xd3d_bucketSize;                                                 // sizeof 04h    offset 80E1Ch
+    int xd3d_vbclipping;                                                   // sizeof 04h    offset 80E20h
+    unsigned long xd3d_texturefactor;                                      // sizeof 04h    offset 80E24h
+    zCTex_D3D* xd3d_ptexture[MAXTEXTURESTAGES];                            // sizeof 10h    offset 80E28h
+    IDirectDrawSurface7* xd3d_pd3dtexture[MAXTEXTURESTAGES];               // sizeof 10h    offset 80E38h
+    unsigned int xd3d_numTexturesUsedThisFrame;                            // sizeof 04h    offset 80E48h
+    zD3D_savedTexture* xd3d_savedTexture;                                  // sizeof 04h    offset 80E4Ch
 
     void zCRnd_D3D_OnInit()                                                                    zCall( 0x0074EF30 );
     int XD3D_EnumerateModes()                                                                  zCall( 0x007497A0 );

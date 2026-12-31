@@ -19,11 +19,13 @@ namespace GOTHIC_ENGINE {
 		void KeyEnds(int key);
 		bool ShowsVideos() const { return theApp.g_bIsPlayingGame && !starting; }
 
-		PlayMode() : insideKey(false), starting(false) {}
+		PlayMode() : selected(NULL), insideKey(false), starting(false) {}
 
 	private:
 		WorldSnapshot snapshot;
 		zCVob* editorCamera;
+		zCVob* selected;          // in the editor, before the game
+		std::vector<zCVob*> members; // of its group
 		RECT oldClip;
 		int oldLight;
 		int oldHelpers[2];
@@ -37,6 +39,8 @@ namespace GOTHIC_ENGINE {
 		bool insideKey;           // the game works on a key, maybe with an open statistics screen
 		bool starting;            // the scripts of the world are being run
 
+		void PutSelectionAway();
+		void ReturnSelection();
 		static void ResetScripts();
 		void RunScripts();
 		static void CreateHero();

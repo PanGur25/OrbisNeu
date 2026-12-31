@@ -1,7 +1,8 @@
-// Moving, turning and scaling the selected vob with the mouse after a key, as in Blender:
+// Moving, turning and scaling the selected vob or the group with the mouse after a key, as in Blender:
 //   G               the vob follows the mouse
 //   R               the vob turns after the mouse; a zone or a trigger only by right angles
 //   S               the size, only of the vobs which have one, see scale\VobSize.h
+//                   Around the vob the cursor leads, also after it has come out on the other side of the scene
 //   X, Y, Z         along or around one axis; the same key again: the axis of the vob, once more: no axis
 //   Shift + X, Y, Z only the other two axes
 //   Shift + S       after G: the vob sticks with its bottom to the surface under the mouse and turns with it.
@@ -10,7 +11,8 @@
 //   a number        exactly so far, see GrabNumber.h
 //   left button, Enter    keep the new place
 //   right button, Esc     return the vob
-// The keys can be changed in the settings, these are the defaults.
+// The keys can be changed in the settings, these are the defaults of the alternative control: app\settings\KeySets.h.
+// X, Y and Z are the axes of a person, Z looks up: core\axes\HumanAxes.h. Everything inside counts in the axes of the engine.
 
 namespace GOTHIC_ENGINE {
 
@@ -51,20 +53,23 @@ namespace GOTHIC_ENGINE {
 		zCVob* vob;           // NULL: the mode is off
 		zMAT4 startTrafo;
 		zMAT4 lastTrafo;
+		zVEC3 grip;           // what the mouse holds: the start, or a place in sight if the start is not
 		GrabAction action;
 		float startBottom;    // from the lowest point of the vob to its position at the start
 		zVEC2 startMouse;
 		DragMouse mouse;
 		GrabLimit limit;
-		int axis;             // 0, 1, 2: X, Y, Z
+		int axis;             // VX, VY or VZ
 		bool localAxes;
 		bool snap;
 		bool waitRelease;     // the button which has ended the mode is still held
 		float angle;          // turning: radians since the start
-		float lastDirection;  // turning: from the vob to the mouse in the last frame
+		float lastDirection;  // turning: from the vob to the cursor in the last frame
 		bool directionKnown;
 		GrabNumber number;    // typed instead of the mouse
 		VobSize size;         // scaling: at the start
+		GroupMove move;       // the vob or the group
+		std::vector<std::pair<KeptVob, VobSize>> sizes; // of all which have one, "size" belongs to the first
 		zVEC3 factor;         // scaling: now
 		bool byQuarters;      // turning: only the sides of a box change their places, see VobSize.h
 		int quarters;
@@ -83,6 +88,7 @@ namespace GOTHIC_ENGINE {
 
 		// GrabMath.cpp
 		zVEC3 Axis(int index) const;
+		zVEC3 FindGrip() const;
 		bool PointUnderMouse(const GrabRay& ray, zVEC3& point) const;
 		bool Offset(const GrabRay& now, zVEC3& offset) const;
 
@@ -90,10 +96,13 @@ namespace GOTHIC_ENGINE {
 		void Turn();
 		void TurnBox();
 		void FollowAngle();
+		zVEC3 TurnAround() const;
 		float TurnAngle() const;
 		void RollAngles(int& sideAxis, int& tiltAxis, float& side, float& tilt) const;
 
 		// GrabScale.cpp
+		bool ReadSizes();
+		void RestoreSizes() const;
 		float MouseFactor() const;
 		void Scale();
 
@@ -110,6 +119,9 @@ namespace GOTHIC_ENGINE {
 		void DrawSize() const;
 		void DrawNumbers() const;
 		void DrawLabel(char* text) const;
+
+		// TurnDraw.cpp
+		void DrawTurn() const;
 	};
 
 	GrabMode Grab;

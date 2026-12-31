@@ -6,6 +6,8 @@ namespace GOTHIC_ENGINE {
 	// as the PickVobFilter chain; the pick menu reuses it for candidates
 	static bool MatchesPickFilter(zCVob* vob, int filterIndex)
 	{
+		if (vobHiding.IsHidden(vob)) return false;
+
 		if (filterIndex == 1)
 			return (bool)vob->CastTo<oCItem>();
 
@@ -58,6 +60,11 @@ namespace GOTHIC_ENGINE {
 		return true; // 0 (none) and any other index
 	}
 
+	bool Picking::MatchesFilter(zCVob* vob) const
+	{
+		return MatchesPickFilter(vob, filterPickVobIndex);
+	}
+
 	void Picking::PickVobFilter()
 	{
 		auto cam = ogame->GetCamera();
@@ -93,7 +100,10 @@ namespace GOTHIC_ENGINE {
 		//world->traceRayIgnoreVobFlag = FALSE;
 
 		zCArray<zCVob*> ignoreList;
+		vobHiding.AddTo(ignoreList);
 		EffectPick effects(ray00, ray);
+		ShapePick shapes(ray00, ray);
+		shapes.Find();
 
 		while (true)
 		{
@@ -127,6 +137,13 @@ namespace GOTHIC_ENGINE {
 				if (EffectPick::IsEffect(pFoundVob) && MatchesPickFilter(pFoundVob, filterPickVobIndex))
 				{
 					effects.Take(pFoundVob);
+					ignoreList.InsertEnd(pFoundVob);
+					continue;
+				}
+
+				if (ShapePick::IsMine(pFoundVob))
+				{
+					if (MatchesPickFilter(pFoundVob, filterPickVobIndex)) shapes.Remember(world->traceRayReport);
 					ignoreList.InsertEnd(pFoundVob);
 					continue;
 				}
@@ -311,6 +328,7 @@ namespace GOTHIC_ENGINE {
 		}
 
 
+		if (filterPickVobIndex != 11) shapes.PutInFront(world->traceRayReport);
 		if (zCVob* effect = effects.GetInFront(world->traceRayReport)) world->traceRayReport.foundVob = effect;
 	}
 }

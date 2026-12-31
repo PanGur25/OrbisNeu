@@ -84,9 +84,10 @@ namespace GOTHIC_ENGINE {
 			return (int)theApp.g_bIsPlayingGame;
 		}
 
-		__declspec(dllexport) int Extern_IsGothic_1()
+		// Gothic 1 and the Sequel have the same features: no wind, no vobFarClipZScale, but levels of detail of the world
+		__declspec(dllexport) int Extern_IsGothic_2()
 		{
-			return (int)(Union.GetEngineVersion() == Engine_G1);
+			return ENGINE >= Engine_G2;
 		}
 
 		__declspec(dllexport) int Extern_Union_FileExists()

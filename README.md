@@ -34,16 +34,20 @@ The development of OrbisNeu focuses on several key areas:
 - Editing of worlds of **Gothic 1**, **Gothic Sequel** and **Gothic 2: Night of the Raven**.
 - Gizmo: moving and rotating objects and waypoints with the mouse, see [Moving objects](#moving-objects).
 - Moving with the key `G` and turning with `R`, as in Blender: along or around an axis, in a plane, with snapping to the surface.
-- Undo and redo of the last 200 steps, copying with `Shift` + `D`, a small compass with the axes of the world (switched on in the settings).
+- Undo and redo of the last 200 steps, duplicating with `Shift` + `C`, a small compass with the axes of the world (switched on in the settings).
 - Playing in the world that is being edited, with people, dialogues, quests and the bag, see [Playing in the editor](#playing-in-the-editor).
 - New and changed models and textures come to the open scene without a restart, see [Resources while you work](#resources-while-you-work).
 - Worlds of mods with their own scripts, dialogues and plugins, see [Mods](#mods).
-- Group selection: frame several objects, then move or rotate them together.
+- Group selection: a box with the left button or `Shift` and clicks, then `G`, `R` or the gizmo for all of them, see [Selecting several objects](#selecting-several-objects).
+- Saving with `Ctrl` + `S` into the open file. The names of the presets which objects were made from (`presetName`) stay in the world.
+- Hiding of grass and bushes with one button. Every game has its own list of plants.
 - Search with conversion of objects to another class, and a report on errors in the world.
 - Works with the DirectX 11 renderer [GD3D11](https://github.com/kirides/GD3D11) without any changes in it.
 - Interface in Ukrainian, English, German, Polish and Czech.
 
 ## Installation
+
+A short guide to the editor and what is new in it: [GUIDE.md](docs/GUIDE.md).
 
 The game needs Union 1.0l or newer. Copy the files into the folder of the game:
 
@@ -75,38 +79,76 @@ The editor takes files from `_work` first and only the missing ones from the `*.
 
 ## Moving objects
 
+`X` and `Y` lie along the ground, `Z` looks up, as in Blender. The engine itself calls the height `Y`, and so do the files of the
+worlds and the coordinates in the properties.
+
 | Key | Action |
 | --- | --- |
 | `T` | show or hide the gizmo; the same as its button on the toolbar |
 | `1`, `2` | the gizmo moves or rotates |
-| `Shift` with the gizmo, `G`, `R` or `S` | slower, for exact work: moving twenty times, turning ten times |
+| `Shift` with the gizmo, `G`, `R` or the size | slower, for exact work: moving twenty times, turning ten times |
 | `G` | the selected object follows the mouse |
 | `G`, then `X`, `Y` or `Z` | only along this axis. The same key again: the axis of the object itself, once more: no axis |
 | `G`, then `Shift` + `X`, `Y` or `Z` | along the two other axes |
-| `R` | the selected object turns with the mouse around the view |
+| `R` | the selected object turns with the mouse around the view; a ring shows the angle, a line leads to the cursor |
 | `R`, then `X`, `Y` or `Z` | only around this axis, the same key again works as with `G` |
 | `R`, then `Shift` + `X`, `Y` or `Z` | around the two other axes |
 | `R` with a zone or a trigger | by right angles, around the vertical axis at first: the engine cannot turn their boxes otherwise |
-| `Shift` + `D` | a copy at the same place, under the same parent as the original. It follows the mouse at once, as with `G`; `Esc` leaves it where the original is |
 | `G`, then `Shift` + `S` | snapping: the object stands with its bottom on the surface and turns with it, also on walls. It resets the chosen axis; choosing an axis switches snapping off |
-| `G` or `R`, an axis, then a number | the exact distance or angle, for example `R` `Y` `90`; `-` changes the sign, `Tab` goes to the next axis, `Backspace` deletes |
-| `S` | the size of decals, lights, sounds, zones and triggers; with the mouse or with numbers: one for all sides, or one for each, `Tab` goes to the next. `X`, `Y` or `Z`: only along this axis. A light has only one size |
+| `G` or `R`, an axis, then a number | the exact distance or angle, for example `R` `Z` `90`; `-` changes the sign, `Tab` goes to the next axis, `Backspace` deletes |
+| `F` (alternative: `S`) | the size of decals, lights, sounds, zones and triggers; with the mouse or with numbers: one for all sides, or one for each, `Tab` goes to the next. `X`, `Y` or `Z`: only along this axis. A light has only one size |
 | left button or `Enter` | keep the new place |
 | right button or `Esc` | put the object back |
-| number pad `8`, `2`, `4`, `6` | moves the object forward, back, to the left, to the right. The same: `Home`, `End`, `Delete`, `Page Down` |
-| `E`, `Q` | moves the object up, down. With the right button held: the camera |
-| number pad `7`, `9` | turns the object around the vertical axis. The same: `Insert`, `Page Up` |
-| `3`, then number pad `4`, `6` and `8`, `2` | turns the object around `X` and `Z`; `2` goes back to moving |
-| `X` | removes the object |
 | `Ctrl` + `Z`, `Ctrl` + `Y` | takes the last change back, makes it again |
+| `Ctrl` + `S` | saves the world into the open file at once, without questions |
 | `Ctrl` + `C`, `Ctrl` + `V`, `Ctrl` + `K` | copy, insert, cut: the inserted object gets the selected one as its parent |
 
-`G` and `R` show the axes in use as lines, and the cursor goes through the edge of the scene to the other side. The keys for moving (number pad, `E`, `Q`) work together with the gizmo; an option in the settings of the vobs switches them off while the gizmo is on.
+For the other keys there are two prepared sets. The buttons `Old control` and `Alternative control` in the window of the keys write a set
+over the present keys. After that every key can be changed as usual, and the change is saved. A new installation begins with the old control:
+
+| Action | Old control | Alternative control |
+| --- | --- | --- |
+| move forward, back, to the left, to the right | `W`, `S`, `A`, `D` or number pad `8`, `2`, `4`, `6` | number pad `8`, `2`, `4`, `6` or `Home`, `End`, `Delete`, `Page Down` |
+| move up, down; with the right button held: the camera | `Space`, `X` | `E`, `Q` |
+| turn around the vertical axis | `Q`, `E` or number pad `7`, `9` | number pad `7`, `9` or `Insert`, `Page Up` |
+| after `2`: turn around `X`; `1` goes back to moving | `W`, `S` or number pad `4`, `6` | number pad `4`, `6` or `Delete`, `Page Down` |
+| after `2`: turn around `Y` | `A`, `D` or number pad `8`, `2` | number pad `8`, `2` or `Home`, `End` |
+| remove the object | `Delete` | `X` |
+| a copy at the same place, under the same parent. It follows the mouse at once, as with `G`; `Esc` leaves it where the original is | `Shift` + `C` | `Shift` + `D` |
+| the size | `F` | `S` |
+
+`G` and `R` show the axes in use as lines, and the cursor goes through the edge of the scene to the other side. The keys for moving work together with the gizmo; an option in the settings of the vobs switches them off while the gizmo is on.
 All these keys can be changed in the settings of the keys. `Y` and `Z` are the keys with these letters, also on a German keyboard.
 
 `Ctrl` + `Z` takes back up to 200 steps: creating, removing, moving, turning, sizes, boxes, properties, parents, ways of the waynet and
 the changes of a group. It does not cover materials, grass, presets of lights and the cameras of cutscenes. Opening another world
 clears the list.
+
+## Selecting several objects
+
+| Input | Action |
+| --- | --- |
+| left button, held and pulled | a box: what is inside becomes the group. An empty box clears the selection |
+| click | the object which is drawn under the cursor. Through a wide gap between leaves or a hole of a grate the click takes a thing which stands close behind; if there is the ground, the sky, a rock or a wall, it takes the plant or the grate itself |
+| `Ctrl` + click | takes by the box around the object: for thin and small ones, and for those without a model |
+| `Shift` + click | adds the object to the group, a second click takes it out |
+| `Shift` + box, `Alt` + box | adds to the group, takes out of it |
+| `Ctrl` + box | also takes what is hidden behind walls and other objects |
+| right button or `Esc` while pulling | drops the box |
+| `Shift` + `L` | selects all objects with the same model |
+| `Ctrl` + `L` | selects the object together with its children |
+| `H`, `Ctrl` + `H` | hides the selection, shows everything again. Only the view changes, nothing of it is saved into the world |
+
+The group moves with `G`, `R`, the gizmo and the keys for moving, and it is copied, cut, inserted and removed like a single object.
+One change of a group is one step of `Ctrl` + `Z`. The same actions are in the menu `Group`, and there the group can also be
+aligned along one axis to the active object. Which kinds of objects the box takes, and whether the middle of an object, a part of
+it or the whole object has to be inside, is chosen in the settings of the vobs, section `Selection box`. The model itself counts,
+not the box around it, so an empty corner beside a model takes nothing.
+
+The window of properties shows what all the objects of the group have. Where their values are not the same it says `<different>`.
+`Apply` writes only what you have changed, into all of them. A new place moves the group as one.
+
+If exactly one waypoint is selected, `Shift` + click on another one marks the second point of a way, as before.
 
 ## Playing in the editor
 

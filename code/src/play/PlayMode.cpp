@@ -163,6 +163,36 @@ namespace GOTHIC_ENGINE {
 		return from == PLAY_FROM_CAMERA || starts.GetNumInList() > 0;
 	}
 
+	void PlayMode::PutSelectionAway()
+	{
+		selected = theApp.GetSelectedVob();
+		members = vobGroup.GetMembers();
+
+		// this tool holds its vob, nothing else can be selected
+		if (GetSelectedTool() == TM_BBOXEDIT)
+		{
+			SetSelectedTool(TM_TRANSLATE);
+			bboxEditor.isBboxChangeMod = 0;
+			bboxEditor.PrepareBboxVobs(NULL);
+		}
+
+		theApp.SetSelectedVob(NULL);
+		bboxDecals.Clear(); // the frames of the editor do it, and they stand still during the game
+	}
+
+	// The snapshot has brought all vobs of the editor back, so this one is there again
+	void PlayMode::ReturnSelection()
+	{
+		if (selected && selected->GetHomeWorld() == ogame->GetWorld())
+		{
+			theApp.SetSelectedVob(selected, "PlayMode");
+			if (!members.empty()) vobGroup.Select(members, selected);
+		}
+
+		selected = NULL;
+		members.clear();
+	}
+
 	void PlayMode::Start(PlayFrom from)
 	{
 		if (theApp.g_bIsPlayingGame || !theApp.IsAWorldLoaded() || !ogame->GetWorld()->compiled) return;
@@ -176,7 +206,7 @@ namespace GOTHIC_ENGINE {
 		const zVEC3 cameraPos = editorCamera->GetPositionWorld();
 		const zVEC3 cameraDir = editorCamera->GetAtVectorWorld();
 
-		theApp.SetSelectedVob(NULL);
+		PutSelectionAway();
 		dx11View.RemoveAmbientLight();
 
 		snapshot.Take(ogame->GetGameWorld());
@@ -356,6 +386,7 @@ namespace GOTHIC_ENGINE {
 		SetCollisionsFixForRayCast(true);
 
 		theApp.g_bIsPlayingGame = false;
+		ReturnSelection();
 		worldChanges.Set(worldWasChanged);
 
 		playerLightInt = oldLight; // the game sets its own one, in caves it is not zero

@@ -7,13 +7,13 @@
 
 namespace Gothic_I_Addon {
 
-  // sizeof 2Ch
+  // sizeof 28h
   class zCNetSession {
   public:
     unsigned short protocol;          // sizeof 02h    offset 04h
-    zTNetAddress listenPacketAddress; // sizeof 10h    offset 08h
-    zTNetAddress listenStreamAddress; // sizeof 10h    offset 18h
-    int valid;                        // sizeof 04h    offset 28h
+    zTNetAddress listenPacketAddress; // sizeof 0Eh    offset 06h
+    zTNetAddress listenStreamAddress; // sizeof 0Eh    offset 14h
+    int valid;                        // sizeof 04h    offset 24h
 
     zCNetSession() {}
     void zCNetSession_OnInit( unsigned short ) zCall( 0x0045F0A0 );

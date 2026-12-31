@@ -114,13 +114,22 @@ namespace GOTHIC_ENGINE {
 		}
 	}
 
+	// Effects are temporary too, but they belong to the world
+	static bool IsOfEditor(zCVob* vob, zCVob* parent)
+	{
+		return vob->dontWriteIntoArchive && !vob->CastTo<oCVisualFX>() && (!parent || parent->CastTo<zCVobLevelCompo>());
+	}
+
 	void WorldSnapshot::HideHelpers() const
 	{
 		for (size_t i = 0; i < states.size(); i++)
 		{
+			zCVob* vob = states[i].vob;
 			zCVisual* visual = states[i].visual;
 
-			if (!visual || HelperMeshes::IsHelperMesh(visual)) states[i].vob->showVisual = FALSE;
+			if (!visual || HelperMeshes::IsHelperMesh(visual) || IsOfEditor(vob, states[i].parent)) vob->showVisual = FALSE;
+
+			vob->drawBBox3D = FALSE;
 		}
 	}
 

@@ -11,6 +11,7 @@ namespace GOTHIC_ENGINE {
 
 
 
+		shows++;
 		OutFile("SetProperties: " + A classNameVob, false);
 
 		static auto AddProps = (callVoidFunc)GetProcAddress(theApp.module, "AddProps");
@@ -101,15 +102,16 @@ namespace GOTHIC_ENGINE {
 
 		zinput->ClearLeftMouse();
 
-		if (clearInput && !isMatrixUpdate)
+		// Ctrl stays held for the next Ctrl+Z
+		if (clearInput && !isMatrixUpdate && !history.IsWorking())
 		{
 			//cmd << "clear" << endl;
-			zinput->ClearKeyBuffer();
+			heldKeys.ClearOthers();
 		}
 		
 	}
 
-	void VobProperties::ReadText(zCVob* oldVob, zSTRING propString, zSTRING name, zSTRING visual, int posChanged)
+	void VobProperties::ReadText(zCVob* oldVob, zSTRING propString, zSTRING name, zSTRING visual, int posChanged, bool showIt)
 	{
 		zSTRING lastName = oldVob->GetObjectName();
 		zSTRING lastVisual = oldVob && oldVob->GetVisual() ? oldVob->GetVisual()->GetVisualName() : "";
@@ -127,6 +129,7 @@ namespace GOTHIC_ENGINE {
 		auto rotUp = oldVob->trafoObjToWorld.GetUpVector();
 		auto rotAt = oldVob->trafoObjToWorld.GetAtVector();
 		auto rotMat = oldVob->trafoObjToWorld.ExtractRotation();
+		const zMAT4 lastTrafo = oldVob->trafoObjToWorld;
 
 		zCBuffer buf(propString.ToChar(), propString.Length());
 		zCArchiver* arch = zarcFactory->CreateArchiverRead(&buf, 0);
@@ -148,6 +151,9 @@ namespace GOTHIC_ENGINE {
 			//cmd << "Apply " << vob->GetVobName() << " posChanged: " << posChanged << endl;
 
 
+			// the numbers of the text are rounded
+			if (!showIt && !posChanged) vob->trafoObjToWorld = lastTrafo;
+
 			if (posChanged == 0 && lastPos != vob->GetPositionWorld())
 			{
 				//cmd << "lastPos: " << lastPos.ToString() << endl;
@@ -168,8 +174,8 @@ namespace GOTHIC_ENGINE {
 				SelectObject(oldVob);
 			}
 
-			// fix not updating dx11 render position
-			if (posChanged && dx11View.IsActive())
+			// the text has changed only the numbers: the world, the renderer and the parent still know the old place
+			if (posChanged)
 			{
 				HandleVobTranslation(vob, vob->GetPositionWorld());
 			}
@@ -193,7 +199,7 @@ namespace GOTHIC_ENGINE {
 			
 	
 
-			if (vob->GetVisual())
+			if (showIt && vob->GetVisual())
 			{
 
 				if (GetFileExtension(visual) != GetFileExtension(lastVisual))

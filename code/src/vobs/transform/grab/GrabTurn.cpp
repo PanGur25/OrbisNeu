@@ -20,33 +20,35 @@ namespace GOTHIC_ENGINE {
 		}
 	}
 
-	// How far the mouse has gone around the vob on the screen. It is added up in every frame,
-	// so there can be many full turns
+	static float DirectionOf(float x, float y, const winzigizmo_vec2& center)
+	{
+		return atan2f(center.y - y, x - center.x);
+	}
+
+	// How far the cursor has gone around the vob on the screen. It is added up in every frame, so there can be many full
+	// turns. The cursor which comes out on the opposite side of the scene leads from its new place, the jump does not turn.
 	void GrabMode::FollowAngle()
 	{
-		const float NEAR_CENTER = 4.0f; // pixels: the direction is not reliable there
+		const float NEAR_CENTER = 40.0f; // pixels: closer to the vob a small movement would turn it more and more
 		winzigizmo_vec2 center;
 
-		if (!WorldToPixel(startTrafo.GetTranslation(), center.x, center.y)) return;
+		if (!WorldToPixel(grip, center.x, center.y)) return;
 
-		const float dx = mouse.x - center.x;
-		const float dy = center.y - mouse.y;
-
-		if (dx * dx + dy * dy < NEAR_CENTER * NEAR_CENTER) return;
-
-		const float direction = atan2f(dy, dx);
+		const float x = mouse.seenX - mouse.jumpX; // where it was before the jump
+		const float y = mouse.seenY - mouse.jumpY;
 
 		if (directionKnown)
 		{
-			float step = direction - lastDirection;
+			const float distance = sqrtf((x - center.x) * (x - center.x) + (y - center.y) * (y - center.y));
+			float step = DirectionOf(x, y, center) - lastDirection;
 
 			if (step > PI) step -= 2.0f * PI;
 			if (step < -PI) step += 2.0f * PI;
 
-			angle += step * (SlowKeyHeld() ? SLOW_TURN : 1.0f);
+			angle += step * min(distance / NEAR_CENTER, 1.0f) * (SlowKeyHeld() ? SLOW_TURN : 1.0f);
 		}
 
-		lastDirection = direction;
+		lastDirection = DirectionOf(mouse.seenX, mouse.seenY, center);
 		directionKnown = true;
 	}
 
@@ -81,11 +83,21 @@ namespace GOTHIC_ENGINE {
 	// The angle around the axis itself: the same whatever side the camera looks from
 	float GrabMode::TurnAngle() const
 	{
-		if (number.IsActive()) return number.Get(0, 0.0f) / DEGREE;
+		if (number.IsActive())
+		{
+			const float typed = number.Get(0, 0.0f) / DEGREE;
+
+			return limit == GRAB_AXIS ? HumanAxes::Turn(typed) : typed;
+		}
 
 		const bool fromBehind = limit == GRAB_AXIS && Axis(axis).Dot(ogame->GetCamera()->GetVob()->GetAtVectorWorld()) < 0.0f;
 
 		return fromBehind ? -angle : angle;
+	}
+
+	zVEC3 GrabMode::TurnAround() const
+	{
+		return limit == GRAB_AXIS ? Axis(axis) : ogame->GetCamera()->GetVob()->GetAtVectorWorld();
 	}
 
 	void GrabMode::TurnBox()
@@ -115,7 +127,7 @@ namespace GOTHIC_ENGINE {
 		{
 			mouse.Update(1.0f);
 
-			for (int i = 0; i < NumberCount(); i++) TurnTrafo(trafo, Axis(NumberAxis(i)), number.Get(i, 0.0f) / DEGREE);
+			for (int i = 0; i < NumberCount(); i++) TurnTrafo(trafo, Axis(NumberAxis(i)), HumanAxes::Turn(number.Get(i, 0.0f) / DEGREE));
 		}
 		else if (limit == GRAB_PLANE)
 		{
@@ -129,11 +141,9 @@ namespace GOTHIC_ENGINE {
 		}
 		else
 		{
-			const zVEC3 around = limit == GRAB_AXIS ? Axis(axis) : ogame->GetCamera()->GetVob()->GetAtVectorWorld();
-
 			mouse.Update(1.0f); // the angle is slowed down, not the mouse: otherwise it could not go around
 			FollowAngle();
-			TurnTrafo(trafo, around, TurnAngle());
+			TurnTrafo(trafo, TurnAround(), TurnAngle());
 		}
 
 		Apply(trafo);

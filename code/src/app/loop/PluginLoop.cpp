@@ -47,6 +47,8 @@ namespace GOTHIC_ENGINE {
 		}*/
 
 
+		const VobHiding::Pause showHidden;
+
 		CheckCameraGap(); // in every frame, also without the focus
 
 		if (theApp.g_bIsPlayingGame)
@@ -62,11 +64,15 @@ namespace GOTHIC_ENGINE {
 		ForgetIdleWheel();
 		liveFiles.Loop();
 		rendererMenu.Loop();
+		vobGroup.Loop();
+		vobHiding.Loop();
 		history.Loop();
+		groupProperties.Loop();
 
 		const bool grabbing = Grab.Loop(); // owns the keys and the mouse while it is on
 
 		gizmo.Update();
+		selectBox.Loop();
 
 		if (!grabbing && (GetForegroundWindow() == hWndApp || GetForegroundWindow() == theApp.mainWin || GetForegroundWindow() == theApp.vobsWin))
 		{
@@ -86,7 +92,7 @@ namespace GOTHIC_ENGINE {
 
 		mm.Loop();
 		mf.Loop();
-		if (!grabbing) theApp.KeysLoop();
+		if (!grabbing && !selectBox.IsDrawn()) theApp.KeysLoop();
 		history.ReadKeys();
 		triggerEditor.TriggerLoop();
 		theApp.camMan.Loop();
@@ -98,6 +104,7 @@ namespace GOTHIC_ENGINE {
 		DrawLightSphere_Loop();
 		gizmo.Render();
 		Grab.Render();
+		selectBox.Render();
 
 
 		if (screen && ogame->GetCamera() && ogame->GetWorld())

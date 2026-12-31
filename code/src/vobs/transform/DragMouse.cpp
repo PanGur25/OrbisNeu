@@ -11,8 +11,9 @@ namespace GOTHIC_ENGINE {
 	{
 		picking.TryPickMouse();
 
-		x = picking.pickTryEntry.ax;
-		y = picking.pickTryEntry.ay;
+		x = seenX = picking.pickTryEntry.ax;
+		y = seenY = picking.pickTryEntry.ay;
+		jumpX = jumpY = 0.0f;
 		Pause();
 	}
 
@@ -26,20 +27,26 @@ namespace GOTHIC_ENGINE {
 		POINT now;
 		RECT scene;
 
+		jumpX = jumpY = 0.0f;
+
 		if (!GetCursorPos(&now) || !GetWindowRect(hWndApp, &scene)) return;
 
-		const float width = (float)max(scene.right - scene.left, 1L);
-		const float height = (float)max(scene.bottom - scene.top, 1L);
+		const float scaleX = (float)zrenderer->vid_xdim / max(scene.right - scene.left, 1L);
+		const float scaleY = (float)zrenderer->vid_ydim / max(scene.bottom - scene.top, 1L);
+		const float wayX = (now.x - cursor.x) * scaleX;
+		const float wayY = (now.y - cursor.y) * scaleY;
 
-		x += (now.x - cursor.x) * speed * zrenderer->vid_xdim / width;
-		y += (now.y - cursor.y) * speed * zrenderer->vid_ydim / height;
+		x += wayX * speed;
+		y += wayY * speed;
+		seenX += wayX;
+		seenY += wayY;
 		cursor = now;
 
-		CrossEdge();
+		CrossEdge(scaleX, scaleY);
 	}
 
 	// The new place of the cursor becomes the start of the next step, so the jump itself is not counted
-	void DragMouse::CrossEdge()
+	void DragMouse::CrossEdge(float scaleX, float scaleY)
 	{
 		const LONG BORDER = 2;
 		MONITORINFO monitor;
@@ -62,6 +69,11 @@ namespace GOTHIC_ENGINE {
 		else if (cursor.y >= area.bottom - BORDER) target.y = area.top + 2 * BORDER;
 
 		if (target.x == cursor.x && target.y == cursor.y) return;
+
+		jumpX = (target.x - cursor.x) * scaleX;
+		jumpY = (target.y - cursor.y) * scaleY;
+		seenX += jumpX;
+		seenY += jumpY;
 
 		SetCursorPos(target.x, target.y);
 		Pause();

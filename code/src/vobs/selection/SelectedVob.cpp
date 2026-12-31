@@ -38,6 +38,7 @@ namespace GOTHIC_ENGINE {
 		}
 
 		pickedVob = vob;
+		vobGroup.OnSelect(vob);
 
 		
 
@@ -65,6 +66,8 @@ namespace GOTHIC_ENGINE {
 			waynetEditor.selectedWaypointForNet = dynamic_cast<zCVobWaypoint*>(vob);
 		}
 
+		// The Sequel has no such model
+#if ENGINE != Engine_G1A
 		if (!lightEditor.s_pLightSphereMesh)
 		{
 #if ENGINE >= Engine_G2
@@ -73,6 +76,7 @@ namespace GOTHIC_ENGINE {
 			lightEditor.s_pLightSphereMesh = zCMesh::Load("SPHERE.3DS");
 #endif
 		}
+#endif
 				
 
 		bool wasVobLightSelected = lightEditor.vobLightSelected != nullptr;

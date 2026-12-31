@@ -11,9 +11,17 @@ namespace GOTHIC_ENGINE {
 
 		//cmd << inputKey << endl;
 
+		heldKeys.ReadModifiers();
+		keys.ReadWindowCommands();
+
 		if (keys.KeyPressed("FASTKEY_OPEN_ZEN", true))
 		{
 			CallUIAction(SPACER_UI_ACTION_OPEN_ZEN);
+		}
+
+		if (keys.KeyPressed("FASTKEY_SAVE_ZEN", true))
+		{
+			worldFiles.QuickSave();
 		}
 
 		if (keys.KeyPressed("FASTKEY_OPEN_MESH", true))
@@ -25,15 +33,6 @@ namespace GOTHIC_ENGINE {
 	{
 		if (ogame && ogame->GetWorld() && ogame->GetCamera() && !isExit && !g_bIsPlayingGame)
 		{
-			
-
-            if (picking.GetPickMode() == SWM_MULTISELECT) {
-                if (GetSelectedVob()) SetSelectedVob(NULL);
-                if (GameFocused() && !Selector.InputBlocked()) CameraMoving();
-                Selector.ManageKeys();
-                return;
-            }
-            Selector.EndTranslation(); // the other modes don't go on with a move of the group
 			if (GameFocused())
 			{
 				{
@@ -50,7 +49,7 @@ namespace GOTHIC_ENGINE {
 								//(callVoidFunc)GetProcAddress(theApp.module, "CleanPropWindow")();
 							}
 
-							picking.PickVob();
+							selectBox.Press();
 							zinput->ClearKey(MOUSE_LEFT);
 							ClearLMB();
 						}
@@ -63,6 +62,8 @@ namespace GOTHIC_ENGINE {
 					}
 
 
+					if (!selectBox.IsDrawn()) GroupKeys(); // first, or their letters would move something
+
 					CameraMoving();
 
 				
@@ -70,13 +71,13 @@ namespace GOTHIC_ENGINE {
 					BoxMoving();
 	
 					
-					if (!gizmo.AreMoveKeysBlocked()) VobMoving();
+					if (!gizmo.AreMoveKeysBlocked() && !selectBox.IsDrawn()) MoveWithKeys();
 					
 				}
 
 			}
 
-			VobKeys();
+			if (!selectBox.IsDrawn()) VobKeys();
 			
 
 		}
@@ -123,7 +124,11 @@ namespace GOTHIC_ENGINE {
 			if (mainTimer[TIMER_ID_PFX_UPDATE_BBOX].Await(300))
 			{
 				UpdatePfxBbox(pickedVob);
+
+				for (zCVob* member : vobGroup.GetMembers()) UpdatePfxBbox(member);
 			}
+
+			vobGroup.ShowBoxes(true);
 		}
 
 		
@@ -138,6 +143,7 @@ namespace GOTHIC_ENGINE {
 
 		
 		dx11View.RenderSelectedVobBbox();
+		vobHiding.Apply(true);
 
 
 
@@ -145,12 +151,15 @@ namespace GOTHIC_ENGINE {
 
 	void SpacerApp::AfterRender()
 	{
+		vobHiding.Apply(false);
+
 		if (g_bIsPlayingGame)
 		{
 			return;
 		}
 
 		if (pickedVob) pickedVob->SetDrawBBox3D(dx11View.pickedVobBBoxMode);
+		vobGroup.ShowBoxes(false);
 		if (waynetEditor.pickedWaypoint2nd) waynetEditor.pickedWaypoint2nd->SetDrawBBox3D(FALSE);
 
 

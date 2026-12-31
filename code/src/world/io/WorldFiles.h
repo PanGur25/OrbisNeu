@@ -21,7 +21,8 @@ namespace GOTHIC_ENGINE {
 		void WorldPreLoad();
 		void WorldAfterLoad();
 		void OnLevelReady();
-		void SaveWorld(zSTRING worldName, int type, int polysSort);
+		void SaveWorld(zSTRING worldName, int type, int polysSort, bool quiet = false); // quiet: no window with the progress
+		void QuickSave();
 		void SaveFile(zSTRING worldName, int type);
 		void HandleWorldBeforeSave();
 		void HandleWorldAfterSave();

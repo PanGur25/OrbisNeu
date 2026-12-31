@@ -17,10 +17,13 @@ extern "C" {
   #include <time.h>
 }
 
+#include <unordered_map>
 #include <unordered_set>
+#include <sstream>
 #include <vector>
 #include <algorithm>
-#include "src/vobs/selection/group/MultiSelectionRules.hpp"
+#include <list>
+#include <set>
 #include "winzigizmo.h"
 #include <regex>
 

@@ -261,7 +261,7 @@ namespace GOTHIC_ENGINE {
 
 		//cmd << "OnPick End!" << endl;
 
-		zinput->ClearKeyBuffer();
+		heldKeys.ClearOthers();
 		zinput->ClearLeftMouse();
 
 	}

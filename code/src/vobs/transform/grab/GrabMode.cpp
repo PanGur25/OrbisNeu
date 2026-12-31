@@ -59,11 +59,11 @@ namespace GOTHIC_ENGINE {
 
 	void GrabMode::TryStart()
 	{
-		if (!theApp.GameFocused() || gizmo.IsCaptured() || RightButtonHeld()) return;
+		if (!theApp.GameFocused() || gizmo.IsCaptured() || selectBox.IsDrawn() || RightButtonHeld()) return;
 
 		GrabAction newAction;
 
-		if (ReadAction(newAction) && !Selector.InputBlocked()) Start(newAction);
+		if (ReadAction(newAction) && !picking.IsInputBlocked()) Start(newAction);
 	}
 
 	void GrabMode::Start(GrabAction newAction)
@@ -72,15 +72,17 @@ namespace GOTHIC_ENGINE {
 
 		if (!target || CheckIfVobBlocked(target)) return;
 
-		if (newAction == GRAB_SCALE && !size.Read(target))
+		if (newAction == GRAB_SCALE && !ReadSizes())
 		{
 			print.PrintRed(GetLang("VOB_SCALE_NO_SIZE"));
 			return;
 		}
 
 		vob = target;
-		startTrafo = lastTrafo = vob->trafoObjToWorld;
-		startBottom = BottomOffset(vob);
+		move.Begin();
+		startTrafo = lastTrafo = move.GetStart();
+		startBottom = move.GetBottom();
+		grip = FindGrip();
 		Begin(newAction);
 	}
 
@@ -105,7 +107,7 @@ namespace GOTHIC_ENGINE {
 		factor = zVEC3(1.0f, 1.0f, 1.0f);
 		number.Clear();
 		quarters = 0;
-		byQuarters = action == GRAB_TURN && size.Read(vob) && size.TurnsByQuarters(vob);
+		byQuarters = action == GRAB_TURN && !vobGroup.IsActive() && size.Read(vob) && size.TurnsByQuarters(vob);
 
 		if (byQuarters)
 		{
@@ -126,10 +128,12 @@ namespace GOTHIC_ENGINE {
 		if (!keep)
 		{
 			Return();
-			history.JoinNextEdit(NULL);
+			history.JoinNextEdit({});
 		}
 
 		vob = NULL;
+		move.End();
+		sizes.clear();
 		waitRelease = true;
 
 		if (scaled) vobProperties.SelectObject(scaled); // the window of the properties shows the size
@@ -138,7 +142,8 @@ namespace GOTHIC_ENGINE {
 	// Everything as it was before the key
 	void GrabMode::Return()
 	{
-		if (action == GRAB_SCALE || byQuarters) size.Restore(vob);
+		if (action == GRAB_SCALE) RestoreSizes();
+		else if (byQuarters) size.Restore(vob);
 		else Apply(startTrafo);
 	}
 
@@ -165,7 +170,7 @@ namespace GOTHIC_ENGINE {
 		{
 			Return();
 
-			if (newAction == GRAB_SCALE && !size.Read(vob))
+			if (newAction == GRAB_SCALE && !ReadSizes())
 			{
 				print.PrintRed(GetLang("VOB_SCALE_NO_SIZE"));
 				newAction = action;
@@ -187,7 +192,7 @@ namespace GOTHIC_ENGINE {
 
 		for (int i = 0; i < 3; i++)
 		{
-			if (keys.KeyPressed(axisKeys[i], true, true)) SetLimit(SlowKeyHeld() ? GRAB_PLANE : GRAB_AXIS, i);
+			if (keys.KeyPressed(axisKeys[i], true, true)) SetLimit(SlowKeyHeld() ? GRAB_PLANE : GRAB_AXIS, HumanAxes::ToEngine(i));
 		}
 
 		if (!snap) number.ReadKeys(NumberCount()); // there the surface decides
@@ -202,13 +207,19 @@ namespace GOTHIC_ENGINE {
 		return action == GRAB_MOVE ? 3 : 1; // a free turn goes around the look of the camera
 	}
 
-	// The axis which this number belongs to
+	// The axis which this number belongs to: they are typed in the order X, Y, Z of a person
 	int GrabMode::NumberAxis(int index) const
 	{
-		if (limit == GRAB_AXIS) return axis;
-		if (limit == GRAB_PLANE && index >= axis) return index + 1;
+		for (int human = 0; human < 3; human++)
+		{
+			const int i = HumanAxes::ToEngine(human);
 
-		return index;
+			if (limit == GRAB_AXIS && i != axis || limit == GRAB_PLANE && i == axis) continue;
+			if (action == GRAB_SCALE && !size.HasAxis(i)) continue;
+			if (index-- == 0) return i;
+		}
+
+		return axis; // a light has one size and no axes
 	}
 
 	void GrabMode::SetLimit(GrabLimit newLimit, int newAxis)
@@ -284,7 +295,7 @@ namespace GOTHIC_ENGINE {
 	{
 		if (!memcmp(&trafo, &lastTrafo, sizeof trafo)) return;
 
-		HandleVobTrafo(vob, trafo);
+		move.Apply(trafo);
 		lastTrafo = trafo;
 	}
 }

@@ -49,6 +49,15 @@ namespace GOTHIC_ENGINE {
 			PlaySoundGame(ToStr "CS_IAI_ME_ME");
 		}
 
+		// Without the geometry. It is a copy for other programs: the open world stays the one Ctrl+S saves
+		__declspec(dllexport) void Extern_SaveWorldCopy() {
+
+			const CString opened = worldFiles.openedWorld;
+
+			Extern_SaveWorld(SAVE_ZEN_UC);
+			if (!opened.IsEmpty()) worldFiles.openedWorld = opened;
+		}
+
 		__declspec(dllexport) void Extern_SaveMesh() {
 			CString path = Stack_PeekString().Upper();
 

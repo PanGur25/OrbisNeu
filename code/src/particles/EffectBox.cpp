@@ -8,9 +8,9 @@ namespace GOTHIC_ENGINE {
 	{
 		zCVob* vob = theApp.pickedVob && drawn == &theApp.pickedVob->bbox3D ? theApp.pickedVob : NULL;
 
-		for (uint i = 0; !vob && i < theApp.SelectedVobs.GetNum(); i++)
+		for (zCVob* member : vobGroup.GetMembers())
 		{
-			if (theApp.SelectedVobs[i] && drawn == &theApp.SelectedVobs[i]->bbox3D) vob = theApp.SelectedVobs[i];
+			if (!vob && drawn == &member->bbox3D) vob = member;
 		}
 
 		return vob && EffectPick::IsEffect(vob) ? vob : NULL;

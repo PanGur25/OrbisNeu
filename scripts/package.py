@@ -97,6 +97,9 @@ def settings(game, interface_dll):
     if game == "g1a":
         ini = re.sub(rb"\[FILES\].*?(?=\[)", b"", ini, flags=re.S)
         ini = re.sub(rb"(?m)^Icon=.*\n", b"", ini)
+    if game != "g2a":
+        ini = ini.replace(b"NW_NATURE_GRASSGROUP_01.3DS", b"OW_LOB_BUSH_V4.3DS")  # see PlantModels.h
+        ini = re.sub(rb"(?m)^bSkipConvertToNPolys.*\n", b"", ini)  # only Gothic 2 has it
     return ini
 
 

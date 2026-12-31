@@ -16,6 +16,8 @@ namespace GOTHIC_ENGINE {
 		bool TryShowPickMenu(zCVob* normalHit);
 		void ApplyPickSelection(zCVob* vob);
 		void PickMaterial();
+		bool IsInputBlocked();              // a field of a window is being typed in, or the mouse is over a window
+		bool MatchesFilter(zCVob* vob) const; // of the window with the list of vobs
 
 		int filterPickVobIndex = 0;
 		bool pickUnshareShow = false;

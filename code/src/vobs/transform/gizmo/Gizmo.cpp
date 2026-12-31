@@ -9,6 +9,7 @@ namespace GOTHIC_ENGINE {
 	static winzigizmo s_gizmo;
 	static zCVob* s_gizmoVob = NULL;         // vob under the gizmo
 	static zMAT4 s_gizmoTrafo;               // its matrix; kept between frames during a drag
+	static GroupMove s_gizmoMove;            // the group during a drag
 	static bool s_gizmoCaptured = false;     // the left button went down on the gizmo
 
 	static void GizmoApplyTranslation(zCVob* vob)
@@ -65,20 +66,28 @@ namespace GOTHIC_ENGINE {
 		setButton(show);
 	}
 
+	// A ring which is not seen from its edge is turned by going around the vob
+	static bool GoesAround()
+	{
+		return (s_gizmo.drag.handle & (WINZIGIZMO_ROTATE | WINZIGIZMO_ROTATE_VIEW)) && !s_gizmo.drag.edge_on;
+	}
+
 	// Shift slows the rings down too, but not the mouse on them: it has to go around the vob, and a slow
 	// mouse could not do it. The angle itself is made smaller, and the ring is asked once more to use it.
-	static void ManipulateRings(uint32_t id, int rings, int mode, float* matrix)
+	// When the cursor has come out on the other side of the scene, this jump does not turn at all.
+	static void ManipulateRings(uint32_t id, int rings, int mode, bool jumped, float* matrix)
 	{
-		const bool slow = winzigizmo_is_using_id(&s_gizmo, id) && !s_gizmo.drag.edge_on && SlowKeyHeld();
+		const bool around = winzigizmo_is_using_id(&s_gizmo, id) && GoesAround();
+		const float speed = !around ? 1.0f : jumped ? 0.0f : SlowKeyHeld() ? SLOW_TURN : 1.0f;
 		const float before = s_gizmo.drag.angle;
 		const int commands = s_gizmo.cmd_count;
 		const int points = s_gizmo.point_count;
 
 		winzigizmo_manipulate_matrix(&s_gizmo, id, rings, mode, matrix);
 
-		if (!slow || !winzigizmo_is_using_id(&s_gizmo, id)) return;
+		if (speed == 1.0f || !winzigizmo_is_using_id(&s_gizmo, id)) return;
 
-		s_gizmo.drag.angle = before + (s_gizmo.drag.angle - before) * SLOW_TURN;
+		s_gizmo.drag.angle = before + (s_gizmo.drag.angle - before) * speed;
 		s_gizmo.cmd_count = commands;
 		s_gizmo.point_count = points;
 
@@ -94,8 +103,7 @@ namespace GOTHIC_ENGINE {
 		if (!drag.id) mouse.Start();
 		else if (!theApp.GameFocused()) mouse.Pause();
 		else if (!SlowKeyHeld()) mouse.Update(1.0f);
-		else if (!(drag.handle & (WINZIGIZMO_ROTATE | WINZIGIZMO_ROTATE_VIEW))) mouse.Update(SLOW_MOVE);
-		else mouse.Update(drag.edge_on ? SLOW_TURN : 1.0f);
+		else mouse.Update(!(drag.handle & (WINZIGIZMO_ROTATE | WINZIGIZMO_ROTATE_VIEW)) ? SLOW_MOVE : drag.edge_on ? SLOW_TURN : 1.0f);
 
 		return mouse;
 	}
@@ -110,6 +118,7 @@ namespace GOTHIC_ENGINE {
 			init = true;
 			winzigizmo_init(&s_gizmo);
 			s_gizmo.convention = WINZIGIZMO_ROW_MAJOR; // the layout of zMAT4
+			HumanAxes::PaintGizmo(s_gizmo.style);
 		}
 
 		s_gizmo.cmd_count = 0;
@@ -156,8 +165,10 @@ namespace GOTHIC_ENGINE {
 			frame.proj = &proj.v[0][0];
 			frame.w = w;
 			frame.h = h;
-			frame.mouse_x = mouse.x;
-			frame.mouse_y = mouse.y;
+			const bool around = s_gizmo.drag.id && GoesAround();
+
+			frame.mouse_x = around ? mouse.seenX : mouse.x;
+			frame.mouse_y = around ? mouse.seenY : mouse.y;
 			frame.mouse_down = down;
 			frame.mouse_over = focused && allowed && !rmb
 				&& frame.mouse_x >= 0 && frame.mouse_x < w && frame.mouse_y < h;
@@ -176,7 +187,7 @@ namespace GOTHIC_ENGINE {
 
 			if (!wasUsing || s_gizmoVob != vob)
 			{
-				s_gizmoTrafo = vob->trafoObjToWorld;
+				s_gizmoTrafo = GroupMove::GetPivot();
 				s_gizmoVob = vob;
 			}
 
@@ -186,7 +197,7 @@ namespace GOTHIC_ENGINE {
 			if (tool == TM_ROTATE || tool == TM_ONEMODE)
 			{
 				ManipulateRings(rotateId, tool == TM_ROTATE ? WINZIGIZMO_ROTATE | WINZIGIZMO_ROTATE_VIEW : WINZIGIZMO_ROTATE,
-					theApp.rotMod == zMH_WORLD ? WINZIGIZMO_WORLD : WINZIGIZMO_LOCAL, matrix);
+					theApp.rotMod == zMH_WORLD ? WINZIGIZMO_WORLD : WINZIGIZMO_LOCAL, mouse.HasJumped(), matrix);
 			}
 
 			if (tool != TM_ROTATE)
@@ -201,6 +212,8 @@ namespace GOTHIC_ENGINE {
 				s_gizmoTrafo = before;
 			}
 
+			if (!wasUsing && winzigizmo_is_using(&s_gizmo)) s_gizmoMove.Begin();
+
 			bool moved = false, turned = false;
 
 			for (int r = 0; r < 3; r++)
@@ -209,8 +222,15 @@ namespace GOTHIC_ENGINE {
 				turned = turned || memcmp(&before.v[r][0], &s_gizmoTrafo.v[r][0], 3 * sizeof(float));
 			}
 
-			if (moved) GizmoApplyTranslation(vob);
-			if (turned) GizmoApplyRotation(vob);
+			if (vobGroup.IsActive())
+			{
+				if (moved || turned) s_gizmoMove.Apply(s_gizmoTrafo);
+			}
+			else
+			{
+				if (moved) GizmoApplyTranslation(vob);
+				if (turned) GizmoApplyRotation(vob);
+			}
 
 			if (s_gizmo.pressed && winzigizmo_is_over(&s_gizmo))
 			{

@@ -53,7 +53,12 @@ namespace GOTHIC_ENGINE {
 			{
 				zSTRING name = mat->texture->GetObjectName();
 
+				// fully transparent textures: the Sequel has two of its own
+#if ENGINE == Engine_G1A
+				if (name == "MODIALPHA01.TGA" || name == "MODIALPHA02.TGA" || name == "AB_ALPHA.TGA")
+#else
 				if (name == "NW_MISC_FULLALPHA_01.TGA" || name == "MODIALPHA01.TGA" || name == "AB_ALPHA.TGA")
+#endif
 				{
 					continue;
 				}

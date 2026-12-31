@@ -48,6 +48,8 @@ namespace GOTHIC_ENGINE {
 		this->ResetOnTimer();
 
 		{
+			const PresetNameReader presetName(this);
+
 			int	pack = 0;
 			arc.ReadInt("pack", pack);
 			if (pack == 0)			this->UnarchiveVerbose(arc);

@@ -14,6 +14,7 @@ namespace GOTHIC_ENGINE {
 		void Stop();
 		void Loop(int frame);         // finds the changes of the place
 		void MarkChanged(int frame);  // something may have been changed
+		bool IsChanged() const { return changed; }
 		bool IsFinished() const;      // the change is over: neither the mouse nor the keys go on with it
 
 		// The change since the start or the last call, or NULL
@@ -33,7 +34,7 @@ namespace GOTHIC_ENGINE {
 	class History
 	{
 	public:
-		History() : frame(0), working(false) {}
+		History() : groupVersion(0), groupFrame(-1), frame(0), working(false) {}
 
 		void Loop();
 		void ReadKeys();
@@ -52,27 +53,39 @@ namespace GOTHIC_ENGINE {
 		void OnWorldChange();
 		void BeforeEdit(zCVob* vob); // for a vob which is not the selected one
 
-		// The next change of this vob belongs to its creation
-		void JoinNextEdit(zCVob* vob) { joined = KeptVob(vob); }
+		// The next change of these vobs belongs to their creation
+		void JoinNextEdit(const std::vector<zCVob*>& vobs);
+
+		// What is recorded in this frame belongs to a group: undo and redo select it again
+		void MarkAsGroup() { groupFrame = frame; }
 
 		bool IsRecording() const;
+		bool IsWorking() const { return working; } // a step is being taken back or made again
 
 	private:
 		struct Step
 		{
 			int frame;
+			bool ofGroup;
 			std::vector<HistoryAction*> actions;
 		};
 
 		std::vector<Step> done;
 		std::vector<Step> undone;
-		EditWatch watch;
-		KeptVob joined;
+		EditWatch watch;            // of the selected vob
+		std::list<EditWatch> others; // of the rest of the group
+		int groupVersion;
+		int groupFrame;
+		std::vector<KeptVob> joined;
 		int frame;
 		bool working;
 
 		void Add(HistoryAction* action, int actionFrame);
 		void TakeEdit();
+		bool TakeEdit(EditWatch& one, int editFrame);
+		void WatchGroup();
+		void StopWatching();
+		void ShowGroup(const Step& step) const;
 		bool Go(std::vector<Step>& to, std::vector<Step>& from, bool forward);
 		void ShowResult(const Step& step, bool forward);
 		static void Free(Step& step);

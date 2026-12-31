@@ -1,4 +1,4 @@
-// The changes of single vobs. The change of a group is next to the group: MultiSelect_Transform.cpp
+// The changes of single vobs. The change of a group is a step with many of them
 
 namespace GOTHIC_ENGINE {
 

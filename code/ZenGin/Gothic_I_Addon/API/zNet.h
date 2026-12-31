@@ -27,16 +27,16 @@ namespace Gothic_I_Addon {
     #include "zTNetStatistics.inl"
   };
 
-  // sizeof 60h
+  // sizeof 54h
   class zCNetStatistics {
   public:
-    zTNetStatistics sent;      // sizeof 10h    offset 08h
-    zTNetStatistics recv;      // sizeof 10h    offset 18h
-    zTNetStatistics lost_recv; // sizeof 10h    offset 28h
-    zTNetStatistics lost_sent; // sizeof 10h    offset 38h
-    double seconds;            // sizeof 08h    offset 48h
-    int started;               // sizeof 04h    offset 50h
-    time_t start_time;         // sizeof 08h    offset 58h
+    zTNetStatistics sent;      // sizeof 10h    offset 04h
+    zTNetStatistics recv;      // sizeof 10h    offset 14h
+    zTNetStatistics lost_recv; // sizeof 10h    offset 24h
+    zTNetStatistics lost_sent; // sizeof 10h    offset 34h
+    double seconds;            // sizeof 08h    offset 44h
+    int started;               // sizeof 04h    offset 4Ch
+    long start_time;           // sizeof 04h    offset 50h
 
     void zCNetStatistics_OnInit()    zCall( 0x00454E20 );
     zCNetStatistics()                zInit( zCNetStatistics_OnInit() );

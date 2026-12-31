@@ -27,7 +27,7 @@ namespace GOTHIC_ENGINE {
 		}
 
 		static auto close = (callVoidFunc)GetProcAddress(theApp.module, "CloseProgress");
-		close();
+		if (titleKey) close();
 		DropInput();
 	}
 
@@ -36,6 +36,8 @@ namespace GOTHIC_ENGINE {
 		static auto show = (callVoidFunc)GetProcAddress(theApp.module, "ShowProgress");
 
 		static auto setPercent = (callIntFunc)GetProcAddress(theApp.module, "SetProgressPercent");
+
+		if (!titleKey) return;
 
 		Stack_PushString(GetLang(titleKey));
 		show();
@@ -51,7 +53,7 @@ namespace GOTHIC_ENGINE {
 		if (percent > current->percent)
 		{
 			current->percent = percent;
-			setPercent(percent);
+			if (current->titleKey) setPercent(percent);
 		}
 
 		Step();

@@ -30,6 +30,33 @@ namespace GOTHIC_ENGINE {
 		return zVEC3(index == 0 ? 1.0f : 0.0f, index == 1 ? 1.0f : 0.0f, index == 2 ? 1.0f : 0.0f);
 	}
 
+	static bool IsOnScreen(const zVEC3& place)
+	{
+		winzigizmo_vec2 pixel;
+
+		return WorldToPixel(place, pixel.x, pixel.y) && pixel.x >= 0.0f && pixel.x < zrenderer->vid_xdim
+			&& pixel.y >= 0.0f && pixel.y < zrenderer->vid_ydim;
+	}
+
+	// The middle of a large group may lie behind the camera, and the mouse can't move or turn around such a place
+	zVEC3 GrabMode::FindGrip() const
+	{
+		const zVEC3 middle = startTrafo.GetTranslation();
+		const zVEC3 active = vob->GetPositionWorld();
+		winzigizmo_vec2 pixel;
+
+		ogame->GetCamera()->Activate();
+
+		if (IsOnScreen(middle)) return middle;
+		if (IsOnScreen(active)) return active;
+		if (WorldToPixel(middle, pixel.x, pixel.y)) return middle;
+
+		zCVob* const cam = ogame->GetCamera()->GetVob();
+		const zVEC3 eye = cam->GetPositionWorld();
+
+		return eye + cam->GetAtVectorWorld() * max((active - eye).Length(), 100.0f);
+	}
+
 	static bool RayMeetsPlane(const GrabRay& ray, const zVEC3& onPlane, const zVEC3& normal, zVEC3& point)
 	{
 		const float MAX_DISTANCE = 200000.0f; // near the horizon a pixel is worth kilometres
@@ -64,7 +91,7 @@ namespace GOTHIC_ENGINE {
 
 	bool GrabMode::PointUnderMouse(const GrabRay& ray, zVEC3& point) const
 	{
-		const zVEC3 center = startTrafo.GetTranslation();
+		const zVEC3 center = grip;
 
 		if (limit == GRAB_AXIS) return RayNearAxis(ray, center, Axis(axis), point);
 		if (limit == GRAB_PLANE) return RayMeetsPlane(ray, center, Axis(axis), point);
@@ -82,15 +109,15 @@ namespace GOTHIC_ENGINE {
 			// A plane seen from its edge: the vob would fly away from a small movement of the mouse,
 			// so it is moved parallel to the screen and put back on the plane
 			const zVEC3 normal = Axis(axis);
-			const zVEC3 look = (startTrafo.GetTranslation() - start.origin).Normalize();
+			const zVEC3 look = (grip - start.origin).Normalize();
 
 			if (fabsf(look.Dot(normal)) < 0.1f)
 			{
 				const zVEC3 screenNormal = ogame->GetCamera()->GetVob()->GetAtVectorWorld();
 				zVEC3 from, to;
 
-				if (!RayMeetsPlane(start, startTrafo.GetTranslation(), screenNormal, from)
-					|| !RayMeetsPlane(now, startTrafo.GetTranslation(), screenNormal, to)) return false;
+				if (!RayMeetsPlane(start, grip, screenNormal, from)
+					|| !RayMeetsPlane(now, grip, screenNormal, to)) return false;
 
 				offset = to - from;
 				offset = offset - normal * offset.Dot(normal);
@@ -103,7 +130,7 @@ namespace GOTHIC_ENGINE {
 		if (!PointUnderMouse(now, to)) return false;
 
 		// the mouse was over the sky when the mode was started
-		if (!PointUnderMouse(start, from)) from = startTrafo.GetTranslation();
+		if (!PointUnderMouse(start, from)) from = grip;
 
 		offset = to - from;
 		return true;

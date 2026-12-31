@@ -4,11 +4,12 @@ namespace GOTHIC_ENGINE {
 
 	Picking picking;
 
-    bool MultiSelect::InputBlocked() {
-        // Main-window focus also includes edit controls, so ask the actual interface.
-        auto blocked = (int(__cdecl*)())GetProcAddress(theApp.module, "IsMultiSelectionInputBlocked");
-        return !blocked || blocked() != 0;
-    }
+	bool Picking::IsInputBlocked()
+	{
+		// the main window has the focus also while its fields are being typed in, so the interface is asked
+		static auto blocked = (intFuncPointer)GetProcAddress(theApp.module, "IsSceneInputBlocked");
+		return !blocked || blocked() != 0;
+	}
 
 	SpacerWorkMode Picking::GetPickMode()
 	{
@@ -293,7 +294,10 @@ namespace GOTHIC_ENGINE {
 		//world->traceRayIgnoreVobFlag = FALSE;
 
 		zCArray<zCVob*> ignoreList;
+		vobHiding.AddTo(ignoreList);
 		EffectPick effects(ray00, ray);
+		ShapePick shapes(ray00, ray);
+		if (!ctrlUsed) shapes.Find(); // with Ctrl the boxes count, there everything near is wanted
 
 		//cmd << "KeyCtrl: " << ctrlUsed << endl;
 		
@@ -361,6 +365,13 @@ namespace GOTHIC_ENGINE {
 					ignoreList.InsertEnd(pFoundVob);
 					continue;
 				}
+
+				if (!ctrlUsed && ShapePick::IsMine(pFoundVob))
+				{
+					shapes.Remember(world->traceRayReport);
+					ignoreList.InsertEnd(pFoundVob);
+					continue;
+				}
 				
 				
 				if (ctrlUsed)
@@ -384,6 +395,9 @@ namespace GOTHIC_ENGINE {
 
 		}
 
+
+		shapes.PutInFront(world->traceRayReport);
+		pFoundVob = world->traceRayReport.foundVob;
 
 		if (zCVob* effect = effects.GetInFront(world->traceRayReport))
 		{
@@ -430,6 +444,7 @@ namespace GOTHIC_ENGINE {
 		}
 
 		bool ctrlKeyPressed = zinput->KeyPressed(KEY_LCONTROL);
+		const bool shift = zinput->KeyPressed(KEY_LSHIFT) || zinput->KeyPressed(KEY_RSHIFT);
 
 		if (filterPickVobIndex != 0)
 		{
@@ -447,7 +462,7 @@ namespace GOTHIC_ENGINE {
 		// Vob Selection filter is applied to the menu candidates
 		bool pickMenuDebug = false; // TEMP: trace showPickMenu until verified in game
 
-		if (!ctrlKeyPressed)
+		if (!ctrlKeyPressed && !shift) // with Shift the vob goes into the group at once
 		{
 			int pickMenu = theApp.options.GetIntVal("showPickMenu");
 
@@ -470,9 +485,9 @@ namespace GOTHIC_ENGINE {
 
 		ogame->GetWorld()->traceRayReport.Clear();
 
-		if ((theApp.pickedVob == foundVob && theApp.pickedVob != NULL))
+		if (!shift && theApp.pickedVob == foundVob && theApp.pickedVob != NULL)
 		{
-			//print.PrintRed("Error: 2");
+			vobGroup.Clear(); // a click on the active vob leaves only this one
 			return;
 		}
 
@@ -510,10 +525,16 @@ namespace GOTHIC_ENGINE {
 		
 
 
-		if (zinput->KeyPressed(KEY_LSHIFT))
+		if (shift)
 		{
-			//print.PrintRed("Selected second waypoint");
-			waynetEditor.pickedWaypoint2nd = dynamic_cast<zCVobWaypoint*>(foundVob);
+			zCVobWaypoint* const waypoint = dynamic_cast<zCVobWaypoint*>(foundVob);
+
+			// two points which are to be connected
+			if (waypoint && !vobGroup.IsActive() && dynamic_cast<zCVobWaypoint*>(theApp.pickedVob) && waypoint != theApp.pickedVob)
+			{
+				waynetEditor.pickedWaypoint2nd = waypoint;
+			}
+			else if (IsForGroup(foundVob)) vobGroup.Toggle(foundVob);
 		}
 		else
 		{

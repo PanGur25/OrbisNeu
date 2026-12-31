@@ -41,7 +41,7 @@ namespace GOTHIC_ENGINE {
 	{
 		const float LENGTH = 100000.0f;
 		zCCamera* cam = ogame->GetCamera();
-		const zVEC3 center = startTrafo.GetTranslation();
+		const zVEC3 center = grip;
 		const zVEC3 dir = Axis(index);
 
 		zVEC3 a = cam->camMatrix * (center - dir * LENGTH);
@@ -67,12 +67,14 @@ namespace GOTHIC_ENGINE {
 		const zVEC3 moved = lastTrafo.GetTranslation() - startTrafo.GetTranslation();
 		char text[48] = "";
 
-		for (int i = 0; i < 3; i++)
+		for (int human = 0; human < 3; human++)
 		{
+			const int i = HumanAxes::ToEngine(human);
+
 			if (limit == GRAB_AXIS && i != axis || limit == GRAB_PLANE && i == axis) continue;
 
 			const size_t used = strlen(text);
-			_snprintf_s(text + used, sizeof text - used, _TRUNCATE, "%c %.1f  ", 'X' + i, moved.Dot(Axis(i)));
+			_snprintf_s(text + used, sizeof text - used, _TRUNCATE, "%c %.1f  ", 'X' + human, moved.Dot(Axis(i)));
 		}
 
 		DrawLabel(text);
@@ -82,7 +84,7 @@ namespace GOTHIC_ENGINE {
 	{
 		char text[48];
 
-		if (byQuarters) _snprintf_s(text, sizeof text, _TRUNCATE, "%c %d\xB0", 'X' + axis, quarters * 90);
+		if (byQuarters) _snprintf_s(text, sizeof text, _TRUNCATE, "%c %d\xB0", HumanAxes::Letter(axis), (int)HumanAxes::Turn(quarters * 90.0f));
 		else if (limit == GRAB_PLANE)
 		{
 			int sideAxis, tiltAxis;
@@ -90,9 +92,9 @@ namespace GOTHIC_ENGINE {
 
 			RollAngles(sideAxis, tiltAxis, side, tilt);
 			_snprintf_s(text, sizeof text, _TRUNCATE, "%c %.1f\xB0  %c %.1f\xB0",
-				'X' + sideAxis, side * DEGREE, 'X' + tiltAxis, tilt * DEGREE);
+				HumanAxes::Letter(sideAxis), HumanAxes::Turn(side) * DEGREE, HumanAxes::Letter(tiltAxis), HumanAxes::Turn(tilt) * DEGREE);
 		}
-		else if (limit == GRAB_AXIS) _snprintf_s(text, sizeof text, _TRUNCATE, "%c %.1f\xB0", 'X' + axis, TurnAngle() * DEGREE);
+		else if (limit == GRAB_AXIS) _snprintf_s(text, sizeof text, _TRUNCATE, "%c %.1f\xB0", HumanAxes::Letter(axis), HumanAxes::Turn(TurnAngle()) * DEGREE);
 		else _snprintf_s(text, sizeof text, _TRUNCATE, "%.1f\xB0", angle * DEGREE);
 
 		DrawLabel(text);
@@ -105,8 +107,10 @@ namespace GOTHIC_ENGINE {
 
 		_snprintf_s(text, sizeof text, _TRUNCATE, "x %.3f", factor[limit == GRAB_AXIS ? axis : limit == GRAB_PLANE ? (axis + 1) % 3 : 0]);
 
-		for (int i = 0; i < 3; i++)
+		for (int human = 0; human < 3; human++)
 		{
+			const int i = HumanAxes::ToEngine(human);
+
 			if (now[i] == 0.0f) continue;
 
 			const size_t used = strlen(text);
@@ -124,7 +128,7 @@ namespace GOTHIC_ENGINE {
 		{
 			const bool named = action != GRAB_SCALE && (action == GRAB_MOVE || limit != GRAB_FREE) || limit == GRAB_AXIS;
 
-			if (named) text += std::string(1, (char)('X' + NumberAxis(i))) + " ";
+			if (named) text += std::string(1, HumanAxes::Letter(NumberAxis(i))) + " ";
 			else if (action == GRAB_SCALE) text += "x ";
 
 			text += number.GetText(i);
@@ -139,7 +143,7 @@ namespace GOTHIC_ENGINE {
 	{
 		winzigizmo_vec2 place;
 
-		if (!WorldToPixel(lastTrafo.GetTranslation(), place.x, place.y)) return;
+		if (!WorldToPixel(grip + lastTrafo.GetTranslation() - startTrafo.GetTranslation(), place.x, place.y)) return;
 
 		place.x += 16.0f;
 		place.y += 16.0f;
@@ -159,6 +163,8 @@ namespace GOTHIC_ENGINE {
 		{
 			if (limit == GRAB_AXIS && i == axis || limit == GRAB_PLANE && i != axis) DrawAxis(i);
 		}
+
+		if (action == GRAB_TURN && limit != GRAB_PLANE) DrawTurn();
 
 		if (number.IsActive()) DrawNumbers();
 		else if (action == GRAB_MOVE) DrawOffset();

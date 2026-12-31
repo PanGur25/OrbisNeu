@@ -36,14 +36,14 @@ namespace Gothic_I_Addon {
     zDATE_TIME
   };
 
-  // sizeof 120h
-  struct _finddata32i64_t_vc6 {
+  // sizeof 118h
+  struct _finddata_t_vc6 {
     unsigned  attrib;      // sizeof 04h    offset 00h
     long      time_create; // sizeof 04h    offset 04h
     long      time_access; // sizeof 04h    offset 08h
     long      time_write;  // sizeof 04h    offset 0Ch
-    long long size;        // sizeof 08h    offset 10h
-    char      name[260];   // sizeof 104h   offset 18h
+    unsigned  size;        // sizeof 04h    offset 10h
+    char      name[260];   // sizeof 104h   offset 14h
   };
 
   // sizeof 10h
@@ -187,7 +187,7 @@ namespace Gothic_I_Addon {
     #include "zFILE.inl"
   };
 
-  // sizeof 1C0h
+  // sizeof 1B0h
   class zFILE_FILE : public zFILE {
   public:
     zSTRING dir;                        // sizeof 14h    offset 10h
@@ -199,8 +199,8 @@ namespace Gothic_I_Addon {
     int error;                          // sizeof 04h    offset 88h
     FILE* file_handle;                  // sizeof 04h    offset 8Ch
     long file_mode;                     // sizeof 04h    offset 90h
-    _finddata32i64_t_vc6 find_fileinfo; // sizeof 120h   offset 98h
-    long find_handle;                   // sizeof 04h    offset 1B8h
+    _finddata_t_vc6 find_fileinfo;      // sizeof 118h   offset 94h
+    long find_handle;                   // sizeof 04h    offset 1ACh
 
     void zFILE_FILE_OnInit()                                      zCall( 0x004444B0 );
     void zFILE_FILE_OnInit( zSTRING const& )                      zCall( 0x00444950 );

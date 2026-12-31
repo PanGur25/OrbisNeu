@@ -18,13 +18,67 @@ namespace GOTHIC_ENGINE {
 		if (!IsRecording()) return;
 
 		watch.Loop(frame);
+		for (EditWatch& other : others) other.Loop(frame);
 
-		if (watch.GetVob() != theApp.GetSelectedVob())
+		if (watch.GetVob() != theApp.GetSelectedVob() || groupVersion != vobGroup.GetVersion())
 		{
 			TakeEdit();
-			watch.Start(theApp.GetSelectedVob());
+			if (watch.GetVob() != theApp.GetSelectedVob()) watch.Start(theApp.GetSelectedVob());
+			WatchGroup();
+			return;
 		}
-		else if (watch.IsFinished()) TakeEdit();
+
+		bool finished = watch.IsFinished() || !watch.IsChanged();
+		bool changed = watch.IsChanged();
+
+		for (const EditWatch& other : others)
+		{
+			finished = finished && (other.IsFinished() || !other.IsChanged());
+			changed = changed || other.IsChanged();
+		}
+
+		if (changed && finished) TakeEdit();
+	}
+
+	// Only what has joined the group is read anew
+	void History::WatchGroup()
+	{
+		const std::vector<zCVob*> members = vobGroup.GetMembers();
+		std::unordered_set<zCVob*> wanted(members.begin(), members.end());
+
+		wanted.erase(watch.GetVob());
+		groupVersion = vobGroup.GetVersion();
+
+		for (auto other = others.begin(); other != others.end();)
+		{
+			if (wanted.erase(other->GetVob())) ++other;
+			else
+			{
+				other->Stop();
+				other = others.erase(other);
+			}
+		}
+
+		for (zCVob* vob : wanted)
+		{
+			others.emplace_back();
+			others.back().Start(vob);
+		}
+	}
+
+	void History::StopWatching()
+	{
+		watch.Stop();
+		for (EditWatch& other : others) other.Stop();
+
+		others.clear();
+		groupVersion = -1;
+	}
+
+	void History::JoinNextEdit(const std::vector<zCVob*>& vobs)
+	{
+		joined.clear();
+		for (zCVob* vob : vobs) joined.push_back(KeptVob(vob));
 	}
 
 	// Ctrl+Z in a field belongs to its text
@@ -43,7 +97,7 @@ namespace GOTHIC_ENGINE {
 		const SpacerWorkMode mode = picking.GetPickMode();
 
 		if (!theApp.IsAWorldLoaded() || Grab.IsActive() || gizmo.IsCaptured() || theApp.camMan.cameraRun
-			|| mode != SWM_VOBS && mode != SWM_MULTISELECT || IsTyping()) return;
+			|| selectBox.IsDrawn() || mode != SWM_VOBS || IsTyping()) return;
 
 		if (keys.KeyPressed("UNDO", true)) Undo();
 		else if (keys.KeyPressed("REDO", true)) Redo();
@@ -51,16 +105,48 @@ namespace GOTHIC_ENGINE {
 
 	void History::TakeEdit()
 	{
-		HistoryAction* action = watch.Take();
+		// all the changes of a group are one step
+		int editFrame = watch.IsChanged() ? watch.GetChangeFrame() : frame;
+		bool changed = watch.IsChanged();
 
-		if (!action) return;
+		for (const EditWatch& other : others)
+		{
+			if (!other.IsChanged()) continue;
+
+			editFrame = min(editFrame, other.GetChangeFrame());
+			changed = true;
+		}
+
+		if (!changed) return;
+
+		bool taken = false;
+
+		for (EditWatch& other : others) taken = TakeEdit(other, editFrame) || taken;
+
+		taken = TakeEdit(watch, editFrame) || taken;
+
+		// a vob which only looked changed was not the edit one waits for
+		if (taken) joined.clear();
+	}
+
+	bool History::TakeEdit(EditWatch& one, int editFrame)
+	{
+		HistoryAction* const action = one.Take();
+
+		if (!action) return false;
 
 		// a created vob comes back as it was at the last moment, so there is nothing to record
-		const bool isJoined = joined.Get() == action->GetVob();
-		joined = KeptVob();
+		for (const KeptVob& vob : joined)
+		{
+			if (vob.Get() != action->GetVob()) continue;
 
-		if (isJoined) delete action;
-		else Add(action, watch.GetChangeFrame());
+			delete action;
+			return true;
+		}
+
+		Add(action, editFrame);
+		done.back().ofGroup = done.back().ofGroup || !others.empty();
+		return true;
 	}
 
 	void History::Push(HistoryAction* action)
@@ -83,6 +169,7 @@ namespace GOTHIC_ENGINE {
 
 			Step step;
 			step.frame = actionFrame;
+			step.ofGroup = actionFrame == groupFrame;
 			done.push_back(step);
 		}
 
@@ -123,6 +210,17 @@ namespace GOTHIC_ENGINE {
 		TakeEdit();
 
 		if (watch.GetVob() == vob) watch.Stop();
+
+		for (auto other = others.begin(); other != others.end();)
+		{
+			if (other->GetVob() != vob) ++other;
+			else
+			{
+				other->Stop();
+				other = others.erase(other);
+			}
+		}
+
 		if (!IsOfCamera(vob) && !IsTemporaryVob(vob)) Push(new RemoveAction(vob));
 	}
 
@@ -133,12 +231,23 @@ namespace GOTHIC_ENGINE {
 
 	void History::OnWorldChange()
 	{
-		if (IsRecording()) watch.MarkChanged(frame);
+		if (!IsRecording()) return;
+
+		watch.MarkChanged(frame);
+		for (EditWatch& other : others) other.MarkChanged(frame);
 	}
 
 	void History::BeforeEdit(zCVob* vob)
 	{
 		if (!IsRecording()) return;
+
+		for (EditWatch& other : others)
+		{
+			if (other.GetVob() != vob) continue;
+
+			other.MarkChanged(frame);
+			return;
+		}
 
 		if (watch.GetVob() != vob)
 		{
@@ -153,7 +262,6 @@ namespace GOTHIC_ENGINE {
 	{
 		if (!IsRecording()) return false;
 
-		Selector.EndTranslation();
 		TakeEdit();
 
 		if (from.empty())
@@ -169,7 +277,7 @@ namespace GOTHIC_ENGINE {
 		bool good = true;
 
 		working = true;
-		watch.Stop();
+		StopWatching();
 		theApp.exports.toggleUIElement(UI_ALL_VOBS_TREE_LIST, FALSE);
 
 		for (size_t i = 0; i < count; i++)
@@ -212,6 +320,7 @@ namespace GOTHIC_ENGINE {
 			vobProperties.SelectObject(vob);
 
 			if (GetSelectedTool() == TM_BBOXEDIT) bboxEditor.PrepareBboxVobs(theApp.GetSelectedVob());
+			if (step.ofGroup) ShowGroup(step);
 		}
 
 		CString text = CString(GetLang(forward ? "HISTORY_REDONE" : "HISTORY_UNDONE")) + " " + CString(GetLang(last->GetName()));
@@ -220,6 +329,20 @@ namespace GOTHIC_ENGINE {
 		if (step.actions.size() > 1) text += CString(" (") + CString((int)step.actions.size()) + ")";
 
 		print.PrintGreen(zSTRING(text));
+	}
+
+	void History::ShowGroup(const Step& step) const
+	{
+		std::vector<zCVob*> vobs;
+
+		for (HistoryAction* action : step.actions)
+		{
+			zCVob* const vob = action->GetVob();
+
+			if (vob && vob->GetHomeWorld() == ogame->GetWorld() && std::find(vobs.begin(), vobs.end(), vob) == vobs.end()) vobs.push_back(vob);
+		}
+
+		vobGroup.Select(vobs, theApp.GetSelectedVob());
 	}
 
 	void History::Free(Step& step)
@@ -238,8 +361,8 @@ namespace GOTHIC_ENGINE {
 
 	void History::Clear()
 	{
-		watch.Stop();
-		joined = KeptVob();
+		StopWatching();
+		joined.clear();
 		Free(done);
 		Free(undone);
 	}
